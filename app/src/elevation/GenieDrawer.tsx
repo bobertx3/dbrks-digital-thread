@@ -20,6 +20,64 @@ const SUGGESTIONS: string[] = [
   'Which failure modes drive the most scrap cost?',
 ]
 
+/** Render inline `**bold**` spans; everything else is plain text. */
+function inline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={i} className="font-semibold text-[#eef4f9]">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    ),
+  )
+}
+
+/**
+ * Lightweight renderer for the markdown Genie returns — paragraphs, and `- `
+ * bullet lists — so answers read as structured text rather than one run-on
+ * blob. Deliberately dependency-free (no markdown lib in this app).
+ */
+function GenieAnswer({ text }: { text: string }) {
+  // Group lines into blocks: runs of `- ` bullets vs. plain paragraphs.
+  const lines = text.split('\n')
+  const blocks: { type: 'ul' | 'p'; items: string[] }[] = []
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line) continue
+    const bullet = /^[-*]\s+/.test(line)
+    const last = blocks[blocks.length - 1]
+    if (bullet) {
+      const item = line.replace(/^[-*]\s+/, '')
+      if (last?.type === 'ul') last.items.push(item)
+      else blocks.push({ type: 'ul', items: [item] })
+    } else if (last?.type === 'p') {
+      last.items.push(line)
+    } else {
+      blocks.push({ type: 'p', items: [line] })
+    }
+  }
+
+  return (
+    <div className="space-y-2 text-[12.5px] leading-relaxed text-[#dbe4ec]">
+      {blocks.map((b, i) =>
+        b.type === 'ul' ? (
+          <ul key={i} className="space-y-1">
+            {b.items.map((item, j) => (
+              <li key={j} className="flex gap-2">
+                <span className="mt-[2px] shrink-0 text-[#4fd1c5]">•</span>
+                <span className="min-w-0">{inline(item)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{inline(b.items.join(' '))}</p>
+        ),
+      )}
+    </div>
+  )
+}
+
 function SqlBlock({ sql }: { sql: string }) {
   const [open, setOpen] = useState(false)
   return (
@@ -205,7 +263,7 @@ export function GenieDrawer({ open, onClose }: { open: boolean; onClose: () => v
                     <div className="mb-1 flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.12em] text-[#4fd1c5]">
                       <span>✦ GENIE</span>
                     </div>
-                    <p className="text-[12.5px] leading-relaxed text-[#dbe4ec]">{t.text}</p>
+                    <GenieAnswer text={t.text} />
                     {t.sql && <SqlBlock sql={t.sql} />}
                   </div>
                 </div>
