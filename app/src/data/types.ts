@@ -499,6 +499,9 @@ export interface LotThreads {
   threads: Record<string, LotThread>
 }
 
+/** Static digital-thread process definition (served by /api/thread-meta). */
+export type ThreadMeta = Omit<LotThreads, 'threads'>
+
 // ── Provenance ────────────────────────────────────────────────────────────────
 export interface Provenance {
   phase: string

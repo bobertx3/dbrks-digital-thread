@@ -1,3 +1,14 @@
 command:
   - python
   - server.py
+env:
+  # Space id is pulled from the genie-space app resource (see databricks.yml /
+  # the apps create-update call). Running on-behalf-of the user needs
+  # user_api_scopes: [dashboards.genie] on the app.
+  - name: DATABRICKS_GENIE_SPACE_ID
+    valueFrom: genie-space
+  # PGHOST/PGPORT/PGDATABASE/PGUSER/PGSSLMODE auto-inject from the postgres
+  # resource; only LAKEBASE_ENDPOINT must be set explicitly (valueFrom = the
+  # postgres resource name, "lakebase").
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: lakebase

@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { lotThreads, useDigitalThread, useLineState } from '../data/loader'
+import { useDigitalThread, useLineState, useLotThread, useThreadMeta } from '../data/loader'
 import { LineStrip } from '../elevation/LineStrip'
 import { TelemetryStream } from '../elevation/TelemetryStream'
 import { DigitalThread } from '../elevation/DigitalThread'
@@ -61,6 +61,7 @@ export function ElevationView({
 }) {
   const { data: line } = useLineState()
   const { data: thread } = useDigitalThread()
+  const { data: meta } = useThreadMeta()
 
   const clock = useClock(line?.clock)
   const [selected, setSelected] = useState<string | null>(null)
@@ -72,7 +73,7 @@ export function ElevationView({
     if (line && selected == null) setSelected(line.lot)
   }, [line, selected])
 
-  const selectedThread = selected ? lotThreads.threads[selected] : null
+  const { data: selectedThread } = useLotThread(selected)
 
   return (
     <>
@@ -171,8 +172,8 @@ export function ElevationView({
         </div>
 
         <div>
-          {selectedThread ? (
-            <Thread thread={selectedThread} stages={lotThreads.stages} />
+          {selectedThread && meta ? (
+            <Thread thread={selectedThread} stages={meta.stages} />
           ) : (
             <div className="flex h-full items-center justify-center rounded-[10px] border border-dashed border-[#1c2b3a] text-[13px] text-[#6f899e]">
               Select a lot to unfold its digital thread.

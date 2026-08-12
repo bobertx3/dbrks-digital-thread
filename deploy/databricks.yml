@@ -1,0 +1,34 @@
+bundle:
+  name: stratafix-line-intel-full
+
+# Databricks App resource for the dev-branch "full" build (Phase 2 — live).
+# NOTE: the main-branch app is `stratafix-line-intel` — this is a SEPARATE app
+# (`stratafix-line-intel-full`) so deploying here never overwrites main.
+#
+# This file is the record of the app's intended config. The actual Phase-2
+# deploy attaches the Lakebase + Genie resources and OBO scope via
+# `databricks apps create-update` (see scripts / the deploy steps), then
+# `databricks sync` + `databricks apps deploy` — the same flow as Phase 1.
+#
+# Resources attached to the app (via create-update):
+#   - lakebase (postgres): projects/stratafix-dt/branches/production
+#       database databricks-postgres, permission CAN_CONNECT_AND_CREATE
+#       -> platform injects PGHOST/PGUSER/PGDATABASE/LAKEBASE_ENDPOINT
+#   - genie-space: Stratafix Digital Thread (01f1965c144d10cebbbfc488f7bfd1cf),
+#       permission CAN_RUN
+#       -> app.yaml env DATABRICKS_GENIE_SPACE_ID valueFrom genie-space
+#   user_api_scopes: [dashboards.genie]  (Ask Genie runs on-behalf-of the user)
+resources:
+  apps:
+    stratafix-line-intel-full:
+      name: stratafix-line-intel-full
+      source_code_path: .
+      description: "STRATAFIX Line Intelligence (full / dev branch) — live on bldemos.digital_thread + Lakebase + Genie"
+      config:
+        command:
+          - python
+          - server.py
+
+targets:
+  dev:
+    default: true
