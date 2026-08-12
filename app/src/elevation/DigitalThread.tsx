@@ -22,7 +22,7 @@ function Row({
     <button
       type="button"
       onClick={onSelect}
-      className={`grid w-full grid-cols-[92px_58px_1fr_58px_104px] items-center gap-2 border-l-2 px-3 py-2 text-left transition-colors ${
+      className={`grid w-full grid-cols-[96px_1fr_64px_112px] items-center gap-2 border-l-2 px-3 py-2.5 text-left transition-colors ${
         active
           ? 'border-[#f2725e] bg-[#f2725e]/[0.07]'
           : `border-transparent hover:bg-white/[0.03] ${qc.rowTint ?? ''}`
@@ -31,14 +31,6 @@ function Row({
       <span className="font-mono text-[12.5px] text-[#dbe4ec]">{lot.lot_id}</span>
       <span className="font-mono text-[11.5px] text-[#6f899e]">
         {lot.size_usp} · {lot.polymer}
-      </span>
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate text-[12px] text-[#9db0c2]">{lot.stage}</span>
-        {lot.stage_tag && (
-          <span className="shrink-0 rounded-sm border border-[#284056] px-1.5 py-0.5 font-mono text-[9.5px] tracking-[0.1em] text-[#6f899e]">
-            {lot.stage_tag}
-          </span>
-        )}
       </span>
       <span className={`text-right font-mono text-[12px] ${pfailTone(lot.pfail)}`}>
         {pfailText(lot.pfail)}
@@ -66,10 +58,9 @@ export function DigitalThread({
   return (
     <div className="flex flex-col rounded-[10px] border border-[#1c2b3a] bg-[#0e1a26]">
       {/* column header */}
-      <div className="grid grid-cols-[92px_58px_1fr_58px_104px] gap-2 border-b border-[#1c2b3a] px-3 py-2 font-mono text-[10px] tracking-[0.12em] text-[#4a5f73]">
+      <div className="grid grid-cols-[96px_1fr_64px_112px] gap-2 border-b border-[#1c2b3a] px-3 py-2 font-mono text-[10px] tracking-[0.12em] text-[#4a5f73]">
         <span>LOT</span>
         <span>PRODUCT</span>
-        <span>STAGE</span>
         <span className="text-right">P(FAIL)</span>
         <span className="text-right">QC</span>
       </div>

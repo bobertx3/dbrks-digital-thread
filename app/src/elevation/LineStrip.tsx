@@ -3,9 +3,31 @@
  * right, resin receipt through tray seal. Each carries a live telemetry value
  * coloured by station status, and its IoT sensor count.
  */
+import { useEffect, useState } from 'react'
+
 import type { LineStation } from '../data/types'
 import { MachineGlyph } from './MachineGlyph'
 import { STATUS } from './palette'
+
+/**
+ * Continuous process readings tick live around their current value; the resin
+ * IV at receiving is a per-lot CoA lab value, so it stays static.
+ */
+function useLive(base: string, live: boolean): string {
+  const [v, setV] = useState(base)
+  useEffect(() => {
+    setV(base)
+    const n0 = Number(base)
+    if (!live || Number.isNaN(n0)) return
+    const decimals = base.includes('.') ? base.split('.')[1].length : 0
+    const id = window.setInterval(() => {
+      const drift = n0 * (Math.random() - 0.5) * 0.008
+      setV((n0 + drift).toFixed(decimals))
+    }, 1600)
+    return () => window.clearInterval(id)
+  }, [base, live])
+  return v
+}
 
 /** Plain-English gloss of each station's headline unit, for non-experts. */
 const METRIC_GLOSS: Record<string, string> = {
@@ -29,6 +51,8 @@ const SENSOR_NAMES: Record<string, string[]> = {
 
 function StationCard({ s, last }: { s: LineStation; last: boolean }) {
   const st = STATUS[s.status]
+  // Receiving IV is a per-lot lab value (static); process readings tick live.
+  const value = useLive(s.value, s.id !== 'receiving')
   return (
     <div className={`flex-1 px-4 py-3 ${last ? '' : 'border-r border-[#1c2b3a]'}`}>
       {/* header */}
@@ -53,7 +77,7 @@ function StationCard({ s, last }: { s: LineStation; last: boolean }) {
         <div className="text-[11.5px] text-[#6f899e]">{s.detail}</div>
         <div className="mt-2 flex items-baseline gap-2">
           <span className={`font-mono text-[22px] font-semibold leading-none ${st.value}`}>
-            {s.value}
+            {value}
           </span>
           <span className="font-mono text-[12px] text-[#6f899e]">{s.unit}</span>
           <span className="ml-auto font-mono text-[10.5px] text-[#4a5f73]">

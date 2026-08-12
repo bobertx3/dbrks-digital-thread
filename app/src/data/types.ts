@@ -376,7 +376,7 @@ export interface Agents {
 
 // ── Digital thread — a single lot's journey ────────────────────────────────────
 export type ThreadFlag = 'ok' | 'watch' | 'alarm'
-export type LotOutcome = 'passed' | 'failed' | 'hold' | 'in-process' | 'awaiting'
+export type LotOutcome = 'passed' | 'failed' | 'hold' | 'at-risk' | 'in-process' | 'awaiting'
 
 export interface ThreadStage {
   id: string
@@ -454,6 +454,31 @@ export interface Compare {
   rows: CompareRow[]
 }
 
+// ── Lineage — materials, equipment, and lots involved ──────────────────────────
+export interface LineageRef {
+  lot: string
+  status: string
+}
+
+export interface LineageEquipment {
+  id: string
+  role: string
+  /** Other lots this equipment also ran — the blast radius. */
+  also_ran: LineageRef[]
+}
+
+export interface LineageDownstream {
+  label: string
+  id: string
+  status: string
+}
+
+export interface Lineage {
+  material: { resin_lot: string; supplier: string; siblings: string[] }
+  equipment: LineageEquipment[]
+  downstream: LineageDownstream[]
+}
+
 export interface LotThread {
   lot_id: string
   product: string
@@ -464,6 +489,7 @@ export interface LotThread {
   nodes: ThreadNode[]
   rca: Rca | null
   compare: Compare | null
+  lineage: Lineage
 }
 
 export interface LotThreads {

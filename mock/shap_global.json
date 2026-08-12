@@ -56,6 +56,16 @@
       "is_top2": false
     },
     {
+      "feature": "spindle4_vibration_mms",
+      "label": "Spindle-4 vibration",
+      "kind": "CPP",
+      "mean_abs_shap": 0.050,
+      "gain_share": 0.0515,
+      "shape": "monotonic \u2191",
+      "correlation_rank": 8,
+      "is_top2": false
+    },
+    {
       "feature": "station_id",
       "label": "Station identity",
       "kind": "context",

@@ -299,7 +299,38 @@
         }
       ],
       "rca": null,
-      "compare": null
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2303",
+          "supplier": "Supplier A",
+          "siblings": []
+        },
+        "equipment": [
+          {
+            "id": "BARB-03",
+            "role": "barbing",
+            "also_ran": []
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": []
+          },
+          {
+            "id": "TENSILE-04",
+            "role": "vision & tensile",
+            "also_ran": []
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Disposition",
+            "id": "—",
+            "status": "pending"
+          }
+        ]
+      }
     },
     "L-26-0893": {
       "lot_id": "L-26-0893",
@@ -560,7 +591,38 @@
         }
       ],
       "rca": null,
-      "compare": null
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2358",
+          "supplier": "Supplier A",
+          "siblings": []
+        },
+        "equipment": [
+          {
+            "id": "BARB-03",
+            "role": "barbing",
+            "also_ran": []
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": []
+          },
+          {
+            "id": "TENSILE-04",
+            "role": "vision & tensile",
+            "also_ran": []
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Disposition",
+            "id": "—",
+            "status": "pending"
+          }
+        ]
+      }
     },
     "L-26-0892": {
       "lot_id": "L-26-0892",
@@ -821,13 +883,44 @@
         }
       ],
       "rca": null,
-      "compare": null
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2350",
+          "supplier": "Supplier A",
+          "siblings": []
+        },
+        "equipment": [
+          {
+            "id": "BARB-03",
+            "role": "barbing",
+            "also_ran": []
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": []
+          },
+          {
+            "id": "TENSILE-04",
+            "role": "vision & tensile",
+            "also_ran": []
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Disposition",
+            "id": "—",
+            "status": "pending"
+          }
+        ]
+      }
     },
     "L-26-0891": {
       "lot_id": "L-26-0891",
       "product": "2-0 · PDO",
       "resin_lot": "RES-2318",
-      "outcome": "failed",
+      "outcome": "at-risk",
       "pfail": 0.187,
       "reference_good_lot": "L-26-0890",
       "nodes": [
@@ -1260,11 +1353,11 @@
               "items": [
                 {
                   "label": "Result",
-                  "value": "NONCONFORMING",
+                  "value": "Flagged — pending QA",
                   "flag": "alarm"
                 },
                 {
-                  "label": "Failure rate",
+                  "label": "Predicted P(fail)",
                   "value": "18.7%",
                   "flag": "alarm"
                 }
@@ -1359,8 +1452,8 @@
         "steps": [
           {
             "n": 1,
-            "title": "Failure detected",
-            "detail": "Knot-pull tensile actual 19.0 N against a ≥ 22 N spec — 18.7% failure rate at inspection.",
+            "title": "Risk flagged at inspection",
+            "detail": "Knot-pull tensile read 19.0 N against a ≥ 22 N spec — flagged at 18.7% predicted P(fail), pending disposition.",
             "focus": "inspection"
           },
           {
@@ -1453,6 +1546,54 @@
             "bad": "19.0",
             "unit": "N",
             "delta": true
+          }
+        ]
+      },
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2318",
+          "supplier": "Supplier A",
+          "siblings": [
+            "L-26-0893"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "BARB-03 · Spindle 4",
+            "role": "barbing",
+            "also_ran": [
+              {
+                "lot": "L-26-0888",
+                "status": "hold"
+              }
+            ]
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": [
+              {
+                "lot": "L-26-0887",
+                "status": "failed"
+              }
+            ]
+          },
+          {
+            "id": "EXT-02",
+            "role": "extrusion",
+            "also_ran": [
+              {
+                "lot": "L-26-0893",
+                "status": "in-process"
+              }
+            ]
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Sterilization batch",
+            "id": "STE-2209",
+            "status": "pending — lot on QA hold"
           }
         ]
       }
@@ -1982,12 +2123,50 @@
         }
       ],
       "rca": null,
-      "compare": null
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2317",
+          "supplier": "Supplier A",
+          "siblings": [
+            "L-26-0886"
+          ]
+        },
+        "equipment": [
+          {
+            "id": "BARB-03",
+            "role": "barbing",
+            "also_ran": [
+              {
+                "lot": "L-26-0891",
+                "status": "at-risk"
+              }
+            ]
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": []
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Sterilization batch",
+            "id": "STE-2207",
+            "status": "released"
+          },
+          {
+            "label": "Shipment",
+            "id": "SH-4468",
+            "status": "DC East"
+          }
+        ]
+      }
     },
     "L-26-0888": {
       "lot_id": "L-26-0888",
       "product": "3-0 · PDO",
-      "resin_lot": "RES-2369",
+      "resin_lot": "RES-2360",
       "outcome": "hold",
       "pfail": 0.061,
       "reference_good_lot": null,
@@ -2071,12 +2250,12 @@
         {
           "stage": "barbing",
           "time": "—",
-          "status": "ok",
+          "status": "watch",
           "headline": {
             "label": "Barb depth",
-            "value": "108.4",
+            "value": "117.4",
             "unit": "µm",
-            "flag": "ok",
+            "flag": "watch",
             "spec": "108–116"
           },
           "evidence": [
@@ -2088,8 +2267,23 @@
                   "value": "BARB-03"
                 },
                 {
+                  "label": "Spindle",
+                  "value": "4 of 6"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
                   "label": "Recipe",
                   "value": "SUT-PDO-2.0-v17"
+                },
+                {
+                  "label": "Barb depth target",
+                  "value": "117.4 µm",
+                  "spec": "108–116 µm",
+                  "flag": "watch"
                 }
               ]
             },
@@ -2098,24 +2292,25 @@
               "items": [
                 {
                   "label": "Barb depth",
-                  "value": "108.4 µm",
+                  "value": "117.4 µm",
                   "spec": "108–116 µm",
-                  "flag": "ok"
+                  "flag": "watch"
                 },
                 {
-                  "label": "Spindle vibration",
-                  "value": "2.1 mm/s",
+                  "label": "Spindle-4 vibration",
+                  "value": "2.5 mm/s",
                   "spec": "≤ 2.4 mm/s",
-                  "flag": "ok"
+                  "flag": "watch"
                 }
               ]
             },
             {
-              "group": "Operator",
+              "group": "Maintenance",
               "items": [
                 {
-                  "label": "Operator",
-                  "value": "3131"
+                  "label": "Cutter installed",
+                  "value": "12 days ago",
+                  "spec": "≤ 14 days"
                 }
               ]
             }
@@ -2158,12 +2353,12 @@
         {
           "stage": "inspection",
           "time": "—",
-          "status": "ok",
+          "status": "watch",
           "headline": {
             "label": "Knot-pull tensile",
-            "value": "25.1",
+            "value": "21.4",
             "unit": "N",
-            "flag": "ok",
+            "flag": "watch",
             "spec": "≥ 22"
           },
           "evidence": [
@@ -2173,6 +2368,10 @@
                 {
                   "label": "Tester",
                   "value": "TENSILE-04"
+                },
+                {
+                  "label": "Sample",
+                  "value": "1 in 50"
                 }
               ]
             },
@@ -2181,9 +2380,9 @@
               "items": [
                 {
                   "label": "Knot-pull tensile",
-                  "value": "25.1 N",
+                  "value": "21.4 N",
                   "spec": "≥ 22 N",
-                  "flag": "ok"
+                  "flag": "watch"
                 }
               ]
             },
@@ -2192,7 +2391,13 @@
               "items": [
                 {
                   "label": "Result",
-                  "value": "PASS"
+                  "value": "HELD",
+                  "flag": "watch"
+                },
+                {
+                  "label": "Failure rate",
+                  "value": "6.1%",
+                  "flag": "watch"
                 }
               ]
             }
@@ -2242,13 +2447,93 @@
           ]
         }
       ],
-      "rca": null,
-      "compare": null
+      "rca": {
+        "confidence": 0.74,
+        "evidence_count": 9,
+        "systems": 2,
+        "recommended_action": "Schedule the Spindle 4 cutter inspection before the next lot; hold L-26-0888 for QA disposition.",
+        "root_cause": "Early Spindle 4 cutter wear nudged barb depth just over spec; the tensile margin is thin but the lot has not failed.",
+        "steps": [
+          {
+            "n": 1,
+            "title": "Held above threshold",
+            "detail": "Predicted failure 6.1%; knot-pull margin is only 0.9 N above the ≥ 22 N spec.",
+            "focus": "inspection"
+          },
+          {
+            "n": 2,
+            "title": "Tracing upstream process history",
+            "detail": "Walking the thread back: inspection → barbing.",
+            "focus": "barbing",
+            "trace": [
+              "inspection",
+              "barbing"
+            ]
+          },
+          {
+            "n": 3,
+            "title": "Comparing against passing lots",
+            "detail": "Passing lots run barb depth inside 108–116 µm; this lot is at 117.4.",
+            "focus": null
+          },
+          {
+            "n": 4,
+            "title": "Spec deviation isolated",
+            "detail": "Barb depth actual 117.4 µm, just over the 116 µm ceiling; spindle-4 vibration 2.5 vs ≤ 2.4 mm/s.",
+            "focus": "barbing"
+          },
+          {
+            "n": 5,
+            "title": "Looking for why the actual drifted",
+            "detail": "Cutter is 12 days in service — early wear trend, not yet at the 14-day limit.",
+            "focus": "barbing"
+          },
+          {
+            "n": 6,
+            "title": "Probable root cause",
+            "detail": "Early Spindle 4 cutter wear pushed barb depth marginally out of spec; thin tensile margin, not yet failing.",
+            "focus": "barbing",
+            "culprit": true
+          }
+        ]
+      },
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2360",
+          "supplier": "Supplier A",
+          "siblings": []
+        },
+        "equipment": [
+          {
+            "id": "BARB-03 · Spindle 4",
+            "role": "barbing",
+            "also_ran": [
+              {
+                "lot": "L-26-0891",
+                "status": "at-risk"
+              }
+            ]
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": []
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Disposition",
+            "id": "—",
+            "status": "held — pending QA"
+          }
+        ]
+      }
     },
     "L-26-0887": {
       "lot_id": "L-26-0887",
       "product": "2-0 · PDO",
-      "resin_lot": "RES-2363",
+      "resin_lot": "RES-2291",
       "outcome": "failed",
       "pfail": 0.187,
       "reference_good_lot": null,
@@ -2256,12 +2541,12 @@
         {
           "stage": "material",
           "time": "—",
-          "status": "ok",
+          "status": "watch",
           "headline": {
             "label": "Resin IV",
-            "value": "1.58",
+            "value": "1.79",
             "unit": "dL/g",
-            "flag": "ok",
+            "flag": "watch",
             "spec": "1.40–1.85"
           },
           "evidence": [
@@ -2270,12 +2555,13 @@
               "items": [
                 {
                   "label": "Resin lot",
-                  "value": "RES-2363"
+                  "value": "RES-2291"
                 },
                 {
                   "label": "Intrinsic viscosity",
-                  "value": "1.58 dL/g",
-                  "spec": "1.40–1.85 dL/g"
+                  "value": "1.79 dL/g",
+                  "spec": "1.40–1.85 dL/g",
+                  "flag": "watch"
                 }
               ]
             },
@@ -2284,7 +2570,8 @@
               "items": [
                 {
                   "label": "Disposition",
-                  "value": "Accepted"
+                  "value": "Accepted — high IV",
+                  "flag": "watch"
                 }
               ]
             }
@@ -2385,12 +2672,12 @@
         {
           "stage": "welding",
           "time": "—",
-          "status": "ok",
+          "status": "alarm",
           "headline": {
             "label": "Weld dwell",
-            "value": "3.49",
+            "value": "3.72",
             "unit": "min",
-            "flag": "ok",
+            "flag": "alarm",
             "spec": "3.2–3.6"
           },
           "evidence": [
@@ -2404,13 +2691,52 @@
               ]
             },
             {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Dwell target",
+                  "value": "3.4 min",
+                  "spec": "3.2–3.6 min"
+                }
+              ]
+            },
+            {
               "group": "Sensors",
               "items": [
                 {
-                  "label": "Dwell",
-                  "value": "3.49 min",
+                  "label": "Weld dwell",
+                  "value": "3.72 min",
                   "spec": "3.2–3.6 min",
-                  "flag": "ok"
+                  "flag": "alarm"
+                },
+                {
+                  "label": "Weld temp",
+                  "value": "201 °C",
+                  "spec": "208–218 °C",
+                  "flag": "watch"
+                }
+              ]
+            },
+            {
+              "group": "Lineage",
+              "items": [
+                {
+                  "label": "Input lot",
+                  "value": "L-26-0887"
+                },
+                {
+                  "label": "Output units",
+                  "value": "4,610"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Weld check",
+                  "value": "FAIL",
+                  "flag": "alarm"
                 }
               ]
             }
@@ -2419,12 +2745,12 @@
         {
           "stage": "inspection",
           "time": "—",
-          "status": "ok",
+          "status": "alarm",
           "headline": {
             "label": "Knot-pull tensile",
-            "value": "23.0",
+            "value": "14.2",
             "unit": "N",
-            "flag": "ok",
+            "flag": "alarm",
             "spec": "≥ 22"
           },
           "evidence": [
@@ -2434,6 +2760,10 @@
                 {
                   "label": "Tester",
                   "value": "TENSILE-04"
+                },
+                {
+                  "label": "Sample",
+                  "value": "1 in 50"
                 }
               ]
             },
@@ -2442,9 +2772,9 @@
               "items": [
                 {
                   "label": "Knot-pull tensile",
-                  "value": "23.0 N",
+                  "value": "14.2 N",
                   "spec": "≥ 22 N",
-                  "flag": "ok"
+                  "flag": "alarm"
                 }
               ]
             },
@@ -2453,7 +2783,13 @@
               "items": [
                 {
                   "label": "Result",
-                  "value": "PASS"
+                  "value": "NONCONFORMING",
+                  "flag": "alarm"
+                },
+                {
+                  "label": "Failure rate",
+                  "value": "18.7%",
+                  "flag": "alarm"
                 }
               ]
             }
@@ -2503,8 +2839,95 @@
           ]
         }
       ],
-      "rca": null,
-      "compare": null
+      "rca": {
+        "confidence": 0.87,
+        "evidence_count": 12,
+        "systems": 3,
+        "recommended_action": "Cap weld-station dwell at 3.5 min for high-IV resin lots; re-inspect the L-26-0887 weld population.",
+        "root_cause": "Excess weld-station dwell on a high-IV resin lot over-processed the loop weld, which failed knot-pull.",
+        "steps": [
+          {
+            "n": 1,
+            "title": "Failure detected",
+            "detail": "Knot-pull tensile actual 14.2 N against a ≥ 22 N spec — the lot was scrapped.",
+            "focus": "inspection"
+          },
+          {
+            "n": 2,
+            "title": "Tracing upstream process history",
+            "detail": "Walking the thread back: inspection → welding → barbing → material.",
+            "focus": "welding",
+            "trace": [
+              "inspection",
+              "welding",
+              "barbing",
+              "material"
+            ]
+          },
+          {
+            "n": 3,
+            "title": "Comparing against passing lots",
+            "detail": "Passing lots on the same recipe held weld dwell inside 3.2–3.6 min. Barbing was in spec, so the failure is at the weld.",
+            "focus": null
+          },
+          {
+            "n": 4,
+            "title": "Spec deviation isolated",
+            "detail": "Weld dwell actual 3.72 min vs a 3.2–3.6 min spec (over the ceiling), on resin at the high IV tail (1.79 dL/g).",
+            "focus": "welding"
+          },
+          {
+            "n": 5,
+            "title": "Looking for why the actual drifted",
+            "detail": "High-IV resin needs less dwell, not more; the station ran a fixed recipe and over-processed the weld.",
+            "focus": "welding"
+          },
+          {
+            "n": 6,
+            "title": "Probable root cause",
+            "detail": "Excess weld dwell at high resin IV over-processed the loop weld, causing the knot-pull failure.",
+            "focus": "welding",
+            "culprit": true
+          }
+        ]
+      },
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2291",
+          "supplier": "Supplier A",
+          "siblings": []
+        },
+        "equipment": [
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": [
+              {
+                "lot": "L-26-0891",
+                "status": "at-risk"
+              }
+            ]
+          },
+          {
+            "id": "BARB-03",
+            "role": "barbing",
+            "also_ran": [
+              {
+                "lot": "L-26-0888",
+                "status": "hold"
+              }
+            ]
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Nonconformance",
+            "id": "NC-0341",
+            "status": "quarantined — CAPA opened"
+          }
+        ]
+      }
     },
     "L-26-0886": {
       "lot_id": "L-26-0886",
@@ -2765,7 +3188,43 @@
         }
       ],
       "rca": null,
-      "compare": null
+      "compare": null,
+      "lineage": {
+        "material": {
+          "resin_lot": "RES-2308",
+          "supplier": "Supplier A",
+          "siblings": []
+        },
+        "equipment": [
+          {
+            "id": "BARB-03",
+            "role": "barbing",
+            "also_ran": []
+          },
+          {
+            "id": "WLD-01",
+            "role": "loop welding",
+            "also_ran": []
+          },
+          {
+            "id": "TENSILE-04",
+            "role": "vision & tensile",
+            "also_ran": []
+          }
+        ],
+        "downstream": [
+          {
+            "label": "Sterilization batch",
+            "id": "STE-2210",
+            "status": "released"
+          },
+          {
+            "label": "Shipment",
+            "id": "SH-4472",
+            "status": "DC East"
+          }
+        ]
+      }
     }
   }
 }

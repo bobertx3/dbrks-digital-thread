@@ -86,6 +86,7 @@ export const OUTCOME: Record<LotOutcome, { label: string; text: string; border: 
   passed: { label: 'PASSED', text: 'text-[#4fd1c5]', border: 'border-[#4fd1c5]/50' },
   failed: { label: 'FAILED', text: 'text-[#f2725e]', border: 'border-[#f2725e]/60' },
   hold: { label: 'HOLD', text: 'text-[#e6ab4b]', border: 'border-[#e6ab4b]/60' },
+  'at-risk': { label: 'AT RISK', text: 'text-[#f2725e]', border: 'border-[#f2725e]/60' },
   'in-process': { label: 'IN PROCESS', text: 'text-[#6f899e]', border: 'border-[#284056]' },
   awaiting: { label: 'AWAITING', text: 'text-[#6f899e]', border: 'border-[#284056]' },
 }

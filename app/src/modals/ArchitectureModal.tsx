@@ -189,16 +189,19 @@ export function ArchitectureModal({ onClose }: { onClose: () => void }) {
           <div className="flex shrink-0 flex-col self-center rounded-card border border-line p-3">
             {/* Agents band */}
             <div className="rounded-tile border border-accent/60 bg-accent-tint/40 p-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <ZoneLabel tone="accent">AGENTS · act on the governed data</ZoneLabel>
-                <span className="font-mono text-[9px] tracking-[0.1em] text-accent">
-                  via AI Gateway · tools
-                </span>
-              </div>
-              <div className="mt-2 flex gap-2">
+              <ZoneLabel tone="accent">AGENTS · act on the governed data</ZoneLabel>
+              <div className="mt-2 flex items-stretch gap-2">
                 {[
-                  { t: 'Stratafix Agent', s: 'root cause + risk scoring' },
-                  { t: 'Genie Agent', s: 'natural-language insights' },
+                  {
+                    t: 'Stratafix Agent',
+                    s: 'root cause + risk scoring',
+                    tools: ['Call Registered RCA Model', 'Read UC data'],
+                  },
+                  {
+                    t: 'Genie Agent',
+                    s: 'natural-language insights',
+                    tools: ['NL → SQL over Gold', 'Genie Ontology lookup'],
+                  },
                 ].map((a) => (
                   <div
                     key={a.t}
@@ -206,10 +209,26 @@ export function ArchitectureModal({ onClose }: { onClose: () => void }) {
                   >
                     <div className="text-[12.5px] font-semibold leading-tight text-ink">{a.t}</div>
                     <div className="mt-1 font-mono text-[10px] leading-snug text-ink-muted">{a.s}</div>
+                    <div className="mt-2 border-t border-line pt-2">
+                      <div className="font-mono text-[8.5px] tracking-[0.14em] text-ink-muted/70">
+                        TOOLS
+                      </div>
+                      {a.tools.map((tool) => (
+                        <div key={tool} className="mt-0.5 font-mono text-[10px] text-ink">
+                          <span className="text-accent">▸</span> {tool}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
-              {/* Genie Ontology — the shared semantic layer both agents sit on */}
+              {/* Shared infrastructure both agents sit on */}
+              <div className="mt-2 flex items-center justify-between rounded-tile border border-accent/50 bg-surface px-3 py-2">
+                <span className="text-[12.5px] font-semibold text-ink">Unity AI Gateway</span>
+                <span className="font-mono text-[10px] text-ink-muted">
+                  governed LLMs · guardrails · rate + audit
+                </span>
+              </div>
               <div className="mt-2 flex items-center justify-between rounded-tile border border-accent/50 bg-surface px-3 py-2">
                 <span className="text-[12.5px] font-semibold text-ink">Genie Ontology</span>
                 <span className="font-mono text-[10px] text-ink-muted">

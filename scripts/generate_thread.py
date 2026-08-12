@@ -162,8 +162,8 @@ def hero_nodes(failed):
                     item("Vision defects", "3.1%" if failed else "0.4%", "alarm" if failed else "ok", spec="≤ 1.0%"),
                 ]),
                 group("Quality", [
-                    item("Result", "NONCONFORMING" if failed else "PASS", tensile_flag),
-                    item("Failure rate", "18.7%" if failed else "1.1%", tensile_flag),
+                    item("Result", "Flagged — pending QA" if failed else "PASS", tensile_flag),
+                    item("Predicted P(fail)" if failed else "Failure rate", "18.7%" if failed else "1.1%", tensile_flag),
                 ]),
             ],
         },
@@ -191,7 +191,7 @@ HERO_RCA = {
     "recommended_action": "Inspect / replace the Spindle 4 cutter on BARB-03",
     "root_cause": "Spindle 4 cutter wear drove barb depth out of spec (128.7 µm actual vs a 108–116 µm spec), which is strongly associated with the knot-pull tensile failures.",
     "steps": [
-        {"n": 1, "title": "Failure detected", "detail": "Knot-pull tensile actual 19.0 N against a ≥ 22 N spec — 18.7% failure rate at inspection.", "focus": "inspection"},
+        {"n": 1, "title": "Risk flagged at inspection", "detail": "Knot-pull tensile read 19.0 N against a ≥ 22 N spec — flagged at 18.7% predicted P(fail), pending disposition.", "focus": "inspection"},
         {"n": 2, "title": "Tracing upstream process history", "detail": "Walking the thread back: inspection → welding → barbing → extrusion → material.", "focus": "barbing", "trace": ["inspection", "welding", "barbing", "extrusion", "material"]},
         {"n": 3, "title": "Comparing against passing lots", "detail": "L-26-0890 and L-26-0892 passed on the same resin and recipe. Resin IV actual matched (1.37 vs 1.38, both within the low tail) — material is not the differentiator.", "focus": None},
         {"n": 4, "title": "Spec deviation isolated", "detail": "Barb depth actual = 128.7 µm against a 108–116 µm spec (+12.7 over max). The passing lot ran 111.4 µm — in spec.", "focus": "barbing"},
@@ -209,6 +209,82 @@ HERO_COMPARE = {
         {"signal": "Spindle-4 vibration", "spec": VIB_SPEC, "good": "2.1", "bad": "2.8", "unit": "mm/s", "delta": True},
         {"signal": "Weld time", "spec": "3.2–3.6", "good": "3.44", "bad": "3.45", "unit": "min", "delta": False},
         {"signal": "Knot-pull tensile", "spec": "≥ 22", "good": "24.1", "bad": "19.0", "unit": "N", "delta": True},
+    ],
+}
+
+
+# ── Other RCA-eligible lots (failed / hold) — distinct root causes ──────────────
+def apply_overrides(nodes, overrides):
+    for n in nodes:
+        o = overrides.get(n["stage"])
+        if not o:
+            continue
+        n["status"] = o["status"]
+        n["headline"]["value"] = o["value"]
+        n["headline"]["flag"] = o["flag"]
+        if "evidence" in o:
+            n["evidence"] = o["evidence"]
+    return nodes
+
+
+# L-26-0887 · FAILED · loop-weld failure driven by excess dwell on high-IV resin
+OV_0887 = {
+    "material": {"status": "watch", "value": "1.79", "flag": "watch", "evidence": [
+        group("Material", [item("Resin lot", "RES-2291"), item("Intrinsic viscosity", "1.79 dL/g", "watch", spec="1.40–1.85 dL/g")]),
+        group("Quality", [item("Disposition", "Accepted — high IV", "watch")]),
+    ]},
+    "welding": {"status": "alarm", "value": "3.72", "flag": "alarm", "evidence": [
+        group("Machine", [item("Welder", "WLD-01")]),
+        group("Recipe", [item("Dwell target", "3.4 min", spec="3.2–3.6 min")]),
+        group("Sensors", [item("Weld dwell", "3.72 min", "alarm", spec="3.2–3.6 min"), item("Weld temp", "201 °C", "watch", spec="208–218 °C")]),
+        group("Lineage", [item("Input lot", "L-26-0887"), item("Output units", "4,610")]),
+        group("Quality", [item("Weld check", "FAIL", "alarm")]),
+    ]},
+    "inspection": {"status": "alarm", "value": "14.2", "flag": "alarm", "evidence": [
+        group("Machine", [item("Tester", "TENSILE-04"), item("Sample", "1 in 50")]),
+        group("Sensors", [item("Knot-pull tensile", "14.2 N", "alarm", spec="≥ 22 N")]),
+        group("Quality", [item("Result", "NONCONFORMING", "alarm"), item("Failure rate", "18.7%", "alarm")]),
+    ]},
+}
+RCA_0887 = {
+    "confidence": 0.87, "evidence_count": 12, "systems": 3,
+    "recommended_action": "Cap weld-station dwell at 3.5 min for high-IV resin lots; re-inspect the L-26-0887 weld population.",
+    "root_cause": "Excess weld-station dwell on a high-IV resin lot over-processed the loop weld, which failed knot-pull.",
+    "steps": [
+        {"n": 1, "title": "Failure detected", "detail": "Knot-pull tensile actual 14.2 N against a ≥ 22 N spec — the lot was scrapped.", "focus": "inspection"},
+        {"n": 2, "title": "Tracing upstream process history", "detail": "Walking the thread back: inspection → welding → barbing → material.", "focus": "welding", "trace": ["inspection", "welding", "barbing", "material"]},
+        {"n": 3, "title": "Comparing against passing lots", "detail": "Passing lots on the same recipe held weld dwell inside 3.2–3.6 min. Barbing was in spec, so the failure is at the weld.", "focus": None},
+        {"n": 4, "title": "Spec deviation isolated", "detail": "Weld dwell actual 3.72 min vs a 3.2–3.6 min spec (over the ceiling), on resin at the high IV tail (1.79 dL/g).", "focus": "welding"},
+        {"n": 5, "title": "Looking for why the actual drifted", "detail": "High-IV resin needs less dwell, not more; the station ran a fixed recipe and over-processed the weld.", "focus": "welding"},
+        {"n": 6, "title": "Probable root cause", "detail": "Excess weld dwell at high resin IV over-processed the loop weld, causing the knot-pull failure.", "focus": "welding", "culprit": True},
+    ],
+}
+
+# L-26-0888 · HOLD · marginal barbing, early cutter wear (not yet failing)
+OV_0888 = {
+    "barbing": {"status": "watch", "value": "117.4", "flag": "watch", "evidence": [
+        group("Machine", [item("Machine", "BARB-03"), item("Spindle", "4 of 6")]),
+        group("Recipe", [item("Recipe", "SUT-PDO-2.0-v17"), item("Barb depth target", "117.4 µm", "watch", spec="108–116 µm")]),
+        group("Sensors", [item("Barb depth", "117.4 µm", "watch", spec="108–116 µm"), item("Spindle-4 vibration", "2.5 mm/s", "watch", spec="≤ 2.4 mm/s")]),
+        group("Maintenance", [item("Cutter installed", "12 days ago", spec="≤ 14 days")]),
+    ]},
+    "inspection": {"status": "watch", "value": "21.4", "flag": "watch", "evidence": [
+        group("Machine", [item("Tester", "TENSILE-04"), item("Sample", "1 in 50")]),
+        group("Sensors", [item("Knot-pull tensile", "21.4 N", "watch", spec="≥ 22 N")]),
+        group("Quality", [item("Result", "HELD", "watch"), item("Failure rate", "6.1%", "watch")]),
+    ]},
+}
+RCA_0888 = {
+    "confidence": 0.74, "evidence_count": 9, "systems": 2,
+    "recommended_action": "Schedule the Spindle 4 cutter inspection before the next lot; hold L-26-0888 for QA disposition.",
+    "root_cause": "Early Spindle 4 cutter wear nudged barb depth just over spec; the tensile margin is thin but the lot has not failed.",
+    "steps": [
+        {"n": 1, "title": "Held above threshold", "detail": "Predicted failure 6.1%; knot-pull margin is only 0.9 N above the ≥ 22 N spec.", "focus": "inspection"},
+        {"n": 2, "title": "Tracing upstream process history", "detail": "Walking the thread back: inspection → barbing.", "focus": "barbing", "trace": ["inspection", "barbing"]},
+        {"n": 3, "title": "Comparing against passing lots", "detail": "Passing lots run barb depth inside 108–116 µm; this lot is at 117.4.", "focus": None},
+        {"n": 4, "title": "Spec deviation isolated", "detail": "Barb depth actual 117.4 µm, just over the 116 µm ceiling; spindle-4 vibration 2.5 vs ≤ 2.4 mm/s.", "focus": "barbing"},
+        {"n": 5, "title": "Looking for why the actual drifted", "detail": "Cutter is 12 days in service — early wear trend, not yet at the 14-day limit.", "focus": "barbing"},
+        {"n": 6, "title": "Probable root cause", "detail": "Early Spindle 4 cutter wear pushed barb depth marginally out of spec; thin tensile margin, not yet failing.", "focus": "barbing", "culprit": True},
     ],
 }
 
@@ -259,6 +335,72 @@ def filler_nodes(lot_id):
     ]
 
 
+# ── Lineage — materials, equipment (blast radius), and downstream per lot ───────
+SUPPLIER = "Supplier A"
+
+# Cross-lot links chosen to tell the blast-radius story: the RES-2318 resin fed
+# 0891 + 0893; the BARB-03 spindle-4 cutter also ran 0888 (held); the WLD-01
+# welder also ran 0887 (failed).
+LINEAGE_CFG = {
+    "L-26-0891": {
+        "siblings": ["L-26-0893"],
+        "equipment": [
+            ("BARB-03 · Spindle 4", "barbing", [("L-26-0888", "hold")]),
+            ("WLD-01", "loop welding", [("L-26-0887", "failed")]),
+            ("EXT-02", "extrusion", [("L-26-0893", "in-process")]),
+        ],
+        "downstream": [("Sterilization batch", "STE-2209", "pending — lot on QA hold")],
+    },
+    "L-26-0887": {
+        "siblings": [],
+        "equipment": [
+            ("WLD-01", "loop welding", [("L-26-0891", "at-risk")]),
+            ("BARB-03", "barbing", [("L-26-0888", "hold")]),
+        ],
+        "downstream": [("Nonconformance", "NC-0341", "quarantined — CAPA opened")],
+    },
+    "L-26-0888": {
+        "siblings": [],
+        "equipment": [
+            ("BARB-03 · Spindle 4", "barbing", [("L-26-0891", "at-risk")]),
+            ("WLD-01", "loop welding", []),
+        ],
+        "downstream": [("Disposition", "—", "held — pending QA")],
+    },
+    "L-26-0890": {
+        "siblings": ["L-26-0886"],
+        "equipment": [
+            ("BARB-03", "barbing", [("L-26-0891", "at-risk")]),
+            ("WLD-01", "loop welding", []),
+        ],
+        "downstream": [("Sterilization batch", "STE-2207", "released"), ("Shipment", "SH-4468", "DC East")],
+    },
+}
+DEFAULT_EQUIPMENT = [("BARB-03", "barbing", []), ("WLD-01", "loop welding", []), ("TENSILE-04", "vision & tensile", [])]
+
+
+def default_downstream(outcome):
+    if outcome == "passed":
+        return [("Sterilization batch", "STE-2210", "released"), ("Shipment", "SH-4472", "DC East")]
+    if outcome == "failed":
+        return [("Nonconformance", "NC-0350", "quarantined — CAPA opened")]
+    return [("Disposition", "—", "pending")]
+
+
+def build_lineage(lid, resin, outcome):
+    cfg = LINEAGE_CFG.get(lid, {})
+    equip = cfg.get("equipment", DEFAULT_EQUIPMENT)
+    down = cfg.get("downstream") or default_downstream(outcome)
+    return {
+        "material": {"resin_lot": resin, "supplier": SUPPLIER, "siblings": cfg.get("siblings", [])},
+        "equipment": [
+            {"id": e[0], "role": e[1], "also_ran": [{"lot": r[0], "status": r[1]} for r in e[2]]}
+            for e in equip
+        ],
+        "downstream": [{"label": d[0], "id": d[1], "status": d[2]} for d in down],
+    }
+
+
 def build():
     thread = json.loads((MOCK / "digital_thread.json").read_text())
     threads = {}
@@ -270,10 +412,18 @@ def build():
 
         if lid == "L-26-0891":
             nodes, rca, compare, resin = hero_nodes(True), HERO_RCA, HERO_COMPARE, "RES-2318"
-            outcome, ref = "failed", "L-26-0890"
+            outcome, ref = "at-risk", "L-26-0890"
         elif lid == "L-26-0890":
             nodes, rca, compare, resin = hero_nodes(False), None, None, "RES-2317"
             outcome, ref = "passed", None
+        elif lid == "L-26-0887":
+            nodes = apply_overrides(filler_nodes(lid), OV_0887)
+            rca, compare, resin = RCA_0887, None, "RES-2291"
+            outcome, ref = "failed", None
+        elif lid == "L-26-0888":
+            nodes = apply_overrides(filler_nodes(lid), OV_0888)
+            rca, compare, resin = RCA_0888, None, "RES-2360"
+            outcome, ref = "hold", None
         else:
             nodes = filler_nodes(lid)
             rca, compare, ref = None, None, None
@@ -286,6 +436,7 @@ def build():
             "lot_id": lid, "product": product, "resin_lot": resin,
             "outcome": outcome, "pfail": lot["pfail"], "reference_good_lot": ref,
             "nodes": nodes, "rca": rca, "compare": compare,
+            "lineage": build_lineage(lid, resin, outcome),
         }
 
     out = {

@@ -17,8 +17,9 @@ import { Icon } from '../shell/Icon'
 import { FLAG, OUTCOME } from './palette'
 import { RcaRail } from './RcaRail'
 import { CompareTable } from './CompareTable'
+import { LineageView } from './LineageView'
 
-type View = 'node' | 'rca' | 'compare'
+type View = 'node' | 'rca' | 'compare' | 'lineage'
 
 const SPEC_VERDICT: Record<ThreadNode['status'], string> = {
   ok: 'IN SPEC',
@@ -250,6 +251,21 @@ export function Thread({
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              clear()
+              setRunning(false)
+              setView((v) => (v === 'lineage' ? 'node' : 'lineage'))
+            }}
+            className={`rounded-[6px] border px-3 py-1.5 font-mono text-[10.5px] tracking-[0.08em] transition-colors ${
+              view === 'lineage'
+                ? 'border-[#4fd1c5]/60 text-[#4fd1c5]'
+                : 'border-[#284056] text-[#9db0c2] hover:bg-white/[0.04]'
+            }`}
+          >
+            LINEAGE
+          </button>
           {thread.compare && (
             <button
               type="button"
@@ -316,23 +332,36 @@ export function Thread({
               </div>
             )
           })}
-          {/* outcome terminus */}
+          {/* terminus — observed OUTCOME for finished lots, PREDICTED for in-process */}
           <span className="mx-1 font-mono text-[13px] text-[#2c4459]">→</span>
-          <div className={`shrink-0 rounded-[9px] border px-3 py-2.5 ${out.border}`}>
-            <div className="font-mono text-[9.5px] tracking-[0.1em] text-[#4a5f73]">OUTCOME</div>
-            <div className={`mt-1.5 font-mono text-[16px] font-semibold leading-none ${out.text}`}>
-              {thread.pfail != null ? `${(thread.pfail * 100).toFixed(1)}%` : out.label}
-            </div>
-            <div className="mt-1 text-[10.5px] text-[#6f899e]">
-              {thread.outcome === 'passed' ? 'released' : 'predicted P(fail)'}
-            </div>
-          </div>
+          {(() => {
+            const observed = thread.outcome === 'passed' || thread.outcome === 'failed'
+            return (
+              <div className={`shrink-0 rounded-[9px] border px-3 py-2.5 ${out.border}`}>
+                <div className="font-mono text-[9.5px] tracking-[0.1em] text-[#4a5f73]">
+                  {observed ? 'OUTCOME' : 'PREDICTED'}
+                </div>
+                <div className={`mt-1.5 font-mono text-[16px] font-semibold leading-none ${out.text}`}>
+                  {observed ? out.label : thread.pfail != null ? `${(thread.pfail * 100).toFixed(1)}%` : out.label}
+                </div>
+                <div className="mt-1 text-[10.5px] text-[#6f899e]">
+                  {observed
+                    ? thread.outcome === 'passed'
+                      ? 'released · final QC'
+                      : 'confirmed nonconformance'
+                    : 'predicted P(fail)'}
+                </div>
+              </div>
+            )
+          })()}
         </div>
       </div>
 
       {/* lower panel */}
       <div className="border-t border-[#1c2b3a] px-4 py-4">
-        {view === 'compare' && thread.compare ? (
+        {view === 'lineage' ? (
+          <LineageView thread={thread} />
+        ) : view === 'compare' && thread.compare ? (
           <CompareTable compare={thread.compare} failedLot={thread.lot_id} />
         ) : view === 'rca' && thread.rca ? (
           <RcaRail rca={thread.rca} visible={visible} running={running} />
