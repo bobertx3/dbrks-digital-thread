@@ -1,0 +1,93 @@
+{
+  "title": "No single station is an outlier \u2014 which is why the search moved upstream to materials",
+  "subtitle": "Lot nonconformance rate by station, z-scored against the plant mean",
+  "mean_nc_rate_pct": 14.89,
+  "std_dev": 4.289,
+  "sigma_2_band": [
+    6.31,
+    23.47
+  ],
+  "note": "Automated blast is an operation named in the customer's current analysis; its process definition is pending confirmation with the plant team.",
+  "stations": [
+    {
+      "station_id": "ST-BARB-01",
+      "operation": "Barbing",
+      "control_mode": "automatic",
+      "lots": 70,
+      "nonconformances": 13,
+      "nc_rate_pct": 18.57,
+      "z_score": 0.86,
+      "beyond_2sigma": false
+    },
+    {
+      "station_id": "ST-BARB-02",
+      "operation": "Barbing",
+      "control_mode": "manual",
+      "lots": 64,
+      "nonconformances": 11,
+      "nc_rate_pct": 17.19,
+      "z_score": 0.54,
+      "beyond_2sigma": false
+    },
+    {
+      "station_id": "ST-WELD-01",
+      "operation": "Loop welding",
+      "control_mode": "automatic",
+      "lots": 76,
+      "nonconformances": 14,
+      "nc_rate_pct": 18.42,
+      "z_score": 0.82,
+      "beyond_2sigma": false
+    },
+    {
+      "station_id": "ST-WELD-02",
+      "operation": "Loop welding",
+      "control_mode": "manual",
+      "lots": 65,
+      "nonconformances": 4,
+      "nc_rate_pct": 6.15,
+      "z_score": -2.04,
+      "beyond_2sigma": true
+    },
+    {
+      "station_id": "ST-BLAST-01",
+      "operation": "Automated blast",
+      "control_mode": "automatic",
+      "lots": 61,
+      "nonconformances": 6,
+      "nc_rate_pct": 9.84,
+      "z_score": -1.18,
+      "beyond_2sigma": false
+    },
+    {
+      "station_id": "ST-SWAGE-01",
+      "operation": "Needle swaging",
+      "control_mode": "automatic",
+      "lots": 64,
+      "nonconformances": 11,
+      "nc_rate_pct": 17.19,
+      "z_score": 0.54,
+      "beyond_2sigma": false
+    },
+    {
+      "station_id": "ST-EXTR-01",
+      "operation": "Extrusion / draw",
+      "control_mode": "automatic",
+      "lots": 79,
+      "nonconformances": 14,
+      "nc_rate_pct": 17.72,
+      "z_score": 0.66,
+      "beyond_2sigma": false
+    },
+    {
+      "station_id": "ST-PKG-01",
+      "operation": "Packaging / seal",
+      "control_mode": "automatic",
+      "lots": 57,
+      "nonconformances": 8,
+      "nc_rate_pct": 14.04,
+      "z_score": -0.2,
+      "beyond_2sigma": false
+    }
+  ]
+}

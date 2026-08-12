@@ -1,0 +1,332 @@
+-Yeah, sounds good.
+the cost. and uh and kind of see to get your inputs and then kind of conclude on that right yeah so Yeah. right uh eugene if you don't mind that sheet uh i was also trying to get the link of it um i is there a way i have linked yeah yes uh yeah let me share So while usually sharing about the way we're looking at it as the other day we discussed, it's the data warehouse of us, right?
+So--Yes, you've got to itemize it by object type or workload type.
+across multiple line items. So we put our estimate there in terms of what we believe could be a session and the DB hours associated with that and that cost from there on. Is this first of all the right way we are thinking about costing Bobby? you Okay, so then I think the most important review we need from you is on the Debut Hours itself and the way we are thinking about it, Bobby.
+So, Generally, yes. So we got to go through the details. But yeah, this is how we all do it.
+And we can take examples here. So, AutoML is one operation which we run.
+Yes, I can see you.
+It's basically aI'm sorry, I'm sharing, can you see my screen?
+Yes. I hope it's readable enough for you, Babli. If you want us to zoom it out okay all right so the one which uh eugene has highlighted row number five is one example bobby in terms of the operations which we conduct into it right so uh in this phase it's basically a set of jupiter uh node um accessing uh delta tables and and basically running iterations with various models right maybe a bouquet of 60 68 models and and then basically uh emitting out certain matrices what we call the measurement matrix the sharp matrix etc right so this is what happens in this particular operation Now the way we are looking at this as an example is we are assuming how many runs we may do and what average time we have taken for a run and how it corresponds to a DBO hour and hence we have reached at the deep 20 dbHover as one example, right?
+Is that a calculator?
+Thank you. 20 DBUs is...
+Considering the dbUnits which we have put in column L.
+Yeah, yes.
+That's the...
+All-purpose cluster, and you're running it for...
+And it's...
+50 cents, a DBU.
+All right. You're running 30 tests of 30.
+Yeah.
+I'm getting confused because I thought I'd expect a formula in the Excel, but it's...
+Yeah, that's far from...
+It's yeah.
+Oh, there's the formula.
+Can you...
+Can you highlight that or can you click into that?
+into the formula so we can see it highlight.
+No, I think just click, if you just click in the, If you just give it, if you click on the formula, it should highlight, it should give it focus.
+Yeah.
+I In the, in the, oh, there we go. Yeah. Yeah. Okay. So that's the runtime. You run 30 iterations, 30 iterations times 20 DBs, iteration, iteration.
+Yeah, the question question is the question is is.
+Is 600. Yeah, yeah. 30 times 20 is 600. Okay, yeah, that makes sense.
+Is the debut per hour is the right? I mean, you need to check, check. Check time to check is 20 db per hour is enough. one or I mean we can we can vary obviously number of tests and how much parameters GPU per hour is it reasonable? Is there a reasonable Assessment 20 'cause it'sIs it?
+Um...
+The current test he ran I guess you're...
+Did that take a long time to train? I really hope so. Let me come back to this for a second, just so I understand the inventory.
+Yeah, it does take one hour at least, Bobby, to train. Yeah, it takes one hour.
+How does the AutoML relate to the FT transformer and the... in this shape. How do they all... The output of the ML... Is that is a transformer model or that's different?
+Yep.
+No, that's different Bobby.
+Right.
+So AutoML in itself as a bouquet of 60-68 models FT Transfer is not one of them. And hence, we have a separate notebook. and hence a separate time.
+If you see it's like a 50% of the whole autoML for the FD transformer. but it again accesses our Delta tables and again tries to basically come out with matrices, which then we later on kind of visualize in a dashboard. That means FT transformer is another notebook exercising the delta tables, accessing the delta tables.
+Okay.
+At the end of this, at the end of line five to ten, Do you just have one model you're using or you're using multiple models in the workflow?
+Right now, Bobby, in our scope of work, we are not actually executing any predictive model.
+This is barely to basically generate matrices which would help in exploring the data. and the SHAP matrix is what we are primarily using for exploring the data, the feature importance, inter-correlation, etc. and then visualizing in a dashboard. Right now, in our current scope, we are not executing any models or prediction in the current scheme of things. So we have a set of features in the Delta table.
+We then give that as an input to two sets. One is AutoML and one is FDTransformer. they come out based on their internal classification of data and labeled data set and pattern with certain matrices about the confidences and the positions and AUC. and all of those are basically stored in another Delta table, what we call as the matrix Delta table. which later we use for visualizing in AIBI dashboards.
+In this whole flow, we have not used model for any inferencing per se, but rather use the framework to explore the base features and their inter-correlations and what not associated.
+Okay.
+you So the question was, is...
+Kwanee DBU'sReasonable estimate.
+Hmm.
+Mm. Well, I would say, Can you see the DBUs on that all-purpose cluster? Like, did you... Can you base it off actuals? Like In the UI, it should tell you the DBUs on the cluster.
+TheI remember some runs seeing that, but I don't remember was that visible for us in our scope.
+If you have it, I can show you where to look.
+Can you look on the right? If you go to details, on the right side it should be.
+This is a bubble. Let's check. Hmm.
+While you're pulling that up, so the current state, you're not like, are you getting to an output, like a classification of like, Excellent.
+Yes or no, or is it like a, Probability of... the of the manufacturing line being faulty? Like what's like the... What's the output of the algorithm, the model?
+Yeah, let me share my screen.
+Let me hear my... Yeah. I think it's easier to share the screen and yeah so while i get there bobby just on the details thing so uh Where exactly is that DBO details mentioned here?
+Good show.
+Okay.
+Details should be details.
+Yeah. You click...
+View details. Yeah, yeah, good details.
+Yeah. And then... Thanks.
+Yeah, there you go. 60 views. On the right hand side.
+6 db u 6 db u yeah 6 db u 6 db u Oh, six debut hours.
+So for two, for...
+Okay. So this is what it is for this run. Okay.
+And this changes based on... Like you're using a standard DS for Two workers. If you change that to one worker, it would probably go to three DBUs. If you change it to... The four workers would probably go to It would double 12. So...
+Double 12.
+Like... For an estimate, if each test took an hour on this class, I would say... This cluster is a 60-DUNH cluster. So going back to your spreadsheet, You're saying 20 DDUs... This would be sex.
+Yeah.
+Brower. Now if you...
+Yeah, I said... We use buffer, a lot of buffer.
+And if you want to... Okay, yeah. Yeah, that's perfect. So there's a lot of buffer, but you said six if you wanna go up to one D, that's fine. I think that's good, like that's the ceiling. That should be the ceiling. Like I would say maybe double it, but you're actually like more than tripling it. But that's fine, I think. You know, an estimate is...
+I built that.
+Yeah, yeah. It kind of protects you. So I'd say, Eugene, I think it's a good estimate.
+Yep.
+It's a conservative estimate, which is... That's how I tend to like to do my estimates.
+One quick question. If the data increases, data size increases, or is it fixed to this configuration only? Is there a bearing at all in terms of the data size in terms of the DB hours here?
+So if you turned on auto scaling.
+which is right below that. You would have... The ability to say... scale from two workers to four workers. But From a DBU standpoint, all that would do is say... 6 DBUs to 12 DBUs.
+OK.
+And based on the data load, it would scale up as needed. So... To answer your question, the way this cluster is configured, it is not... It is fixed, yeah. But if you made it, what I'd suggest...
+It's fixed.
+Okay. So...
+Or one option is You could auto scale it from one to two. In which case, maybe it uses both clusters or maybe it uses one. You could auto scale it from one, where you have to do like a little bit of a test though. Like if you scaled it from like one to four. You would want to run the job and then on the previous screen, where you clicked on view details, there's another hyperlink called, I think, view metrics.
+Actually, this is good.
+Yeah.
+The last one.
+So click on the view metrics. Yeah, the last one.
+Okay, this is good.
+So you can see... Click on the top. You're using the top where it says all nodes. Sorry, the drop down. Okay, so remember you selected two worker nodes. So there's a driver node always, and then two worker nodes. Click on the second, or click on the first worker node. It doesn't really matter. So this worker has Like it's super underutilized, right?
+Yep.
+It's under, for the duration of that. Click on the other one. So click on the other node. So there's some spiky stuff still, but like... Okay. So just from a CPU and a memory standpoint...
+Yeah.
+We have a lot of room.
+This cluster is over provision. What does that mean?
+Thank you.
+That means A lot of room to say, I mean, a couple of things. You could size that. You could size down to save money or to Eugene's point, like...
+We can do one debut. Yeah, we can size that down.
+you know, let's take a look at this estimate with the 20 DBUs. If it's like a, I mean, you've got the buff. The thing is, if we do it with the 20 DBUs, and it's a reasonable number at the end of the day, we know that like, okay, this is a very fluffy estimate and we have confidence that we're not going to go over that. In fact, we know that just doing a quick... And he checked that. Even who worker knows is over provisioning. Um...
+But then if the estimate's super high and there's pressure to be like, wait, this should be less, well, then you go into an optimization exercise where you... You just kind of maybe stand up three different cluster, I would probably do like, or maybe two different type of configurations. Then you just run. The workload, and then you look at this metrics, and you want to get it to using 60% of the...
+of the capacity, which gives you headroom. In this example, it was only using like, Like, I think less than 10%, but... Anyway... Let's go with what you have now and let's see how it shakes out. Um... Yeah, I mean, this stuff is pretty dense.
+Good.
+Yeah.
+Yeah.
+I typically look just... I just look at CPU and memory typically, but there are other things here like... the JVM heap and all that stuff, but... CPU and memory is easy because if you go... When you're on the other page and you're actually looking at the...
+But this too is good. See you, Peter.
+Cluster configuration.
+Yeah.
+It says it right there in the dropdown. It'll say a DS4 has 64 memory and 64 cores. Oh, there you go. The 16-bit and four-core is... If you could edit that, it would tell you... I think it would tell you the size of the CPUs, but regardless, yeah.
+Yeah, the infract Yeah, other team.
+Yeah, I think we got the idea here.
+I think you're good. I think we're good.
+At least we understood the basis. That was super helpful. So pretty much then Bobby, the same applies to the other notebooks which we run for FD transformer and Yeah.
+Yeah. Okay.
+So the details pages where we can look, Matrix is where we can size it up, keep a headroom. and then use that for our calculations going forward. Okay, makes sense.
+So if you don't, if you guys don't mind, I mean, or if you guys don't mind, take a screenshot of this.
+We have a, I have like an AI estimator on our side. And as a sanity check, I can run it through My estimator.
+Well, this is I yeah, this is actually I will.
+So we have We have an Excel-based one like this that is...
+I was waiting to ask for this and I know that. You can do it. Yeah.
+Honestly, it's overcomplicated, and what happens is... Like... Actually, Eugene, the one I use is actually the one that Jeff Tenbosch gave me. The one that we have is, we have like a really complicated one and like Jeff... Look and simplified it and gave it to me. So I use. Jeff's Excel estimator, but this is like... the old way of, I mean, it's the traditional way of doing it.
+I yeah yeah Yeah.
+Now, since then, Internally at Databricks, we've rolled out to estimation, like AI estimation tools. Yeah.
+Exactly.
+Please.
+I can run it through both. I'll run it through those to get like a sanity check. I mean, at the end of the day, At the end of the day, it's going to be... You know, whoever at Databricks wrote the agent, Program the agent.
+Please.
+with A lot of this logic where the AI helps is like you give it the scenario.
+Like, um...
+20 ml, 30 trials of an ml model like it has the reasoning to be like actually, you know, like, might want to make it. 30 DBUs or you might, or like, oh wow, that's way over, that's such a low workload for Spark. You only need one worker. So that's kind of where the AI helps with the reasoning piece. The actual, yeah, The calculation is actually just product SKUs. It's the same kind of calculation with the hood.
+But yeah, if I can screenshot this, I'll run it through my estimator.
+hello i i i send you the don't you i send you this is uh all uh I apologize, I have to drop off in in 4 minutes, but.
+The itemization, if you look at the itemization, are we missing anything? Maybe we just... So I think to be like somebody, this is not a cost factor. That is a little bit concerning to me.
+Oh yeah, or send me, yeah. Yeah. Okay.
+I mean, just I want to double check because the cost factor is not huge.
+It will grow, of course. but it's not it's not prohibited. This and this is just list process demands.
+I'm having a hard time seeing the output of like, like, like, When I build my ML stuff, like I usually...
+run that model in batch or I serve the model. You're not doing that here.
+Yeah.
+Yes.
+So Like, what is the output of the machine learning that you're using?
+Is it just... The dashboard to look at features?
+Yeah, we can...
+Let me quickly again share. I know Eugene has to drop. Maybe Eugene, you can put your points and I can then... extend my this one.
+We can, I can, Yeah, I'll stay on, but I hear the request, Eugene. There's not many line items missing here.
+But the one that jumps out at me is the inference piece.
+If you're going to do model serving... In batch, I mean, you'd probably do it in batch for your use case, but still, like... If it's in batch, then it would be part of the line five to...
+Line 8. Okay.
+youMm-hmm.
+Or would it be like another line where you're just doing the inference? But... Anyway, yeah, I can stay on some and we can talk about that.
+Yeah.
+Yeah, and this genie genie agent also I know we discussed it makes sense, but it just it's it's very. Species the cost is low. Might be the same. Yeah. You're not counting counting the actual actual tokens for or just. I think if you are looking at these questions, the tokens are included, but any other costs associated with GENIA? 接念一间。
+Yep, yep.
+Yes.
+Okay, yeah, I need to think more about the genie one. I think that one is probably worth plugging in a number.
+Um Um Okay, thanks.
+I'll show you what we're doing with the genies so that you have more context on that and then you can think about it in your other time so that you have enough inputs to think about it. Oh.
+Just have a look at this document.
+Can you just ping me that link? I was trying to search that before this meeting, I couldn't get. If you can just ping me this, I'll open it up at my end. And Eugene, this whole costing exercise, is it just for the MVP scope? Because a few questions which Bobby asked, the model serving and whatnot, those might be in the overall roadmap. So when we are giving costing, it's just for the MVP scope only.
+This MVP scope, MVP scope, so we need to, we need to, Uh, you should Be able to again this. Yeah, so you'll get the link.
+Uh, uh, the you should be.
+So this is for MVP. So we the same is so we're projecting extending this MVP. We we are working already on the. a backlog of additional use cases. So we need to add. So, Robert, we are working on a playbook. So we are projecting this when we solidify the solution and we will be producing the playbook that will be applying to similar use cases in manufacturing supply chain. And this group will take on more activities just scaling this for the use cases.
+We already have some use cases in the inner pipelines that we're going to discuss with you additionally. So I think, yeah, this is a goal for MVP, MVP1, development and operational. So we can set up a little more use cases. And also... Also, if you can look at the dashboarding, because dashboarding, it's shared SQL Warehouse, but I think please take a look at if it's a reasonable number for dashboarding.
+Okay. Salman, did you get the link? I need to open the call. Thank you.
+I got the link. I'm opening it myself.
+Okay, okay, thanks.
+Thank you. Thank you.
+Bobby, let me share my screen back to answer a few questions which you had.
+What are we doing with it?
+Oh Yeah. So Bobby, what happens is you saw that AutoML task which you run, right? So all of those are various runs. So let's assume that we select a given run. So what it basically does is it has a bunch of models which it basically runs. We have kind of plugged in additional notebooks which are not part of its base models, right? So for example, it has a bunch of regression trees, the LG BPMs, boosted ones, whatnot, right?
+So it has multiple of those models, but there are models which is of our interest, like the IP transformer, which is not part of the AutoML, right?
+Okay.
+But nonetheless, what we do is we then spin it off as a separate Jupyter Notebook.
+which is configured with the transformer model, which is basically sourced as a library.
+Yes. So you have this data set, you've identified these features. You run AutoML, in addition you run like the FT transformer.
+And then with the same feature data set, run that as well, parallelly. All of this data is then captured into the autoML matrix table. So that's pretty much directly which is coming out from those runs. And then we capture the precision, the area under the curve and whatnot. And then, There are additional metrics. Sorry, sorry, you had a question here. you Yeah.
+And you're capturing these metrics like the ROC and... You know, the F1, okay, got that. You're surfacing that in a dashboard.
+So for us, we want to basically then see how are those features correlating to a few use cases, right?
+But what is that informing?
+So one use case was in terms of how is machine contributing to failures. So in this particular case, feature importance, which is derived from the Sharpe matrix from those runs, we know that the suture size, the machines like the blast machines or the barbell machines, they have all feature importance contributing to failures. So that's one sign. The second is we have also a base form plot where we're trying to see that across the fields. So where are these coming from?
+These are basically the features from our feature table on which we have done the AutoML runs. So these... going by the day honestly right so today uh if we see we have a v4 No, no, no, not, it's dozens, not hundreds yet.
+And how many features do you have for this?
+Is it like dozens or hundreds?
+It can reach to that level because we are still in process of identifying from the raw tables, what are potentially useful to propagate and graduate into the curated Gold layer and then finally into the Feature Table. And some of this is driven by use cases. So given what we have in terms of the use case understanding, right now it is in the dozens. But as we go on, so the way we are right now looking at it is we have one white table Bobby, right? And that white table is not use case specific, it is use case independent.
+That means, We have a granularity level, like a lot, which we have kind of modeled across. And then we bring in from various sources, the machine sources, the ERP sources and whatnot, and then have this large wide table fed into the AutoML framework, generate metrics out of it, When we do that, we kind of look at for specific use cases. In this particular case, the machine correlation with failures and that's what we are right now trying to basically infer from the output.
+Okay, got it.
+That's right.
+So the shop model, the shop... analytics give you like a way to understand how the feature is impacting the model.
+That's right.
+Okay, I'm not that familiar that I usually just train the model and kind of... Hope for the best, but actually that's a very valuable.
+Yeah.
+Okay.
+If you can see here, we are trying to see how a given feature is basically positively or mean in terms of negatively impacting a particular use case.
+We're also trying to see and plot the correlation across. So I have one chart here. which have done a heat map correlating the given machine Yeah. So you can see this, I have a better one, but you can just see on the left side, we have the various parameters and we can pick and choose. I have a filter drop down here. Little bit above. where you can tell, okay, I am interested in, let's say, looking at the...
+loop welding machine. And now if I have to basically see how a loop building machine is correlating to the failures, right? So that is a particular visualization which you can see. and then refine that into correlating to the call. So this is a white table, right? So you can see features listed here. You can see there in dozens. More are there. I've just taken a subset. Still there are more than this.
+And then how the loop building machine correlates to most of this feature, right? So this is like exploratory in nature in terms of if you want, you have SMEs and they want to kind of play around and find out what could be useful. That is the kind of persona we're trying to basically address in this initial MVP. Then for very specifics, right? If you have a very, very specific curated kind of a dashboard, that is also something which i have attempted here so if you can see here uh using z score because we have a smaller set of uh sample data here we're looking how which machines in a particular again we have a filter in terms of product family uh year and whatnot we can refine in the top here.
+So I can tell this is the product families and you can basically select one given product family and for a particular date, maybe 2025. I'm interested in a particular suture size. and then basically see how this has basically impacted which machines were being actively used.
+White space.
+Go for a second.
+The color coding tells what type of machine it is, whether it's automatic or manual. This is basically the mean failure line which we have here. And the expectation is two times the standard deviation. Let's find out who are performing really bad, right?
+So there's another range here. And then if you want to further do some correlation, so the parts which go on top of these machines, Bobby, right?
+I just wanted to see the other chart. Like when...
+Transducer is one particular product. Sorry? So these are the machines, barbing, loop welding, the automated blast machines.
+When you look... Like, I mean, maybe... You could jump to this.
+So these are various types of chains.
+When you guys mapped out all these analytics and visualizations, Was there anything like that jumped out as insightful?
+Or it's kind of like still you need to like comb through the data and figure out You know what I mean? Like, was it like, oh, wow, the moisture is like... Clearly calling causing the issue in the Barbie machine or you know, I mean like Was there any big aha?
+Yeah, so I have one which I have created for the moisture.
+and the duration. Okay. this one So that was at least something which was Yeah, maybe this is just to perceive it. So if you see this one, this is basically based on the resin within the sutures. The sutures are made out of raw materials which also incorporate resin and resin comes in various viscosity levels, right? So we saw that as viscosity level basically was low, the barbing was having higher failure, right?
+And as viscosity was high, we had low barbing failure, but there was a loop welding failure. I'll just show to you the same. I have some filter issues but Did I not remove all?
+Yeah, yeah.
+All, all, all. Okay.
+So in short, what we saw is the lower the viscosity, barbing has a lot of issue. the higher the viscosity, barbing has less of the issue, right? It's barbing is fine, but low viscosity is also basically the high viscosity is also causing loop welding issues.
+Okay.
+So the welds are not going through properly. So that is the kind of inference we got, but this is not something which was an ask, but we wanted to take that extra mile and see given what we're foundationally setting up, is there a ways and means where people can use this infrastructure and platform available to them to do this kind of assessment and analysis? and the best way for us to attempt ourselves right here.
+What was the ask then?
+Right now the ask is very broad to be honest Bobby.
+Yeah.
+Every other day I try to basically have discussions and meetings. I'll be honest with you, there is no specific ask but to use AI, broad level, to use AI to reduce failures in the plant. That's the broadest.
+I mean, Like...
+I could see how that like... I feel like if you put this in front of the right person, whether that's a data scientist or an manufacturing line person like This really starts to... Help people ask the right questions.
+That's what it.
+Yep. And then we are trying to hook this up into the Gini agents.
+You know what I mean? Yeah. Okay.
+So all of these are, I can take one particular example here. Oh, I didn't know we had any logo for it. Anyways. And If you see the sources here, the metrics table is in.
+Okay, what happened?
+We had... Okay, we also had the feature table in. Bobby, I need to check where it went. And all of this is now plugged into and we have some instructions which are basically specifically in terms of the process of the manufacturing. So all of this has gone in. And yeah, here it is.
+Yeah, I'm just noticing something.
+Can you use agent mode? Click on agent mode. You get a lot more... On the lower left, yeah. Okay then. Agent Mobile will give you more information Give you more insights.
+Agent. Yeah, I've seeded few here, right?
+Particularly, uh I think that was in chat mode. I don't know whether it was in agent mode. It changed. So it was actually doing a decent job, to be honest, Bobby, right? It did go to the right tables and it did try to basically create some good visualizations. visuals in terms of inferencing them out. So it is getting there. The question is, how are we trying to position that and to whom uh, That's where we have been careful about. That's been the challenge.
+So...
+Yeah.
+Is there an appetite to build an app that kind of wraps this user experience? Or not yet.
+Not yet, but I think it might get into that. And that's where, honestly, I was pushing. that let's use the genie agent right now to not sophisticated unless we feel beyond a point or we feel there's a bottleneck. And we can always go DBX apps, which we have done earlier also. You've seen that, Bobby, right? In field service. And then we can make it as complicated as we can get.
+Yeah, yeah.
+Yeah, yeah.
+Since many people are not very technical who are using their SMEs, their process engineers and whatnot, Bobby, I wanted to keep it simple, right now to start with and just get the value of this in terms of insights, which is actually making impact on the ground and they're actually looking at some trends which can help them save, right?
+In the hackathon. Yeah.
+In addition to what already they're doing to basically avoid failures. And that could be our first quick win because only then we will see budgets coming in and people opening up for this. Until that, it will become just a technical exercise. Good technologies, but does not do the job it was intended for. And that's where we are trying to focus and highlight and put our energies to. And a big bottleneck for us has been the data quality.
+Yeah, it took some time. You can see the kind of inferencing which it is doing through the sharp metrics and all. I felt this is... pretty handy for Yeah.
+Oh yeah, people are really liking Jeannie and Scott.
+A lot better in the last six months.
+And what were they using traditionally? They were using curated Tableau dashboards. and now what we are offering to them through Databricks is something like this right so Hopefully a bit more interactivity.
+Yeah.
+Okay. All right.
+Yeah. Yeah. So. I think you got an idea, right?
+I understand. So given all that, I actually don't really think you're missing anything. any line items. Like you're not really doing inference. You don't need to serve the model. Um... So, Yeah.
+Yeah. So what Bobby from a thought process foundationally first will enable and we will do help yourself kind of a thing. And then we need to also do something which is successful for them. As the question you asked, is there an aha moment, right? If they're not able to get there, we may need to cede certain things and that's where model inferencing may come. And that's why I was asking the question, Eugene, right?
+It's not a huge cost, though, so, like...
+Sorry. Yeah, that's important. Better to incorporate, I think, from a playbook perspective.
+Honestly, like serving a... Yeah, maybe.
+Yeah, no, definitely. You're right. Definitely can incorporate it, but it's like... Like a simple model that's not getting... Well, here's the thing. Even like the... You don't really need to serve the model unless you're doing real-time inference. Like...
+Yeah.
+If it's just like, oh, on a nightly basis, we want to... update our model based on these new values for these features. Like... You don't need to serve the model. I think you're good for now.
+I don't know.
+Yeah.
+I'll think more about it. I took a screenshot of the estimate. Eugene's going to send me it as well, but...
+Okay.
+Um... Yeah, I think we're good for now. I'll run this through my estimate as well, and maybe we can compare notes by end of week. I saw the other note to Callie. Are you also tied up this week or you're not in that conference? Okay.
+No, no, I'm not in that conference, but it's just the other folks.
+Okay, and I was asking you, is there a Confluence page on digital thread as an initiative? I feel like I feel very like zoomed in. do this digital thread stratific suture thing.
+Mm-hmm.
+But I'd love to like zoom out and be like, what is digital thread? Because... It's an initiative, right? And the sutra thing is... The suture use case is one MVP. But there's others, right?
+Broadly, what I understood, Bob, is, and I'm also trying to access that conference.
+I've just received a request. I'll share that link once I have that, Bobby. But I don't think there's one conference which talks about zoom out what digital thread is. Rather, there are aspects of it. But as a theme, what I understood is if you're able to connect across design, manufacturing supply chain and and even the post-execution part of it. They are trying to see how all of the genealogy of all the data is tying into.
+So that use cases like this, we're talking about suture failure as one specific case.
+But if we then have to tie it to, let's say, raw material, then we are all of a sudden talking about the supply chain. We're talking about vendors, right?
+So the more This is getting tied up end to end. That's what the digital thread is trying to basically achieve so that it can now enable this kind of use cases instead of piecemeal where we're trying to basically support for a given ask, right?
+Okay, got it.
+So that's where the vision looks to be coming from, which kind of makes sense. And that's where the digital thread conversation is coming through.
+So there are systems coming in.
+Yeah.
+So what is also happening is Databricks is kind of the technology layer on the cloud, right?
+So for example, let's take PTC, Windchill or whatever. So they are also housing a lot of design data and calibration data and the manufacturing stuff. So they are trying to see, is the source all of this data, whether they themselves can become the digital threat technology of choice, for example, right? Because from PDLC, they're trying to basically see if I can grow up to support this kind of use cases instead of having to contribute into other systems. So those are those nuggets. I think something from Siemens is also there, and Dessault and whatnot. So there are these attempts, Bobby, which are happening from various side of the technology which has been adopted.
+But if you are trying to see technology agnostic, plant agnostic, multiple teams and whatnot, then it makes sense to align at a layer where, for example, Databricks is at and not get tied into a particular... Uh, wind chill offering and whatnot right and and and see if can this be kept bare bones but at the same time flexible and meeting the requirements So that positioning needs to be done well.
+Okay.
+Okay. All right, thanks for that context. Because, yeah. We'll talk more about that. You need money. Ali has a meeting with Jeff Schrauer, who's the CIO.
+Yeah.
+Yeah.
+So she wants to go into that meeting Not speaking on your behalf, but like... I'm not talking about LTTS. I'm talking about not speaking on Subu and Eugene's behalf, but more like saying... Hey. Like, Jeff, you know we're working with your team, One Digital Thread, and like... They're already doing this and there's so much more opportunity to do this, you know. But she wants to kind of raise it up a level and like... Um...
+And then, of course, that could lead to maybe saying, hey, Jeff, you should talk to Subu and have Subu demo. And maybe Subu would turn to you and Rosh and you guys would do the demo. But it's actually a really cool opportunity. We'd never really... get access to the C-level people. So... Callie was able to do it, which is great. Yeah.
+Excellent.
+So what are you recommending, Bobby? We have this meeting just among ourselves or because I was just thinking since it's a C-level it is fruitful to also have a kind of a holistic view projected to Jeff, because to do anything, any digital thread, right?
+It's a big program and initiative in itself. So there are technology pieces and there are system integration pieces.
+Yeah.
+An IT team can own what they want, but they are customer-based. In fact, I just received one more in the other meeting when we were talking. So we want to see your team. There are gaps. Do they have the right partners to be your team? And let's explore that as well. So this is becoming like a theme across Bobby, very honestly. And, you know, there are people who work in this company. to their counterparts in other companies and they exchange ideas and thoughts.
+Yeah.
+Well, the exciting part for us is that we've been kind of looked at as a data engineering platform.
+So we are seeing this quickly brewing as a theme across multiple other organizations. And we wanted to basically have a landscape and see where Databricks is basically filling in the whole layers and then where we need basically help in and maybe potentially other partners to give a full comprehensive view to our customer basis, which includes Jeff as well. So.
+And I guess MedTech, I don't know if they use like a lot of AWS or what they're doing, but like, this is like one of the first use.
+Yeah.
+I mean, there's two things happening. Um... You guys did the hackathon. You guys started to explore the AI stuff. You're using Genie. And you're using machine learning. So like you're like you're like the first guy. group to really... use data as a machine learning AI platform, not just a, oh, we can ingest data. So that's why it's particularly interesting Like, Callie's main message to Jeff is going to be like...
+Databricks has been one of your core data platforms, but we're also an AI platform. And like, you guys are under utilizing us. An example is how digital threat is starting to use us, But there's so much more that can be done.
+Yeah.
+Like, and here's our point of view. So it's going to be one of those type of... And then of course, yeah, go ahead.
+One more point on this, sir.
+Bobby, right?
+Which I saw in another, not here, but in another place. And I wanted to bring this also to your attention as well, right? And Kelly's attention later. So, The competition, for example, AWS. Let's check AWS. So AWS can also basically host the data. It could be in the S3 buckets and whatnot offering there. But then if you are basically looking at, let's say they propose their own models, LLMs, and they have third party options like cursor and all.
+These are not native to the data which they host. So there is this boundary which these LLMs cannot explore, look at the catalog, which Databricks has through Gini enabled. So, Dini has first-hand, first-class understanding of data Yeah, I do.
+Yeah, context.
+The context is right there. Yeah.
+Yes.
+Otherwise, we end up doing a lot of rag and whatnot and try to supplement that, which is additional work and operational work. And every time new data comes in, you need to ensure it's up to date. And that is something which is not possible unless you have a data bricks like of Genie offering natively handling that. And that's a very, very strong message, which is presently not there yet.
+Yeah.
+given the alternatives and what you can stack it up. you still have to do a lot of work to make it useful enough, which Gini does pretty much on the shelf.
+With the team that you work with, Eugene has always been a big champion of Databricks, but people like Roche and Subu, are they becoming...
+Databricks champions or are they more like AWS or... You know, like... From my perspective, I've never worked with them before.
+Thank you.
+So Eugene's always been a big Databricks guy, but... I don't really know anyone else on his team. Neutral?
+Mostly others are neutral.
+Bobby, to be honest. Yeah, yeah.
+Okay, yeah. Okay. Yeah. Yeah.
+Others are neutral. We are every other day trying to get there on the Databricks side of things. I am a big Databricks guy myself. If not anything else, my money is there. Let me be as straight as that. So I wish and hope that Databricks does good.
+Beyond that, we are trying to scale Databricks in our own organization, talking to some of these things. happened when I was conversing with those customers, right?
+Yeah.
+Yeah.
+And trying to, and these are some of them are AWS. Apparently, AWS has good reach, Bobby, right? And they're, as you know, they're also trying to up their game on the LLM space and the agent case space and all those work which they're trying to do. But they are not having the same thought process which Databricks has. in terms of how they treat data as a first class citizen and all the context which is associated with the genie thing and whatnot and the nice little things associated with that.
+And that's a speciality. That's a speciality which Databricks brings to the table and makes it a bit more developer friendly. So hopefully if you have a sizeable ecosystem, that momentum should basically take through. But it's that getting that initial, ecosystem is where the hard work is to turn all the neutrals to green or whatnot. I like the question you're trying to allude here. J&J has a sample size, or this team has a sample size.
+So that is what we'll have to kind of look through and reach there, Bobby.
+Yeah.
+Yeah. Yeah. Okay.
+But I hope I'm making sense. you Yeah.
+You know, you are. Yeah. Thank you. I got to drop, but appreciate you staying over. And I will... Yeah.
+So have a conversation with Kelly. You can propose that speak is what you're looking at, but I have some information which I collected with talking to me. This is what we have in hand. If this is not sufficiently enough, let me know if you have to... work something out. Yeah. Thank you.
+Okay. Yeah, we'll do. All right. Thanks, Simon. All right. Bye-bye.

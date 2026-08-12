@@ -1,0 +1,125 @@
+{
+  "space": "Stratafix Digital Thread",
+  "tables": [
+    "bldemos.digital_thread.feature_lot_wide",
+    "bldemos.digital_thread.shap_values",
+    "bldemos.digital_thread.nonconformances",
+    "bldemos.digital_thread.resin_lots"
+  ],
+  "identity_note": "Queries run as the signed-in user via on-behalf-of authorization (user_api_scopes: dashboards.genie).",
+  "disclaimer": "AI-generated \u2014 verify before acting.",
+  "examples": [
+    {
+      "question": "Which resin lots are outside the proposed IV window?",
+      "sql": "SELECT resin_lot_id, supplier, resin_iv_dlg,\n       CASE WHEN resin_iv_dlg < 1.52 THEN 'Below window'\n            ELSE 'Above window' END AS position\nFROM bldemos.digital_thread.resin_lots\nWHERE resin_iv_dlg NOT BETWEEN 1.52 AND 1.68\n  AND status = 'Available'\nORDER BY ABS(resin_iv_dlg - 1.60) DESC",
+      "columns": [
+        "resin_lot_id",
+        "supplier",
+        "resin_iv_dlg",
+        "position"
+      ],
+      "rows": [
+        [
+          "RES-80112",
+          "Supplier B",
+          1.41,
+          "Below window"
+        ],
+        [
+          "RES-80104",
+          "Supplier A",
+          1.79,
+          "Above window"
+        ],
+        [
+          "RES-80131",
+          "Supplier A",
+          1.77,
+          "Above window"
+        ],
+        [
+          "RES-80119",
+          "Supplier B",
+          1.44,
+          "Below window"
+        ],
+        [
+          "RES-80126",
+          "Supplier A",
+          1.72,
+          "Above window"
+        ]
+      ],
+      "answer": "5 available resin lots fall outside the proposed 1.52\u20131.68 dL/g window \u2014 3 above and 2 below. All 5 pass the current wider specification of 1.40\u20131.85, which is why they were accepted at receiving."
+    },
+    {
+      "question": "What is the loop-weld failure rate by dwell time bucket?",
+      "sql": "SELECT CASE WHEN weld_dwell_minutes < 35 THEN '< 35 min'\n            WHEN weld_dwell_minutes < 45 THEN '35\u201345 min'\n            WHEN weld_dwell_minutes < 55 THEN '45\u201355 min'\n            ELSE '55+ min' END AS dwell_bucket,\n       COUNT(*) AS lots,\n       ROUND(100.0 * SUM(CASE WHEN failure_mode = 'Loop weld failure'\n             THEN 1 ELSE 0 END) / COUNT(*), 1) AS loop_weld_rate_pct\nFROM bldemos.digital_thread.feature_lot_wide\nGROUP BY 1 ORDER BY 1",
+      "columns": [
+        "dwell_bucket",
+        "lots",
+        "loop_weld_rate_pct"
+      ],
+      "rows": [
+        [
+          "< 35 min",
+          118,
+          2.5
+        ],
+        [
+          "35\u201345 min",
+          214,
+          4.2
+        ],
+        [
+          "45\u201355 min",
+          131,
+          9.9
+        ],
+        [
+          "55+ min",
+          49,
+          18.4
+        ]
+      ],
+      "answer": "Loop-weld failure rate rises steadily with dwell time, from 2.5% under 35 minutes to 18.4% beyond 55 minutes \u2014 a 7.4\u00d7 increase. The step change occurs above 45 minutes, which is the basis for the proposed cap."
+    },
+    {
+      "question": "Show me the top SHAP features for barbing defects only",
+      "sql": "SELECT feature, ROUND(mean_abs_shap, 3) AS mean_abs_shap,\n       ROUND(gain_share * 100, 1) AS gain_share_pct\nFROM bldemos.digital_thread.shap_values\nWHERE failure_mode = 'Barbing defect'\n  AND scope = 'global'\nORDER BY mean_abs_shap DESC LIMIT 5",
+      "columns": [
+        "feature",
+        "mean_abs_shap",
+        "gain_share_pct"
+      ],
+      "rows": [
+        [
+          "resin_iv_dlg",
+          0.388,
+          44.1
+        ],
+        [
+          "barb_depth_um",
+          0.142,
+          16.1
+        ],
+        [
+          "line_speed_mpm",
+          0.081,
+          9.2
+        ],
+        [
+          "resin_moisture_pct",
+          0.066,
+          7.5
+        ],
+        [
+          "station_id",
+          0.052,
+          5.9
+        ]
+      ],
+      "answer": "For barbing defects specifically, resin intrinsic viscosity dominates at 44.1% of gain \u2014 and its effect runs the opposite direction from the loop-weld model: barbing failures concentrate at LOW viscosity."
+    }
+  ]
+}

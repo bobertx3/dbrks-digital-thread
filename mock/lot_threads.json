@@ -1,0 +1,2771 @@
+{
+  "tagline": "The twin shows the process · the thread tells the story · the agent explains why.",
+  "spec_note": "Every stage carries the specification and the recorded actual. The deviation between them is the thread.",
+  "stages": [
+    {
+      "id": "material",
+      "name": "Material",
+      "label": "Resin receiving",
+      "icon": "database"
+    },
+    {
+      "id": "extrusion",
+      "name": "Extrusion",
+      "label": "Extrusion & draw",
+      "icon": "layers"
+    },
+    {
+      "id": "barbing",
+      "name": "Barbing",
+      "label": "Rotary barbing",
+      "icon": "wrench"
+    },
+    {
+      "id": "welding",
+      "name": "Welding",
+      "label": "Loop welding",
+      "icon": "target"
+    },
+    {
+      "id": "inspection",
+      "name": "Inspection",
+      "label": "Vision & tensile",
+      "icon": "activity"
+    },
+    {
+      "id": "packaging",
+      "name": "Packaging",
+      "label": "Tray seal & pack",
+      "icon": "shield"
+    }
+  ],
+  "threads": {
+    "L-26-0894": {
+      "lot_id": "L-26-0894",
+      "product": "2-0 · PDO",
+      "resin_lot": "RES-2303",
+      "outcome": "awaiting",
+      "pfail": null,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.57",
+            "unit": "dL/g",
+            "flag": "ok",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2303"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.57 dL/g",
+                  "spec": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "42.2",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Line speed",
+                  "value": "42.2 m/min",
+                  "spec": "40–44",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Diameter",
+                  "value": "0.301 mm",
+                  "spec": "0.298–0.306"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "115.7",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "115.7 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle vibration",
+                  "value": "2.2 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4536"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.42",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Dwell",
+                  "value": "3.42 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "22.9",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "22.9 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "154.9",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal temp",
+                  "value": "154.9 °C",
+                  "spec": "150–160 °C",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    },
+    "L-26-0893": {
+      "lot_id": "L-26-0893",
+      "product": "3-0 · PDO",
+      "resin_lot": "RES-2358",
+      "outcome": "in-process",
+      "pfail": 0.018,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.65",
+            "unit": "dL/g",
+            "flag": "ok",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2358"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.65 dL/g",
+                  "spec": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "42.3",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Line speed",
+                  "value": "42.3 m/min",
+                  "spec": "40–44",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Diameter",
+                  "value": "0.301 mm",
+                  "spec": "0.298–0.306"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "108.6",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "108.6 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle vibration",
+                  "value": "2.2 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "3570"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.42",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Dwell",
+                  "value": "3.42 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "24.9",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "24.9 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "156.8",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal temp",
+                  "value": "156.8 °C",
+                  "spec": "150–160 °C",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    },
+    "L-26-0892": {
+      "lot_id": "L-26-0892",
+      "product": "2-0 · PDO",
+      "resin_lot": "RES-2350",
+      "outcome": "in-process",
+      "pfail": 0.032,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.62",
+            "unit": "dL/g",
+            "flag": "ok",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2350"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.62 dL/g",
+                  "spec": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "42.4",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Line speed",
+                  "value": "42.4 m/min",
+                  "spec": "40–44",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Diameter",
+                  "value": "0.301 mm",
+                  "spec": "0.298–0.306"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "108.8",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "108.8 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle vibration",
+                  "value": "2.1 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4176"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.52",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Dwell",
+                  "value": "3.52 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "22.6",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "22.6 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "154.6",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal temp",
+                  "value": "154.6 °C",
+                  "spec": "150–160 °C",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    },
+    "L-26-0891": {
+      "lot_id": "L-26-0891",
+      "product": "2-0 · PDO",
+      "resin_lot": "RES-2318",
+      "outcome": "failed",
+      "pfail": 0.187,
+      "reference_good_lot": "L-26-0890",
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "08:12:04–08:20:41",
+          "status": "watch",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.38",
+            "unit": "dL/g",
+            "flag": "watch",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2318"
+                },
+                {
+                  "label": "Supplier",
+                  "value": "Supplier A"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.38 dL/g",
+                  "spec": "1.40–1.85 dL/g",
+                  "flag": "watch"
+                },
+                {
+                  "label": "Moisture",
+                  "value": "0.14%",
+                  "spec": "≤ 0.20%"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Acceptance window",
+                  "value": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Dock temp",
+                  "value": "21 °C"
+                },
+                {
+                  "label": "Humidity",
+                  "value": "58%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Inspector",
+                  "value": "2291"
+                }
+              ]
+            },
+            {
+              "group": "Lineage",
+              "items": [
+                {
+                  "label": "Consumed by",
+                  "value": "L-26-0891 · L-26-0893"
+                },
+                {
+                  "label": "Downstream",
+                  "value": "2 suture lots"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted — low IV",
+                  "flag": "watch"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "09:41:55–11:02:13",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "42.3",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                },
+                {
+                  "label": "Draw ratio",
+                  "value": "5.8×",
+                  "spec": "5.6–6.0×"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Barrel temp",
+                  "value": "228 °C",
+                  "spec": "222–232 °C"
+                },
+                {
+                  "label": "Speed set",
+                  "value": "42 m/min",
+                  "spec": "40–44"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Humidity",
+                  "value": "60%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "3310"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Diameter",
+                  "value": "0.302 mm",
+                  "spec": "0.298–0.306"
+                },
+                {
+                  "label": "Tension",
+                  "value": "nominal"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "In-line check",
+                  "value": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "14:03:22–14:11:08",
+          "status": "alarm",
+          "headline": {
+            "label": "Barb depth",
+            "value": "128.7",
+            "unit": "µm",
+            "flag": "alarm",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Spindle",
+                  "value": "4 of 6"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                },
+                {
+                  "label": "Barb depth target",
+                  "value": "128.7 µm",
+                  "spec": "108–116 µm",
+                  "flag": "alarm"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Humidity",
+                  "value": "63%",
+                  "spec": "≤ 60%",
+                  "flag": "watch"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4837"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "128.7 µm",
+                  "spec": "108–116 µm",
+                  "flag": "alarm"
+                },
+                {
+                  "label": "Spindle-4 vibration",
+                  "value": "2.8 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "alarm"
+                }
+              ]
+            },
+            {
+              "group": "Maintenance",
+              "items": [
+                {
+                  "label": "Cutter installed",
+                  "value": "17 days ago",
+                  "spec": "≤ 14 days",
+                  "flag": "watch"
+                }
+              ]
+            },
+            {
+              "group": "Lineage",
+              "items": [
+                {
+                  "label": "Input lot",
+                  "value": "L-26-0891"
+                },
+                {
+                  "label": "Output units",
+                  "value": "4,820"
+                },
+                {
+                  "label": "Cutter also ran",
+                  "value": "L-26-0888 (held)",
+                  "flag": "watch"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "15:22:40–16:04:19",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.45",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Dwell target",
+                  "value": "3.4 min",
+                  "spec": "3.2–3.6 min"
+                },
+                {
+                  "label": "Weld temp",
+                  "value": "214 °C",
+                  "spec": "208–218 °C"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Humidity",
+                  "value": "61%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4837"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Bond force",
+                  "value": "nominal"
+                },
+                {
+                  "label": "Dwell",
+                  "value": "3.45 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Weld check",
+                  "value": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "16:40:02–17:15:33",
+          "status": "alarm",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "19.0",
+            "unit": "N",
+            "flag": "alarm",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                },
+                {
+                  "label": "Sample",
+                  "value": "1 in 50"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Spec minimum",
+                  "value": "≥ 22 N"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "QC analyst",
+                  "value": "1180"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "19.0 N",
+                  "spec": "≥ 22 N",
+                  "flag": "alarm"
+                },
+                {
+                  "label": "Vision defects",
+                  "value": "3.1%",
+                  "spec": "≤ 1.0%",
+                  "flag": "alarm"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "NONCONFORMING",
+                  "flag": "alarm"
+                },
+                {
+                  "label": "Failure rate",
+                  "value": "18.7%",
+                  "flag": "alarm"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "18:02:11–18:44:50",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "156.2",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                },
+                {
+                  "label": "Cavities",
+                  "value": "10"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Seal temp target",
+                  "value": "156 °C",
+                  "spec": "150–160 °C"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Cleanroom",
+                  "value": "ISO 7"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "2044"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal integrity",
+                  "value": "pass"
+                },
+                {
+                  "label": "Leak test",
+                  "value": "pass"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "yes"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": {
+        "confidence": 0.91,
+        "evidence_count": 14,
+        "systems": 4,
+        "recommended_action": "Inspect / replace the Spindle 4 cutter on BARB-03",
+        "root_cause": "Spindle 4 cutter wear drove barb depth out of spec (128.7 µm actual vs a 108–116 µm spec), which is strongly associated with the knot-pull tensile failures.",
+        "steps": [
+          {
+            "n": 1,
+            "title": "Failure detected",
+            "detail": "Knot-pull tensile actual 19.0 N against a ≥ 22 N spec — 18.7% failure rate at inspection.",
+            "focus": "inspection"
+          },
+          {
+            "n": 2,
+            "title": "Tracing upstream process history",
+            "detail": "Walking the thread back: inspection → welding → barbing → extrusion → material.",
+            "focus": "barbing",
+            "trace": [
+              "inspection",
+              "welding",
+              "barbing",
+              "extrusion",
+              "material"
+            ]
+          },
+          {
+            "n": 3,
+            "title": "Comparing against passing lots",
+            "detail": "L-26-0890 and L-26-0892 passed on the same resin and recipe. Resin IV actual matched (1.37 vs 1.38, both within the low tail) — material is not the differentiator.",
+            "focus": null
+          },
+          {
+            "n": 4,
+            "title": "Spec deviation isolated",
+            "detail": "Barb depth actual = 128.7 µm against a 108–116 µm spec (+12.7 over max). The passing lot ran 111.4 µm — in spec.",
+            "focus": "barbing"
+          },
+          {
+            "n": 5,
+            "title": "Looking for why the actual drifted",
+            "detail": "Spindle-4 vibration actual 2.8 mm/s vs a ≤ 2.4 spec; cutter 17 days in service against a ≤ 14-day limit; recipe SUT-PDO-2.0-v17 unchanged.",
+            "focus": "barbing"
+          },
+          {
+            "n": 6,
+            "title": "Probable root cause",
+            "detail": "Spindle 4 cutter wear pushed barb depth out of spec, strongly associated with the tensile failures.",
+            "focus": "barbing",
+            "culprit": true
+          }
+        ]
+      },
+      "compare": {
+        "good_lot": "L-26-0890",
+        "rows": [
+          {
+            "signal": "Resin viscosity",
+            "spec": "1.40–1.85",
+            "good": "1.37",
+            "bad": "1.38",
+            "unit": "dL/g",
+            "delta": false
+          },
+          {
+            "signal": "Extrusion speed",
+            "spec": "40–44",
+            "good": "42.1",
+            "bad": "42.3",
+            "unit": "m/min",
+            "delta": false
+          },
+          {
+            "signal": "Barb depth",
+            "spec": "108–116",
+            "good": "111.4",
+            "bad": "128.7",
+            "unit": "µm",
+            "delta": true
+          },
+          {
+            "signal": "Spindle-4 vibration",
+            "spec": "≤ 2.4",
+            "good": "2.1",
+            "bad": "2.8",
+            "unit": "mm/s",
+            "delta": true
+          },
+          {
+            "signal": "Weld time",
+            "spec": "3.2–3.6",
+            "good": "3.44",
+            "bad": "3.45",
+            "unit": "min",
+            "delta": false
+          },
+          {
+            "signal": "Knot-pull tensile",
+            "spec": "≥ 22",
+            "good": "24.1",
+            "bad": "19.0",
+            "unit": "N",
+            "delta": true
+          }
+        ]
+      }
+    },
+    "L-26-0890": {
+      "lot_id": "L-26-0890",
+      "product": "0 · PGA",
+      "resin_lot": "RES-2317",
+      "outcome": "passed",
+      "pfail": 0.024,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "08:12:04–08:20:41",
+          "status": "watch",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.37",
+            "unit": "dL/g",
+            "flag": "watch",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2317"
+                },
+                {
+                  "label": "Supplier",
+                  "value": "Supplier A"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.37 dL/g",
+                  "spec": "1.40–1.85 dL/g",
+                  "flag": "watch"
+                },
+                {
+                  "label": "Moisture",
+                  "value": "0.14%",
+                  "spec": "≤ 0.20%"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Acceptance window",
+                  "value": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Dock temp",
+                  "value": "21 °C"
+                },
+                {
+                  "label": "Humidity",
+                  "value": "58%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Inspector",
+                  "value": "2291"
+                }
+              ]
+            },
+            {
+              "group": "Lineage",
+              "items": [
+                {
+                  "label": "Consumed by",
+                  "value": "L-26-0891 · L-26-0893"
+                },
+                {
+                  "label": "Downstream",
+                  "value": "2 suture lots"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted — low IV",
+                  "flag": "watch"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "09:41:55–11:02:13",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "42.1",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                },
+                {
+                  "label": "Draw ratio",
+                  "value": "5.8×",
+                  "spec": "5.6–6.0×"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Barrel temp",
+                  "value": "228 °C",
+                  "spec": "222–232 °C"
+                },
+                {
+                  "label": "Speed set",
+                  "value": "42 m/min",
+                  "spec": "40–44"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Humidity",
+                  "value": "60%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "3310"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Diameter",
+                  "value": "0.302 mm",
+                  "spec": "0.298–0.306"
+                },
+                {
+                  "label": "Tension",
+                  "value": "nominal"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "In-line check",
+                  "value": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "14:03:22–14:11:08",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "111.4",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Spindle",
+                  "value": "4 of 6"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                },
+                {
+                  "label": "Barb depth target",
+                  "value": "111.4 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Humidity",
+                  "value": "58%",
+                  "spec": "≤ 60%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4837"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "111.4 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle-4 vibration",
+                  "value": "2.1 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Maintenance",
+              "items": [
+                {
+                  "label": "Cutter installed",
+                  "value": "3 days ago",
+                  "spec": "≤ 14 days"
+                }
+              ]
+            },
+            {
+              "group": "Lineage",
+              "items": [
+                {
+                  "label": "Input lot",
+                  "value": "L-26-0890"
+                },
+                {
+                  "label": "Output units",
+                  "value": "4,905"
+                },
+                {
+                  "label": "Cutter also ran",
+                  "value": "—"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "15:22:40–16:04:19",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.44",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Dwell target",
+                  "value": "3.4 min",
+                  "spec": "3.2–3.6 min"
+                },
+                {
+                  "label": "Weld temp",
+                  "value": "214 °C",
+                  "spec": "208–218 °C"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Humidity",
+                  "value": "61%"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4837"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Bond force",
+                  "value": "nominal"
+                },
+                {
+                  "label": "Dwell",
+                  "value": "3.44 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Weld check",
+                  "value": "pass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "16:40:02–17:15:33",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "24.1",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                },
+                {
+                  "label": "Sample",
+                  "value": "1 in 50"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Spec minimum",
+                  "value": "≥ 22 N"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "QC analyst",
+                  "value": "1180"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "24.1 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Vision defects",
+                  "value": "0.4%",
+                  "spec": "≤ 1.0%",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Failure rate",
+                  "value": "1.1%",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "18:02:11–18:44:50",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "155.9",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                },
+                {
+                  "label": "Cavities",
+                  "value": "10"
+                }
+              ]
+            },
+            {
+              "group": "Recipe",
+              "items": [
+                {
+                  "label": "Seal temp target",
+                  "value": "156 °C",
+                  "spec": "150–160 °C"
+                }
+              ]
+            },
+            {
+              "group": "Environment",
+              "items": [
+                {
+                  "label": "Cleanroom",
+                  "value": "ISO 7"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "2044"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal integrity",
+                  "value": "pass"
+                },
+                {
+                  "label": "Leak test",
+                  "value": "pass"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    },
+    "L-26-0888": {
+      "lot_id": "L-26-0888",
+      "product": "3-0 · PDO",
+      "resin_lot": "RES-2369",
+      "outcome": "hold",
+      "pfail": 0.061,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.62",
+            "unit": "dL/g",
+            "flag": "ok",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2369"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.62 dL/g",
+                  "spec": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "41.5",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Line speed",
+                  "value": "41.5 m/min",
+                  "spec": "40–44",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Diameter",
+                  "value": "0.301 mm",
+                  "spec": "0.298–0.306"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "108.4",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "108.4 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle vibration",
+                  "value": "2.1 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "3131"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.51",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Dwell",
+                  "value": "3.51 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "25.1",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "25.1 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "156.6",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal temp",
+                  "value": "156.6 °C",
+                  "spec": "150–160 °C",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    },
+    "L-26-0887": {
+      "lot_id": "L-26-0887",
+      "product": "2-0 · PDO",
+      "resin_lot": "RES-2363",
+      "outcome": "failed",
+      "pfail": 0.187,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.58",
+            "unit": "dL/g",
+            "flag": "ok",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2363"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.58 dL/g",
+                  "spec": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "41.5",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Line speed",
+                  "value": "41.5 m/min",
+                  "spec": "40–44",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Diameter",
+                  "value": "0.301 mm",
+                  "spec": "0.298–0.306"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "113.5",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "113.5 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle vibration",
+                  "value": "2.1 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "4974"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.49",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Dwell",
+                  "value": "3.49 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "23.0",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "23.0 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "157.5",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal temp",
+                  "value": "157.5 °C",
+                  "spec": "150–160 °C",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    },
+    "L-26-0886": {
+      "lot_id": "L-26-0886",
+      "product": "0 · PGA",
+      "resin_lot": "RES-2308",
+      "outcome": "passed",
+      "pfail": 0.011,
+      "reference_good_lot": null,
+      "nodes": [
+        {
+          "stage": "material",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Resin IV",
+            "value": "1.56",
+            "unit": "dL/g",
+            "flag": "ok",
+            "spec": "1.40–1.85"
+          },
+          "evidence": [
+            {
+              "group": "Material",
+              "items": [
+                {
+                  "label": "Resin lot",
+                  "value": "RES-2308"
+                },
+                {
+                  "label": "Intrinsic viscosity",
+                  "value": "1.56 dL/g",
+                  "spec": "1.40–1.85 dL/g"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Disposition",
+                  "value": "Accepted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "extrusion",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Line speed",
+            "value": "41.8",
+            "unit": "m/min",
+            "flag": "ok",
+            "spec": "40–44"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Extruder",
+                  "value": "EXT-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Line speed",
+                  "value": "41.8 m/min",
+                  "spec": "40–44",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Diameter",
+                  "value": "0.301 mm",
+                  "spec": "0.298–0.306"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "barbing",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Barb depth",
+            "value": "112.1",
+            "unit": "µm",
+            "flag": "ok",
+            "spec": "108–116"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Machine",
+                  "value": "BARB-03"
+                },
+                {
+                  "label": "Recipe",
+                  "value": "SUT-PDO-2.0-v17"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Barb depth",
+                  "value": "112.1 µm",
+                  "spec": "108–116 µm",
+                  "flag": "ok"
+                },
+                {
+                  "label": "Spindle vibration",
+                  "value": "2.0 mm/s",
+                  "spec": "≤ 2.4 mm/s",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Operator",
+              "items": [
+                {
+                  "label": "Operator",
+                  "value": "3269"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "welding",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Weld dwell",
+            "value": "3.42",
+            "unit": "min",
+            "flag": "ok",
+            "spec": "3.2–3.6"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Welder",
+                  "value": "WLD-01"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Dwell",
+                  "value": "3.42 min",
+                  "spec": "3.2–3.6 min",
+                  "flag": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "inspection",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Knot-pull tensile",
+            "value": "24.6",
+            "unit": "N",
+            "flag": "ok",
+            "spec": "≥ 22"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Tester",
+                  "value": "TENSILE-04"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Knot-pull tensile",
+                  "value": "24.6 N",
+                  "spec": "≥ 22 N",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Result",
+                  "value": "PASS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stage": "packaging",
+          "time": "—",
+          "status": "ok",
+          "headline": {
+            "label": "Seal temp",
+            "value": "155.9",
+            "unit": "°C",
+            "flag": "ok",
+            "spec": "150–160"
+          },
+          "evidence": [
+            {
+              "group": "Machine",
+              "items": [
+                {
+                  "label": "Sealer",
+                  "value": "SEAL-02"
+                }
+              ]
+            },
+            {
+              "group": "Sensors",
+              "items": [
+                {
+                  "label": "Seal temp",
+                  "value": "155.9 °C",
+                  "spec": "150–160 °C",
+                  "flag": "ok"
+                }
+              ]
+            },
+            {
+              "group": "Quality",
+              "items": [
+                {
+                  "label": "Held for QC",
+                  "value": "released"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rca": null,
+      "compare": null
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "title": "Resin viscosity looks harmless to a correlation \u2014 because its two failure modes point opposite ways",
+  "subtitle": "Barbing failures fall as intrinsic viscosity rises; loop-weld failures rise. The combined curve is U-shaped, so a linear correlation reads almost zero.",
+  "x_label": "Incoming resin intrinsic viscosity (IV, dL/g)",
+  "y_label": "Lot nonconformance rate (%)",
+  "current_spec": {
+    "low": 1.4,
+    "high": 1.85,
+    "label": "Current acceptance window"
+  },
+  "proposed_spec": {
+    "low": 1.52,
+    "high": 1.68,
+    "label": "Proposed window"
+  },
+  "pearson_r": -0.0,
+  "correlation_rank": 31,
+  "feature_count": 47,
+  "shap_rank": 1,
+  "weighted_rate_now_pct": 10.74,
+  "weighted_rate_proposed_pct": 5.48,
+  "callout": "Pearson r = -0.00 against total failures \u2014 viscosity ranked 31st of 47 features on the correlation heatmap and was dropped. Correlation only finds straight lines. Per-mode SHAP ranked it 1st.",
+  "points": [
+    {
+      "resin_iv_dlg": 1.375,
+      "barbing_rate_pct": 20.0,
+      "loop_weld_rate_pct": 0.05,
+      "combined_rate_pct": 20.1,
+      "linear_fit_pct": 10.74,
+      "lot_count": 46,
+      "in_current_spec": false,
+      "in_proposed_spec": false
+    },
+    {
+      "resin_iv_dlg": 1.425,
+      "barbing_rate_pct": 15.0,
+      "loop_weld_rate_pct": 0.1,
+      "combined_rate_pct": 15.1,
+      "linear_fit_pct": 10.74,
+      "lot_count": 50,
+      "in_current_spec": true,
+      "in_proposed_spec": false
+    },
+    {
+      "resin_iv_dlg": 1.475,
+      "barbing_rate_pct": 10.0,
+      "loop_weld_rate_pct": 0.25,
+      "combined_rate_pct": 10.2,
+      "linear_fit_pct": 10.74,
+      "lot_count": 54,
+      "in_current_spec": true,
+      "in_proposed_spec": false
+    },
+    {
+      "resin_iv_dlg": 1.525,
+      "barbing_rate_pct": 6.0,
+      "loop_weld_rate_pct": 0.6,
+      "combined_rate_pct": 6.6,
+      "linear_fit_pct": 10.74,
+      "lot_count": 58,
+      "in_current_spec": true,
+      "in_proposed_spec": true
+    },
+    {
+      "resin_iv_dlg": 1.575,
+      "barbing_rate_pct": 3.0,
+      "loop_weld_rate_pct": 1.4,
+      "combined_rate_pct": 4.4,
+      "linear_fit_pct": 10.74,
+      "lot_count": 60,
+      "in_current_spec": true,
+      "in_proposed_spec": true
+    },
+    {
+      "resin_iv_dlg": 1.625,
+      "barbing_rate_pct": 1.4,
+      "loop_weld_rate_pct": 3.0,
+      "combined_rate_pct": 4.4,
+      "linear_fit_pct": 10.74,
+      "lot_count": 60,
+      "in_current_spec": true,
+      "in_proposed_spec": true
+    },
+    {
+      "resin_iv_dlg": 1.675,
+      "barbing_rate_pct": 0.6,
+      "loop_weld_rate_pct": 6.0,
+      "combined_rate_pct": 6.6,
+      "linear_fit_pct": 10.74,
+      "lot_count": 58,
+      "in_current_spec": true,
+      "in_proposed_spec": true
+    },
+    {
+      "resin_iv_dlg": 1.725,
+      "barbing_rate_pct": 0.25,
+      "loop_weld_rate_pct": 10.0,
+      "combined_rate_pct": 10.2,
+      "linear_fit_pct": 10.74,
+      "lot_count": 54,
+      "in_current_spec": true,
+      "in_proposed_spec": false
+    },
+    {
+      "resin_iv_dlg": 1.775,
+      "barbing_rate_pct": 0.1,
+      "loop_weld_rate_pct": 15.0,
+      "combined_rate_pct": 15.1,
+      "linear_fit_pct": 10.74,
+      "lot_count": 50,
+      "in_current_spec": true,
+      "in_proposed_spec": false
+    },
+    {
+      "resin_iv_dlg": 1.825,
+      "barbing_rate_pct": 0.05,
+      "loop_weld_rate_pct": 20.0,
+      "combined_rate_pct": 20.1,
+      "linear_fit_pct": 10.74,
+      "lot_count": 46,
+      "in_current_spec": true,
+      "in_proposed_spec": false
+    }
+  ]
+}

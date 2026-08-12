@@ -1,0 +1,56 @@
+{
+  "title": "The same variable, split by failure mode \u2014 the signal the aggregate column hides",
+  "subtitle": "Pearson correlation. Read the resin_iv_dlg row: \u22120.62 and +0.68 collapse to +0.04 combined.",
+  "features": [
+    "resin_iv_dlg",
+    "weld_dwell_minutes",
+    "resin_moisture_pct",
+    "weld_temp_c",
+    "barb_depth_um",
+    "line_speed_mpm",
+    "ambient_rh_pct"
+  ],
+  "targets": [
+    "Barbing defect",
+    "Loop weld failure",
+    "All failures"
+  ],
+  "matrix": {
+    "resin_iv_dlg": {
+      "Barbing defect": -0.62,
+      "Loop weld failure": 0.68,
+      "All failures": 0.04
+    },
+    "weld_dwell_minutes": {
+      "Barbing defect": 0.06,
+      "Loop weld failure": 0.54,
+      "All failures": 0.39
+    },
+    "resin_moisture_pct": {
+      "Barbing defect": 0.11,
+      "Loop weld failure": 0.29,
+      "All failures": 0.24
+    },
+    "weld_temp_c": {
+      "Barbing defect": -0.08,
+      "Loop weld failure": 0.19,
+      "All failures": 0.09
+    },
+    "barb_depth_um": {
+      "Barbing defect": -0.31,
+      "Loop weld failure": 0.03,
+      "All failures": -0.14
+    },
+    "line_speed_mpm": {
+      "Barbing defect": 0.17,
+      "Loop weld failure": 0.12,
+      "All failures": 0.18
+    },
+    "ambient_rh_pct": {
+      "Barbing defect": 0.09,
+      "Loop weld failure": 0.14,
+      "All failures": 0.13
+    }
+  },
+  "callout": "This is the chart the plant already had. Only the right-hand column was ever reviewed, and in that column resin viscosity reads as noise."
+}

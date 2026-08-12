@@ -1,0 +1,110 @@
+{
+  "title": "Two features carry 63% of the model's explanatory power",
+  "subtitle": "SHAP mean |value|, per-failure-mode classifier \u2014 MLflow run 8f3c1a",
+  "mlflow_run_id": "8f3c1a",
+  "model_version": "stratafix_nc_classifier v4 (@champion)",
+  "top2_gain_share": 0.628,
+  "features": [
+    {
+      "feature": "resin_iv_dlg",
+      "label": "Resin intrinsic viscosity",
+      "kind": "CMA",
+      "mean_abs_shap": 0.341,
+      "gain_share": 0.3515,
+      "shape": "non-monotonic",
+      "correlation_rank": 31,
+      "is_top2": true
+    },
+    {
+      "feature": "weld_dwell_minutes",
+      "label": "Weld-station dwell time",
+      "kind": "CPP",
+      "mean_abs_shap": 0.268,
+      "gain_share": 0.2763,
+      "shape": "monotonic \u2191",
+      "correlation_rank": 9,
+      "is_top2": true
+    },
+    {
+      "feature": "resin_moisture_pct",
+      "label": "Resin moisture at receipt",
+      "kind": "CMA",
+      "mean_abs_shap": 0.087,
+      "gain_share": 0.0897,
+      "shape": "monotonic \u2191",
+      "correlation_rank": 12,
+      "is_top2": false
+    },
+    {
+      "feature": "weld_temp_c",
+      "label": "Loop-weld temperature",
+      "kind": "CPP",
+      "mean_abs_shap": 0.071,
+      "gain_share": 0.0732,
+      "shape": "non-monotonic",
+      "correlation_rank": 18,
+      "is_top2": false
+    },
+    {
+      "feature": "barb_depth_um",
+      "label": "Barb cut depth",
+      "kind": "CPP",
+      "mean_abs_shap": 0.054,
+      "gain_share": 0.0557,
+      "shape": "monotonic \u2193",
+      "correlation_rank": 6,
+      "is_top2": false
+    },
+    {
+      "feature": "station_id",
+      "label": "Station identity",
+      "kind": "context",
+      "mean_abs_shap": 0.043,
+      "gain_share": 0.0443,
+      "shape": "categorical",
+      "correlation_rank": 2,
+      "is_top2": false
+    },
+    {
+      "feature": "line_speed_mpm",
+      "label": "Line speed",
+      "kind": "CPP",
+      "mean_abs_shap": 0.038,
+      "gain_share": 0.0392,
+      "shape": "monotonic \u2191",
+      "correlation_rank": 14,
+      "is_top2": false
+    },
+    {
+      "feature": "suture_size_usp",
+      "label": "Suture size (USP)",
+      "kind": "context",
+      "mean_abs_shap": 0.029,
+      "gain_share": 0.0299,
+      "shape": "categorical",
+      "correlation_rank": 4,
+      "is_top2": false
+    },
+    {
+      "feature": "operator_shift",
+      "label": "Operator shift",
+      "kind": "context",
+      "mean_abs_shap": 0.021,
+      "gain_share": 0.0216,
+      "shape": "categorical",
+      "correlation_rank": 7,
+      "is_top2": false
+    },
+    {
+      "feature": "ambient_rh_pct",
+      "label": "Ambient relative humidity",
+      "kind": "context",
+      "mean_abs_shap": 0.018,
+      "gain_share": 0.0186,
+      "shape": "monotonic \u2191",
+      "correlation_rank": 22,
+      "is_top2": false
+    }
+  ],
+  "note": "Correlation rank is the feature's position on the legacy correlation heatmap. The two strongest SHAP features ranked 31st and 9th there."
+}
