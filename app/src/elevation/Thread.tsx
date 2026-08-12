@@ -10,7 +10,7 @@
  * The RCA replay lives here so the RCA agent's RUN button (elsewhere) can drive
  * it by bumping `rcaSignal`.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import type { LotThread, ThreadNode, ThreadStage } from '../data/types'
 import { Icon } from '../shell/Icon'
@@ -121,30 +121,30 @@ function ChronoNode({
     <button
       type="button"
       onClick={onClick}
-      className={`relative w-[150px] shrink-0 rounded-[9px] border bg-[#0b1622] px-3 py-2.5 text-left transition-all ${ring} ${
+      className={`relative min-w-0 flex-1 rounded-[9px] border bg-[#0b1622] px-2.5 py-2.5 text-left transition-all ${ring} ${
         emphasis === 'dim' ? 'opacity-40' : 'opacity-100'
       }`}
     >
       {emphasis === 'culprit' && (
-        <span className="absolute -top-2 left-3 rounded-full bg-[#f2725e] px-2 py-0.5 font-mono text-[8.5px] font-bold tracking-[0.1em] text-[#0a1017]">
+        <span className="absolute -top-2 left-2.5 rounded-full bg-[#f2725e] px-2 py-0.5 font-mono text-[8.5px] font-bold tracking-[0.1em] text-[#0a1017]">
           ROOT CAUSE
         </span>
       )}
-      <div className="flex items-center gap-2">
-        <Icon name={stage.icon} size={14} className={f.text} />
-        <span className="font-mono text-[9.5px] tracking-[0.1em] text-[#4a5f73]">
+      <div className="flex items-center gap-1.5 overflow-hidden">
+        <Icon name={stage.icon} size={13} className={`shrink-0 ${f.text}`} />
+        <span className="truncate font-mono text-[9px] tracking-[0.06em] text-[#4a5f73]">
           {String(index + 1).padStart(2, '0')} · {stage.name.toUpperCase()}
         </span>
-        <span className={`ml-auto h-1.5 w-1.5 rounded-full ${f.dot}`} />
+        <span className={`ml-auto h-1.5 w-1.5 shrink-0 rounded-full ${f.dot}`} />
       </div>
-      <div className="mt-2 flex items-baseline gap-1.5">
-        <span className={`font-mono text-[18px] font-semibold leading-none ${f.text}`}>
+      <div className="mt-2 flex items-baseline gap-1">
+        <span className={`font-mono text-[16px] font-semibold leading-none ${f.text}`}>
           {node.headline.value}
         </span>
-        <span className="font-mono text-[10.5px] text-[#6f899e]">{node.headline.unit}</span>
-        {warn && <Icon name="alert" size={13} className={`ml-auto ${f.text}`} />}
+        <span className="font-mono text-[10px] text-[#6f899e]">{node.headline.unit}</span>
+        {warn && <Icon name="alert" size={12} className={`ml-auto shrink-0 ${f.text}`} />}
       </div>
-      <div className="mt-1 truncate text-[10.5px] text-[#6f899e]">{node.headline.label}</div>
+      <div className="mt-1 truncate text-[10px] text-[#6f899e]">{node.headline.label}</div>
       <div className="mt-0.5 truncate font-mono text-[9px] text-[#4a5f73]">
         spec {node.headline.spec}
       </div>
@@ -306,14 +306,14 @@ export function Thread({
         <span>the thread carries each stage&rsquo;s specification and its recorded actual; the deviation is the signal</span>
       </div>
 
-      {/* chronology */}
-      <div className="thin-scroll overflow-x-auto px-4 pt-4">
-        <div className="flex min-w-max items-center">
+      {/* chronology — sized to fit the panel; no horizontal scroll */}
+      <div className="px-4 pt-4">
+        <div className="flex items-stretch gap-1">
           {stages.map((stage, i) => {
             const node = byStage(stage.id)
             if (!node) return null
             return (
-              <div key={stage.id} className="flex items-center">
+              <Fragment key={stage.id}>
                 <ChronoNode
                   node={node}
                   stage={stage}
@@ -326,18 +326,15 @@ export function Thread({
                     setFocused(stage.id)
                   }}
                 />
-                {i < stages.length - 1 && (
-                  <span className="mx-1 font-mono text-[13px] text-[#2c4459]">→</span>
-                )}
-              </div>
+                <span className="shrink-0 self-center font-mono text-[11px] text-[#2c4459]">→</span>
+              </Fragment>
             )
           })}
           {/* terminus — observed OUTCOME for finished lots, PREDICTED for in-process */}
-          <span className="mx-1 font-mono text-[13px] text-[#2c4459]">→</span>
           {(() => {
             const observed = thread.outcome === 'passed' || thread.outcome === 'failed'
             return (
-              <div className={`shrink-0 rounded-[9px] border px-3 py-2.5 ${out.border}`}>
+              <div className={`flex w-[86px] shrink-0 flex-col justify-center rounded-[9px] border px-2.5 py-2.5 ${out.border}`}>
                 <div className="font-mono text-[9.5px] tracking-[0.1em] text-[#4a5f73]">
                   {observed ? 'OUTCOME' : 'PREDICTED'}
                 </div>

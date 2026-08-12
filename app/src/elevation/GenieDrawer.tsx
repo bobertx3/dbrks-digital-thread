@@ -90,6 +90,11 @@ export function GenieDrawer({ open, onClose }: { open: boolean; onClose: () => v
     setDraft('')
   }
 
+  const newChat = () => {
+    setTurns([])
+    setDraft('')
+  }
+
   return (
     <>
       {/* backdrop */}
@@ -119,14 +124,28 @@ export function GenieDrawer({ open, onClose }: { open: boolean; onClose: () => v
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#284056] text-[#6f899e] hover:text-[#dbe4ec]"
-          >
-            ✕
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={newChat}
+              disabled={turns.length === 0}
+              className={`flex h-7 items-center gap-1 rounded-md border px-2.5 font-mono text-[10px] tracking-[0.08em] transition-colors ${
+                turns.length === 0
+                  ? 'cursor-not-allowed border-[#1c2b3a] text-[#3a4b5c]'
+                  : 'border-[#284056] text-[#9db0c2] hover:border-[#4fd1c5]/60 hover:text-[#dbe4ec]'
+              }`}
+            >
+              ＋ NEW CHAT
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#284056] text-[#6f899e] hover:text-[#dbe4ec]"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         {/* conversation */}
