@@ -6,10 +6,17 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
+interface ResultTable {
+  columns: string[]
+  rows: string[][]
+}
+
 interface Turn {
   role: 'user' | 'genie'
   text: string
   sql?: string
+  table?: ResultTable
+  vizUrl?: string
 }
 
 /** Starter prompts — the space's benchmark questions. */
@@ -78,6 +85,89 @@ function GenieAnswer({ text }: { text: string }) {
   )
 }
 
+/**
+ * Rendered chart PNG from Genie (the /api/genie/viz endpoint streams it). On a
+ * light card so Genie's dark axis labels stay legible over the dark drawer;
+ * silently disappears if the visualization isn't available for this answer.
+ */
+function VizImage({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return null
+  return (
+    <div className="mt-2.5 overflow-hidden rounded-[8px] border border-[#1c2b3a] bg-[#f7fafc] p-1.5">
+      <img
+        src={src}
+        alt="Genie visualization"
+        className="w-full rounded-[4px]"
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  )
+}
+
+const isNumeric = (v: string) => v.trim() !== '' && !Number.isNaN(Number(v))
+const fmtCell = (v: string) =>
+  isNumeric(v) ? Number(v).toLocaleString(undefined, { maximumFractionDigits: 4 }) : v
+
+/** The query's result rows — proof behind the answer, collapsed by default. */
+function ResultTable({ table }: { table: ResultTable }) {
+  const [open, setOpen] = useState(false)
+  const CAP = 12
+  const shown = table.rows.slice(0, CAP)
+  const n = table.rows.length
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="font-mono text-[10px] tracking-[0.08em] text-[#4fd1c5]"
+      >
+        {open ? '▾ hide data' : `▸ view data (${n} row${n === 1 ? '' : 's'})`}
+      </button>
+      {open && (
+        <div className="mt-1.5 overflow-x-auto rounded-[6px] border border-[#1c2b3a] bg-[#0a1017]">
+          <table className="w-full border-collapse text-[10.5px]">
+            <thead>
+              <tr>
+                {table.columns.map((c) => (
+                  <th
+                    key={c}
+                    className="whitespace-nowrap border-b border-[#1c2b3a] px-2 py-1.5 text-left font-mono text-[9.5px] tracking-[0.06em] text-[#6f899e]"
+                  >
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row, ri) => (
+                <tr key={ri} className="border-b border-[#12212f] last:border-0">
+                  {row.map((cell, ci) => (
+                    <td
+                      key={ci}
+                      className={`whitespace-nowrap px-2 py-1 text-[#9db0c2] ${
+                        isNumeric(cell) ? 'text-right tabular-nums' : ''
+                      }`}
+                    >
+                      {fmtCell(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {n > shown.length && (
+            <div className="px-2 py-1.5 font-mono text-[9.5px] text-[#4a5f73]">
+              +{n - shown.length} more rows
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SqlBlock({ sql }: { sql: string }) {
   const [open, setOpen] = useState(false)
   return (
@@ -121,8 +211,8 @@ export function GenieDrawer({ open, onClose }: { open: boolean; onClose: () => v
     setTurns((t) => [...t, { role: 'user', text: q }])
     setDraft('')
     setPending(true)
-    const reply = (text: string, sql?: string) =>
-      setTurns((t) => [...t, { role: 'genie', text, sql }])
+    const reply = (text: string, extra?: Partial<Turn>) =>
+      setTurns((t) => [...t, { role: 'genie', text, ...extra }])
     const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms))
     try {
       // Start the Genie turn (returns immediately with ids), then poll — each
@@ -159,10 +249,16 @@ export function GenieDrawer({ open, onClose }: { open: boolean; onClose: () => v
             status: 'running' | 'done' | 'error'
             answer?: string
             sql?: string | null
+            table?: ResultTable | null
+            viz_url?: string | null
           }
           consecutiveFails = 0
           if (d.status === 'done') {
-            reply(d.answer ?? '(no answer)', d.sql ?? undefined)
+            reply(d.answer ?? '(no answer)', {
+              sql: d.sql ?? undefined,
+              table: d.table ?? undefined,
+              vizUrl: d.viz_url ?? undefined,
+            })
             done = true
           } else if (d.status === 'error') {
             reply('Genie could not answer that. Please try rephrasing.')
@@ -264,6 +360,8 @@ export function GenieDrawer({ open, onClose }: { open: boolean; onClose: () => v
                       <span>✦ GENIE</span>
                     </div>
                     <GenieAnswer text={t.text} />
+                    {t.vizUrl && <VizImage src={t.vizUrl} />}
+                    {t.table && <ResultTable table={t.table} />}
                     {t.sql && <SqlBlock sql={t.sql} />}
                   </div>
                 </div>

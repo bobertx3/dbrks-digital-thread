@@ -24,14 +24,14 @@ import time
 from pathlib import Path
 
 import psycopg
+import requests
 from psycopg.rows import dict_row
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from databricks.sdk import WorkspaceClient
-from databricks.sdk.core import Config
 
 BASE = Path(__file__).resolve().parent
 DIST = BASE / "dist"
@@ -194,29 +194,37 @@ def list_lot_actions(lot_id: str | None = None):
 
 
 # ── Ask Genie — real space, on-behalf-of the signed-in user ───────────────────
+# Called via the Genie REST API (not the SDK) so each turn can request a rendered
+# chart (enable_visualization) and we can pull the chart PNG + result rows — the
+# SDK genie surface doesn't expose download-visualization.
 class GenieAsk(BaseModel):
     question: str
     conversation_id: str | None = None
 
 
-_obo_cache: dict[str, WorkspaceClient] = {}
+_GENIE_API = "/api/2.0/genie/spaces"
 
 
-def _genie_client(req: Request) -> WorkspaceClient:
+def _genie_http(req: Request) -> tuple[str, dict]:
+    """(host, auth-headers) for Genie REST. The host always comes from the SDK
+    config (reliably normalized + scheme-qualified in-app; the raw DATABRICKS_HOST
+    env can arrive without a scheme, which raw requests rejects). Auth is the
+    signed-in user's forwarded token as a Bearer (OBO) when present — sidestepping
+    the SDK's "more than one auth method" collision with the app's ambient OAuth —
+    else the app / profile identity."""
+    cfg = _sdk_client().config
+    host = (cfg.host or os.environ.get("DATABRICKS_HOST") or "").rstrip("/")
+    if host and not host.startswith("http"):
+        host = f"https://{host}"
     token = req.headers.get("X-Forwarded-Access-Token")
     if token:
-        # Cache the per-user client — rebuilding it (OIDC discovery) on every
-        # poll adds latency and, under a tight poll loop, saturates the worker.
-        c = _obo_cache.get(token)
-        if c is None:
-            _obo_cache.clear()  # single user in practice; keep it tiny
-            # Force token-only auth: the app's ambient OAuth env would otherwise
-            # collide with the forwarded user token ("more than one auth method").
-            cfg = Config(host=os.environ.get("DATABRICKS_HOST"), token=token, auth_type="pat")
-            c = WorkspaceClient(config=cfg)
-            _obo_cache[token] = c
-        return c
-    return _sdk_client()  # local dev / fallback: app or profile identity
+        return host, {"Authorization": f"Bearer {token}"}
+    return host, cfg.authenticate()  # local dev / fallback
+
+
+def _genie_get(req: Request, path: str) -> requests.Response:
+    host, headers = _genie_http(req)
+    return requests.get(f"{host}{path}", headers=headers, timeout=60)
 
 
 # Genie turns take 30s-3min; a single synchronous request exceeds the Databricks
@@ -230,47 +238,111 @@ _GENIE_FAILED = {"FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED"}
 def genie_ask(body: GenieAsk, request: Request):
     if not SPACE_ID:
         raise HTTPException(status_code=503, detail="Genie space not configured")
-    w = _genie_client(request)
+    host, headers = _genie_http(request)
+    headers = {**headers, "Content-Type": "application/json"}
+    payload = {"content": body.question, "enable_visualization": True}
+    if body.conversation_id:
+        url = f"{host}{_GENIE_API}/{SPACE_ID}/conversations/{body.conversation_id}/messages"
+    else:
+        url = f"{host}{_GENIE_API}/{SPACE_ID}/start-conversation"
     try:
-        if body.conversation_id:
-            wait = w.genie.create_message(SPACE_ID, body.conversation_id, body.question)
-        else:
-            wait = w.genie.start_conversation(SPACE_ID, body.question)
+        r = requests.post(url, headers=headers, json=payload, timeout=60)
+        r.raise_for_status()
+        d = r.json()
     except Exception as e:
+        print(f"genie_ask error: {e!r}", flush=True)
         raise HTTPException(status_code=502, detail=f"Genie error: {e}")
-    return {"conversation_id": wait.conversation_id, "message_id": wait.message_id}
+    return {
+        "conversation_id": d.get("conversation_id") or body.conversation_id,
+        "message_id": d["message_id"],
+    }
 
 
 @app.get("/api/genie/poll")
 def genie_poll(conversation_id: str, message_id: str, request: Request):
     if not SPACE_ID:
         raise HTTPException(status_code=503, detail="Genie space not configured")
-    w = _genie_client(request)
+    base = f"{_GENIE_API}/{SPACE_ID}/conversations/{conversation_id}/messages/{message_id}"
     try:
-        msg = w.genie.get_message(SPACE_ID, conversation_id, message_id)
+        r = _genie_get(request, base)
+        r.raise_for_status()
+        msg = r.json()
     except Exception as e:
+        print(f"genie_poll error: {e!r}", flush=True)
         raise HTTPException(status_code=502, detail=f"Genie error: {e}")
 
-    status = getattr(msg.status, "value", str(msg.status))
+    status = msg.get("status")
     if status != _GENIE_DONE:
         if status in _GENIE_FAILED:
-            return {"status": "error", "detail": str(getattr(msg, "error", None) or status)}
+            return {"status": "error", "detail": str(msg.get("error") or status)}
         return {"status": "running", "phase": status}
 
-    text, sql = None, None
-    for att in (msg.attachments or []):
-        if getattr(att, "text", None) and att.text.content:
-            text = att.text.content
-        if getattr(att, "query", None) and att.query.query:
-            sql = att.query.query
-            if not text and getattr(att.query, "description", None):
-                text = att.query.description
+    # A completed message carries attachments: text (markdown answer), query
+    # (SQL + description), viz (points at a query attachment), suggested_questions.
+    text = sql = query_att = viz_att = None
+    for att in (msg.get("attachments") or []):
+        if att.get("text") and att["text"].get("content"):
+            text = att["text"]["content"]
+        elif att.get("query") and att["query"].get("query"):
+            sql = att["query"]["query"]
+            query_att = att.get("attachment_id")
+            if not text and att["query"].get("description"):
+                text = att["query"]["description"]
+        elif att.get("viz"):
+            viz_att = att.get("attachment_id")
+
+    # Pull the tabular result when a SQL query was produced (nice-to-have: a
+    # failure here must never sink the turn — the text answer still stands).
+    table = None
+    if query_att:
+        try:
+            rr = _genie_get(request, f"{base}/query-result/{query_att}")
+            if rr.status_code < 400:
+                body_json = rr.json()
+                sr = body_json.get("statement_response", body_json)
+                schema = sr.get("manifest", {}).get("schema", {})
+                cols = [c.get("name") for c in schema.get("columns", [])]
+                rows = sr.get("result", {}).get("data_array", []) or []
+                if cols:
+                    table = {"columns": cols, "rows": rows}
+        except Exception:
+            pass
+
+    viz_url = None
+    if viz_att:
+        viz_url = (
+            f"/api/genie/viz?conversation_id={conversation_id}"
+            f"&message_id={message_id}&attachment_id={viz_att}"
+        )
+
     return {
         "status": "done",
         "answer": text or "I couldn't produce an answer for that. Try rephrasing.",
         "sql": sql,
+        "table": table,
+        "viz_url": viz_url,
         "conversation_id": conversation_id,
     }
+
+
+@app.get("/api/genie/viz")
+def genie_viz(conversation_id: str, message_id: str, attachment_id: str, request: Request):
+    """Stream the rendered chart PNG for a viz attachment (beta). The browser
+    reaches this as a normal same-origin GET, so the platform forwards the user's
+    token here too, keeping the chart on the same on-behalf-of identity."""
+    if not SPACE_ID:
+        raise HTTPException(status_code=503, detail="Genie space not configured")
+    path = (
+        f"{_GENIE_API}/{SPACE_ID}/conversations/{conversation_id}"
+        f"/messages/{message_id}/attachments/{attachment_id}/download-visualization"
+    )
+    try:
+        r = _genie_get(request, path)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Genie error: {e}")
+    if r.status_code >= 400:
+        raise HTTPException(status_code=404, detail="no visualization")
+    return Response(content=r.content, media_type="image/png")
 
 
 @app.get("/api/health")
