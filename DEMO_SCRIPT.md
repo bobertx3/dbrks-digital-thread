@@ -1,11 +1,11 @@
-# Stratafix Agent — 5-minute CIO demo script
+# Threadafix Agent — 5-minute CIO demo script
 
 **Audience:** Jeff Schrauer, CIO · J&J MedTech
 **Run:** `cd app && npm run dev` → http://localhost:5273/
 **Opens on:** Executive Summary, light mode, persona *Plant Quality Lead*
 
 > The single sentence he should leave with:
-> **"Two features are causing most Stratafix failures, half the $4M is preventable, and the fix
+> **"Two features are causing most Threadafix failures, half the $4M is preventable, and the fix
 > costs nothing in capital."**
 
 ---
@@ -23,7 +23,7 @@
 
 **Executive Summary**
 
-> "Stratafix scrap runs **$4 million a year**. The assumption has always been equipment — the
+> "Threadafix scrap runs **$4 million a year**. The assumption has always been equipment — the
 > barbing and loop-weld stations fail, so buy better stations. Every proposed fix was capital.
 >
 > The root-cause analysis says something different. **Two features** carry 63% of the model's
@@ -111,7 +111,7 @@ When the recommendation lands:
 
 ## Beat 4 · Anyone can ask — 45s
 
-Click **Ask Stratafix**, then the first seeded question.
+Click **Ask Threadafix**, then the first seeded question.
 
 > "The analysis is only worth something if the process engineers can use it. Plain English, over the
 > governed tables — and it shows you the SQL it wrote, so it's checkable. Runs as the signed-in

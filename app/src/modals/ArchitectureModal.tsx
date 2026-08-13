@@ -7,7 +7,7 @@
  *                        medallion → Gold · feature_lot_wide
  *                        MLOps trains on Gold → served risk model ] ──serve──▶ EXPERIENCE
  *
- * The Agents band sits horizontally on top of Unity Catalog: the Stratafix
+ * The Agents band sits horizontally on top of Unity Catalog: the Threadafix
  * Agent and the Genie Agent read the Gold data and call the served model,
  * using the Genie Ontology as their semantic layer. Data animates from ingest
  * into the lakehouse, through the medallion, and from the agents down onto the
@@ -154,7 +154,7 @@ function RowLabel({ children }: { children: string }) {
 export function ArchitectureModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal
-      title="STRATAFIX Line Intelligence — Data Flow"
+      title="Threadafix — Data Flow"
       tagline="One Digital Thread · Manufacturing Root Cause"
       path="Ingest → governed lakehouse → agents act on the Gold data & call the model → this app"
       onClose={onClose}
@@ -193,7 +193,7 @@ export function ArchitectureModal({ onClose }: { onClose: () => void }) {
               <div className="mt-2 flex items-stretch gap-2">
                 {[
                   {
-                    t: 'Stratafix Agent',
+                    t: 'Threadafix Agent',
                     s: 'root cause + risk scoring',
                     tools: ['Call Registered RCA Model', 'Read UC data'],
                   },

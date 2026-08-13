@@ -81,7 +81,7 @@ export function ElevationView({
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[26px] font-semibold leading-none tracking-tight">
-          STRATAFIX <span className="text-[#f2725e]">Line Intelligence</span>
+          Threadafix <span className="text-[#f2725e]">Digital Thread Manufacturing Intelligence</span>
         </h1>
 
         <div className="flex flex-wrap items-center justify-end gap-2">

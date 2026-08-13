@@ -1,6 +1,6 @@
-# Stratafix Agent — Build Plan
+# Threadafix Agent — Build Plan
 
-**Client:** Johnson & Johnson MedTech · One Digital Thread
+**Client:** Jackson & Jackson MedTech · One Digital Thread
 **Audience for the demo:** Jeff Schrauer (CIO) — assume **5 minutes of attention**
 **Workspace:** `fevm-bobertx3-aws-fevm.cloud.databricks.com` (CLI profile `DEFAULT`)
 **Catalog / schema:** `bldemos.digital_thread`
@@ -10,7 +10,7 @@
 
 ## 0. The throughline
 
-> **"Two features are causing most of our Stratafix manufacturing failures. Scrap is $4M a year.
+> **"Two features are causing most of our Threadafix manufacturing failures. Scrap is $4M a year.
 > Our root-cause analysis says $2M of it is preventable — and it doesn't take new equipment."**
 
 The finding is real, taken from the Aug 5 2026 digital-thread call and notes:
@@ -36,7 +36,7 @@ Why this is a genuinely good story — and not just a chart:
 
 | Step | Value | Basis |
 |---|---|---|
-| Annual Stratafix scrap + yield loss | **$4.0M** | customer-stated |
+| Annual Threadafix scrap + yield loss | **$4.0M** | customer-stated |
 | Share from barbing + loop-weld modes | 65% → $2.6M | nonconformance history |
 | Model gain carried by the top 2 features (those modes) | 61% | SHAP, MLflow run |
 | Recoverable by tightening IV window + dwell control | ~77% of $2.6M | tail-lot simulation |
@@ -94,7 +94,7 @@ Four beats. Nothing else is on the demo path; everything else is depth for the f
 | 1 | **The money** | Executive Summary | "$4M in scrap. $2M is preventable. Here's the analysis." |
 | 2 | **The finding** | Root Cause Explorer | "Two features. And viscosity hides at *both* tails — which is why five years of dashboards missed it." |
 | 3 | **The agent acts** | Line Readiness | A lot enters the queue → agent runs the pre-run risk assessment → 87% risk of loop-weld nonconformance → names the driver → recommends a preventive action **inside the validated range** → notifies the process engineer. Live streaming tool calls. |
-| 4 | **Anyone can ask** | Ask Stratafix (Genie) | "Which resin lots are outside the new IV window?" — plain English, governed data, generated SQL shown. |
+| 4 | **Anyone can ask** | Ask Threadafix (Genie) | "Which resin lots are outside the new IV window?" — plain English, governed data, generated SQL shown. |
 
 Then close on the two explainer modals (**Architecture**, **Data & AI Stack**) — the same pattern
 as ORBIT 2.0 — to answer "what is this built on" without a slide.
@@ -126,7 +126,7 @@ ROOT CAUSE
   Nonconformance History  — modes, Pareto, z-score by station (from the customer's own charts)
   Material & Lot Genealogy— resin lot → suture lot → station → outcome (the digital thread itself)
 INTELLIGENCE
-  Ask Stratafix           ★ beat 4 — Genie, governed NL→SQL
+  Ask Threadafix           ★ beat 4 — Genie, governed NL→SQL
   Agent Activity          — trace log, tool calls, preventive actions + dispositions
 SETTINGS
   Model & Data Provenance — model version, run, freshness, synthetic-data disclosure
@@ -194,7 +194,7 @@ Worth being crisp, because it's the question Bobby will get asked:
 - **Genie Agent** — *open-ended reasoning over the SHAP and feature tables.* Ad hoc, exploratory,
   no fixed workflow. For SMEs and process engineers who want to poke at the data. This is what the
   customer has already built and likes.
-- **Stratafix Agent (custom)** — *a fixed, auditable, tool-calling workflow* triggered per lot.
+- **Threadafix Agent (custom)** — *a fixed, auditable, tool-calling workflow* triggered per lot.
   Deterministic tool sequence, model-serving call, bounded action playbook, notification, and a
   logged trace. Genie can't do this, and shouldn't: you don't want free-form NL deciding a
   preventive action on a medical device line.
@@ -353,7 +353,7 @@ product and a CIO audience:
 1. **Framework for Phase 1** — Vite+React standalone (fastest to a slick mock, port to AppKit in
    Phase 2), AppKit now (matches ORBIT, real seam, needs auth first), or FastAPI + single-page HTML
    (matches `hire-right` exactly, reuses its SSE streaming)? My recommendation is in §4.
-2. Confirm **"strap" = scrap**, and that $4M is Stratafix-specific rather than plant-wide.
+2. Confirm **"strap" = scrap**, and that $4M is Threadafix-specific rather than plant-wide.
 
 **For Eugene / LTTS / Subu — worth asking before the CIO meeting:**
 3. What unit is viscosity measured in on the resin CoA — **IV (dL/g)**, or melt viscosity?

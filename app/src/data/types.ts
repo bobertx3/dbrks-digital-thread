@@ -1,5 +1,5 @@
 /**
- * Data contracts for Stratafix Agent.
+ * Data contracts for Threadafix Agent.
  *
  * These types are the seam between Phase 1 (local JSON fixtures) and Phase 2
  * (Unity Catalog queries). Phase 2 replaces the loader internals only — every

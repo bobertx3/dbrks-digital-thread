@@ -1,14 +1,14 @@
 # Phase 2 — Make it real on `bldemos.digital_thread`
 
-**Goal:** move STRATAFIX Line Intelligence from bundled JSON to a governed lakehouse
+**Goal:** move Threadafix from bundled JSON to a governed lakehouse
 build where the **Lots + Digital Thread data live in Unity Catalog**, reads are **snappy via
 Lakebase**, **Genie is a real space you can query**, and the RCA agent + ML model stay
 **simulated** for now.
 
 **Workspace:** `fevm-bobertx3-aws-fevm` · CLI profile `DEFAULT`
 **Catalog / schema:** `bldemos.digital_thread`
-**App (dev branch):** `stratafix-line-intel-full` → `/Workspace/Users/robert.leach@databricks.com/apps/stratafix-line-intel-full`
-**App (main, do not touch):** `stratafix-line-intel`
+**App (dev branch):** `threadafix-line-intel-full` → `/Workspace/Users/robert.leach@databricks.com/apps/threadafix-line-intel-full`
+**App (main, do not touch):** `threadafix-line-intel`
 
 > This is a build plan, not built. Nothing here has been executed against UC yet.
 
@@ -38,14 +38,14 @@ to `fetch('/api/...')`. Every React component keeps its exact data shape (`app/s
 INGEST (simulated)            GOVERNED LAKEHOUSE                     SERVING            EXPERIENCE
 ─────────────────             ──────────────────                    ───────            ──────────
 client-side sensor sim  ┐     bldemos.digital_thread (Delta gold)    Lakebase          Databricks App
-(optional Delta trickle)├──▶  ├─ lots / lot_thread                ─▶ (Postgres,   ─┐   stratafix-line-intel-full
+(optional Delta trickle)├──▶  ├─ lots / lot_thread                ─▶ (Postgres,   ─┐   threadafix-line-intel-full
                         │     ├─ feature_lot_wide / shap_values       synced +     │   ├─ FastAPI backend
                         │     ├─ nonconformances / resin_lots         writable)    ├─▶ │   ├─ /api/* → Lakebase (snappy)
                         │     └─ lot_actions (write-back target)                   │   │   ├─ /api/genie → Genie (real)
                         │                                            SQL Warehouse │   │   └─ serves built React SPA
                         └────────────────────────────────────────▶  (Genie + ─────┘   └─ telemetry sim (client)
                                                                       ad-hoc)
-                                              Genie space "Stratafix Digital Thread" ──▶ NL → SQL over gold
+                                              Genie space "Threadafix Digital Thread" ──▶ NL → SQL over gold
 ```
 
 **One app process, no CORS.** Keep the bespoke dark React UI exactly as-is; wrap it in a
@@ -106,7 +106,7 @@ Lakebase Postgres, not the warehouse.
 
 ## 4. Genie — real, queryable
 
-1. **Create the space** "Stratafix Digital Thread" over the four gold tables already named in
+1. **Create the space** "Threadafix Digital Thread" over the four gold tables already named in
    `mock/genie_examples.json`:
    `feature_lot_wide`, `shap_values`, `nonconformances`, `resin_lots`.
    `databricks genie create-space …` (see the `databricks-apps` Genie guide for the serialized
@@ -150,7 +150,7 @@ script server-side so it's grounded in real data:
 
 - P(fail) per lot and SHAP (global + per-mode) come from **precomputed values in UC**
   (`shap_values`, per-lot `pfail`), surfaced through `/api/shap` and the lot rows.
-- Keep the model card metadata (`stratafix_nc_classifier @champion v4`, per-mode AUC) from
+- Keep the model card metadata (`threadafix_nc_classifier @champion v4`, per-mode AUC) from
   `mock/provenance.json`.
 - **Retrain Model** button stays mocked (idle→running→done). No Model Serving endpoint — this
   **avoids a new cost line** and is fine for the demo.
@@ -182,7 +182,7 @@ script server-side so it's grounded in real data:
 
 **yaml (already staged for the dev app):**
 - `deploy/app.yaml` — change `command` to launch uvicorn/FastAPI.
-- `deploy/databricks.yml` — already names `stratafix-line-intel-full`; add resource declarations:
+- `deploy/databricks.yml` — already names `threadafix-line-intel-full`; add resource declarations:
   `sql-warehouse` (Genie/analytics), `database` (Lakebase), and the Genie space id as env
   (`valueFrom`), plus app permissions.
 
@@ -202,8 +202,8 @@ script server-side so it's grounded in real data:
 6. **Frontend** — flip `loader.ts` to `/api/*`; wire the Genie drawer; `npm run build`.
 7. **Permissions** — grant the app service principal: `USE CATALOG/SCHEMA` + `SELECT` on gold,
    Lakebase connect/CRUD on its schema, warehouse `CAN_USE`, Genie space `CAN_RUN`.
-8. **Deploy** — `databricks sync deploy /Workspace/.../stratafix-line-intel-full` →
-   `databricks apps deploy stratafix-line-intel-full --source-code-path /Workspace/.../stratafix-line-intel-full`.
+8. **Deploy** — `databricks sync deploy /Workspace/.../threadafix-line-intel-full` →
+   `databricks apps deploy threadafix-line-intel-full --source-code-path /Workspace/.../threadafix-line-intel-full`.
    (Remember the **`/Workspace`** prefix — bare `/Users/...` is rejected.)
 9. **Smoke test** — lot queue loads from Lakebase; click a lot → thread; RUN RCA streams; ADD NOTE
    persists; ASK GENIE returns a real answer + SQL; telemetry ticks.
@@ -218,7 +218,7 @@ script server-side so it's grounded in real data:
 - **Lot**, not batch. Synthetic data only — no real product/patient/manufacturing data.
 
 **Cost:**
-- **Two apps now run** (`stratafix-line-intel` + `-full`) = two compute lines. `databricks apps stop`
+- **Two apps now run** (`threadafix-line-intel` + `-full`) = two compute lines. `databricks apps stop`
   the one you're not demoing.
 - **Lakebase instance** is a new always-on cost — stop/scale when idle.
 - SQL warehouse for Genie — use auto-stop.
@@ -235,5 +235,5 @@ script server-side so it's grounded in real data:
 
 ## 10. Deferred to Phase 3 (not in this build)
 - Real streaming ingest (Zerobus → Delta) replacing the client-side telemetry sim.
-- Real served model (`stratafix_nc_classifier`) behind `/api/predict`, live "Retrain".
+- Real served model (`threadafix_nc_classifier`) behind `/api/predict`, live "Retrain".
 - Agent Bricks / MLflow RCA agent with a registered RCA-model tool.

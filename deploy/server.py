@@ -1,5 +1,5 @@
 """
-STRATAFIX Line Intelligence — Phase 2 backend.
+Threadafix — Phase 2 backend.
 
 One process, no CORS: FastAPI serves the built React SPA (dist/) and exposes
 /api/* for the parts the demo makes real —
@@ -41,7 +41,7 @@ SPACE_ID = os.environ.get("DATABRICKS_GENIE_SPACE_ID", "")
 ACTIONS_SCHEMA = "app"
 ACTIONS_TABLE = f"{ACTIONS_SCHEMA}.lot_actions"
 
-app = FastAPI(title="STRATAFIX Line Intelligence")
+app = FastAPI(title="Threadafix")
 
 # ── Lakebase connection (single guarded connection + token refresh) ───────────
 # 8-row hot tables; a lock-guarded long-lived connection is plenty and avoids
@@ -371,5 +371,5 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("DATABRICKS_APP_PORT", "8000"))
-    print(f"STRATAFIX Line Intelligence on 0.0.0.0:{port} (dist={DIST})", flush=True)
+    print(f"Threadafix on 0.0.0.0:{port} (dist={DIST})", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=port)

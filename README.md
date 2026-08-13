@@ -1,9 +1,9 @@
-# Stratafix Agent — Manufacturing Root Cause on Databricks
+# Threadafix Agent — Manufacturing Root Cause on Databricks
 
-**J&J MedTech · One Digital Thread** — root-cause analysis for STRATAFIX barbed suture
+**J&J MedTech · One Digital Thread** — root-cause analysis for THREADAFIX barbed suture
 manufacturing failures, built for a 5-minute CIO conversation.
 
-> **The throughline:** Stratafix scrap runs $4.0M/yr. Two features drive most of it. $1.9M is
+> **The throughline:** Threadafix scrap runs $4.0M/yr. Two features drive most of it. $1.9M is
 > preventable with a specification change and a scheduling rule — no capital equipment.
 
 **Phase 1 (this repo, now):** the full UI on local JSON fixtures. Runs on a laptop, no Databricks
@@ -82,7 +82,7 @@ scripts/generate_mock.py    Generates all fixtures AND asserts the narrative hol
 | Executive Summary | built | **1** — the money |
 | Root Cause Explorer | built | **2** — the finding (3-step reveal) |
 | Line Readiness | built | **3** — the agent + process twin |
-| Ask Stratafix | built | **4** — governed NL→SQL |
+| Ask Threadafix | built | **4** — governed NL→SQL |
 | How It Works · Nonconformance · Genealogy · Agent Activity · Provenance | outlined | depth, for the follow-up |
 
 The five stubs are deliberate: four excellent pages beat nine mediocre ones in a five-minute slot.

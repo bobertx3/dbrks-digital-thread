@@ -65,7 +65,7 @@ export function RootCause() {
     <>
       <PageHeader
         title="Root Cause Explorer"
-        subtitle="Why five years of dashboards missed the strongest driver of Stratafix failures"
+        subtitle="Why five years of dashboards missed the strongest driver of Threadafix failures"
         badge={<MonoBadge>bldemos.digital_thread.shap_values</MonoBadge>}
       />
 

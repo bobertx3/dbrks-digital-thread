@@ -4,7 +4,7 @@
     {
       "lot_id": "SFX-41200",
       "work_order_id": "WO-891000",
-      "product_family": "STRATAFIX Spiral PDO",
+      "product_family": "THREADAFIX Spiral PDO",
       "suture_size_usp": "2-0",
       "line": "Line 3",
       "scheduled_start": "2026-08-05T14:00:00Z",
@@ -25,7 +25,7 @@
     {
       "lot_id": "SFX-41201",
       "work_order_id": "WO-891007",
-      "product_family": "STRATAFIX Spiral Monocryl",
+      "product_family": "THREADAFIX Spiral Monocryl",
       "suture_size_usp": "0",
       "line": "Line 4",
       "scheduled_start": "2026-08-05T14:30:00Z",
@@ -46,7 +46,7 @@
     {
       "lot_id": "SFX-41202",
       "work_order_id": "WO-891014",
-      "product_family": "STRATAFIX Symmetric PDO",
+      "product_family": "THREADAFIX Symmetric PDO",
       "suture_size_usp": "1",
       "line": "Line 3",
       "scheduled_start": "2026-08-05T15:00:00Z",
@@ -67,7 +67,7 @@
     {
       "lot_id": "SFX-41203",
       "work_order_id": "WO-891021",
-      "product_family": "STRATAFIX Spiral PDO",
+      "product_family": "THREADAFIX Spiral PDO",
       "suture_size_usp": "3-0",
       "line": "Line 4",
       "scheduled_start": "2026-08-05T15:30:00Z",
@@ -88,7 +88,7 @@
     {
       "lot_id": "SFX-41204",
       "work_order_id": "WO-891028",
-      "product_family": "STRATAFIX Spiral Monocryl",
+      "product_family": "THREADAFIX Spiral Monocryl",
       "suture_size_usp": "2-0",
       "line": "Line 3",
       "scheduled_start": "2026-08-05T16:00:00Z",
@@ -109,7 +109,7 @@
     {
       "lot_id": "SFX-41205",
       "work_order_id": "WO-891035",
-      "product_family": "STRATAFIX Symmetric PDO",
+      "product_family": "THREADAFIX Symmetric PDO",
       "suture_size_usp": "0",
       "line": "Line 4",
       "scheduled_start": "2026-08-05T16:30:00Z",
@@ -130,7 +130,7 @@
     {
       "lot_id": "SFX-41206",
       "work_order_id": "WO-891042",
-      "product_family": "STRATAFIX Spiral PDO",
+      "product_family": "THREADAFIX Spiral PDO",
       "suture_size_usp": "1",
       "line": "Line 3",
       "scheduled_start": "2026-08-05T17:00:00Z",
@@ -151,7 +151,7 @@
     {
       "lot_id": "SFX-41207",
       "work_order_id": "WO-891049",
-      "product_family": "STRATAFIX Spiral Monocryl",
+      "product_family": "THREADAFIX Spiral Monocryl",
       "suture_size_usp": "3-0",
       "line": "Line 4",
       "scheduled_start": "2026-08-05T17:30:00Z",

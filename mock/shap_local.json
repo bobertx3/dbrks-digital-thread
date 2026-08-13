@@ -3,7 +3,7 @@
   "predicted_mode": "Loop weld failure",
   "predicted_risk": 0.233,
   "base_value": 0.071,
-  "model_version": "stratafix_nc_classifier v4 (@champion)",
+  "model_version": "threadafix_nc_classifier v4 (@champion)",
   "mlflow_run_id": "8f3c1a",
   "contributions": [
     {

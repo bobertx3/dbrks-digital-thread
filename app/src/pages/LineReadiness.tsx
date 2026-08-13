@@ -332,7 +332,7 @@ export function LineReadiness() {
             <div className="flex items-center gap-2">
               {running && <Chip tone="accent" dot>Running</Chip>}
               {trace && !running && visible > 0 && <Chip tone="good">Complete</Chip>}
-              <MonoBadge>stratafix-agent-endpoint</MonoBadge>
+              <MonoBadge>threadafix-agent-endpoint</MonoBadge>
             </div>
           }
         >
