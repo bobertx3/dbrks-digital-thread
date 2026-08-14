@@ -51,10 +51,12 @@ function Btn({ children, onClick }: { children: ReactNode; onClick: () => void }
 }
 
 export function ElevationView({
+  onValue,
   onArchitecture,
   onStack,
   onShap,
 }: {
+  onValue: () => void
   onArchitecture: () => void
   onStack: () => void
   onShap: () => void
@@ -79,10 +81,23 @@ export function ElevationView({
     <>
       <div className="thin-scroll h-full overflow-y-auto bg-[#0a1017] px-6 py-5 text-[#dbe4ec]">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold leading-none tracking-tight">
-          Threadafix <span className="text-[#f2725e]">Digital Thread Manufacturing Intelligence</span>
-        </h1>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[26px] font-semibold leading-tight tracking-tight">
+            Threadafix <span className="text-[#f2725e]">Intelligence</span>
+          </h1>
+          <p className="mt-1 text-[13px] text-[#9db0c2]">
+            A Digital Thread Agentic Application by Jackson &amp; Jackson
+          </p>
+          <button
+            type="button"
+            onClick={onValue}
+            className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#4fd1c5] underline decoration-[#4fd1c5]/40 underline-offset-2 transition-colors hover:decoration-[#4fd1c5]"
+          >
+            Learn more about Digital Thread
+            <span aria-hidden>→</span>
+          </button>
+        </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <select

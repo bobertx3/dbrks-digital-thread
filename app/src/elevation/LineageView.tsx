@@ -245,8 +245,10 @@ export function LineageView({ thread, stages }: { thread: LotThread; stages: Thr
           type: 'sankey',
           left: 6,
           right: 92,
-          top: 12,
-          bottom: 14,
+          // Extra top inset so the tallest nodes' top-positioned labels
+          // (e.g. Barbing, Welding) don't clip against the chart edge.
+          top: 30,
+          bottom: 16,
           nodeWidth: 13,
           nodeGap: 11,
           draggable: true,
@@ -284,7 +286,7 @@ export function LineageView({ thread, stages }: { thread: LotThread; stages: Thr
 
       <ReactECharts
         option={option}
-        style={{ height: 340 }}
+        style={{ height: 360 }}
         opts={{ renderer: 'svg' }}
         notMerge
       />
