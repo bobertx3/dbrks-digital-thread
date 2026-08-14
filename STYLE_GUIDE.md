@@ -1,7 +1,7 @@
-# Stratafix Agent — Style Guide
+# Threadafix Agent — Style Guide
 
 Derived from the five ORBIT 2.0 screenshots in `inputs/`. ORBIT 2.0 is the reference
-implementation; Stratafix Agent is the same design system applied to a different domain.
+implementation; Threadafix Agent is the same design system applied to a different domain.
 
 > **Rule:** in AppKit, express these as `colorPalette` + semantic tokens. Do **not** hardcode
 > hex in components. The hex values below define the token set, not the usage.
@@ -111,7 +111,7 @@ semantically-colored value. Thin `good` progress bar for readiness. Then a **cal
 `warn` 1px border on `#FDF6EC`, with jargon **glossed inline** — the term underlined, then
 `— the plain-English meaning` in italic. Footer: full-width `accent`-outline CTA button + `→`.
 
-> **Jargon glossing is a signature move.** ORBIT does it for `MRD`. Stratafix Agent must do it
+> **Jargon glossing is a signature move.** ORBIT does it for `MRD`. Threadafix Agent must do it
 > for `barbing`, `loop weld`, `viscosity (cP)`, `SHAP`, `z-score`. A CIO should never hit an
 > unexplained term.
 

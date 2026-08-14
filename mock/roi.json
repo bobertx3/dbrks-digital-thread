@@ -1,7 +1,7 @@
 {
   "currency": "USD",
   "period": "FY2026 (annualized)",
-  "product": "STRATAFIX Spiral / Symmetric barbed suture",
+  "product": "THREADAFIX Spiral / Symmetric barbed suture",
   "plant": "San Lorenzo, PR \u2014 Line 3 & 4",
   "headline": {
     "annual_scrap_usd": 4000000,
@@ -10,7 +10,7 @@
   },
   "bridge": [
     {
-      "step": "Annual Stratafix scrap",
+      "step": "Annual Threadafix scrap",
       "value_usd": 4000000,
       "kind": "start",
       "detail": "FY2026 annualized \u2014 baseline",
@@ -54,7 +54,7 @@
     {
       "label": "Annual scrap",
       "value": "$4.0M",
-      "caption": "Stratafix \u00b7 FY2026 annualized",
+      "caption": "Threadafix \u00b7 FY2026 annualized",
       "tone": "bad"
     },
     {
@@ -83,9 +83,9 @@
     }
   ],
   "narrative": {
-    "title": "Two features are driving most Stratafix failures \u2014 and neither needs new equipment",
+    "title": "Two features are driving most Threadafix failures \u2014 and neither needs new equipment",
     "paragraphs": [
-      "Stratafix scrap and yield loss runs $4.0M a year. Until now the working assumption was equipment: the barbing and loop-weld stations fail, so the stations must be the problem. Five years of curated dashboards supported that view, and every proposed fix was capital.",
+      "Threadafix scrap and yield loss runs $4.0M a year. Until now the working assumption was equipment: the barbing and loop-weld stations fail, so the stations must be the problem. Five years of curated dashboards supported that view, and every proposed fix was capital.",
       "The root-cause analysis says otherwise. Two features carry 63% of the model's explanatory power, and the stronger of them is not a machine at all \u2014 it is incoming resin intrinsic viscosity, a Critical Material Attribute we already measure on every Certificate of Analysis and then accept against a window that is too wide.",
       "Viscosity hid in plain sight because its effect is non-monotonic. Low IV drives barbing failures; high IV drives loop-weld failures. The two effects sit at opposite tails of the same variable and cancel almost exactly in aggregate \u2014 so viscosity plotted against total failures is close to a flat line, and a correlation heatmap ranks it as noise. It becomes visible only when each failure mode is modeled separately and SHAP is read per mode.",
       "The corrective action is a narrowed incoming-resin acceptance window plus dwell-time control at the weld station: a specification change and a scheduling rule. Re-scoring 536 historical lots under the proposed spec recovers $1.9M of the $4.0M. Figures are modeled projections, not booked savings."

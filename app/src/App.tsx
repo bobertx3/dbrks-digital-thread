@@ -4,8 +4,9 @@ import { ElevationView } from './pages/ElevationView'
 import { ArchitectureModal } from './modals/ArchitectureModal'
 import { DataAiStackModal } from './modals/DataAiStackModal'
 import { ShapModal } from './modals/ShapModal'
+import { ValueOfDigitalThreadModal } from './modals/ValueOfDigitalThreadModal'
 
-type ModalId = 'architecture' | 'stack' | 'shap' | null
+type ModalId = 'architecture' | 'stack' | 'shap' | 'value' | null
 
 export default function App() {
   const [modal, setModal] = useState<ModalId>(null)
@@ -21,11 +22,13 @@ export default function App() {
   return (
     <div className="h-full bg-[#0a1017]">
       <ElevationView
+        onValue={() => setModal('value')}
         onArchitecture={() => setModal('architecture')}
         onStack={() => setModal('stack')}
         onShap={() => setModal('shap')}
       />
 
+      {modal === 'value' && <ValueOfDigitalThreadModal onClose={() => setModal(null)} />}
       {modal === 'architecture' && <ArchitectureModal onClose={() => setModal(null)} />}
       {modal === 'stack' && <DataAiStackModal onClose={() => setModal(null)} />}
       {modal === 'shap' && <ShapModal onClose={() => setModal(null)} />}

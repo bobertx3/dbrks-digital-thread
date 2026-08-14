@@ -2,8 +2,8 @@
   "lot_id": "SFX-41200",
   "work_order_id": "WO-891000",
   "trigger": "Lot queued for Line 3 release",
-  "agent": "stratafix-agent-endpoint",
-  "model_version": "stratafix_nc_classifier v4 (@champion)",
+  "agent": "threadafix-agent-endpoint",
+  "model_version": "threadafix_nc_classifier v4 (@champion)",
   "mlflow_run_id": "8f3c1a",
   "steps": [
     {
@@ -21,7 +21,7 @@
       "result": {
         "lot_id": "SFX-41200",
         "work_order_id": "WO-891000",
-        "product_family": "STRATAFIX Spiral PDO",
+        "product_family": "THREADAFIX Spiral PDO",
         "suture_size_usp": "2-0",
         "line": "Line 3",
         "planned_units": 2192,
@@ -71,8 +71,8 @@
           "Other": 0.003
         },
         "predicted_mode": "Loop weld failure",
-        "model": "stratafix_nc_classifier v4 (@champion)",
-        "endpoint": "stratafix-risk-endpoint"
+        "model": "threadafix_nc_classifier v4 (@champion)",
+        "endpoint": "threadafix-risk-endpoint"
       }
     },
     {

@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { lotThreads, useDigitalThread, useLineState } from '../data/loader'
+import { useDigitalThread, useLineState, useLotThread, useThreadMeta } from '../data/loader'
 import { LineStrip } from '../elevation/LineStrip'
 import { TelemetryStream } from '../elevation/TelemetryStream'
 import { DigitalThread } from '../elevation/DigitalThread'
@@ -51,16 +51,19 @@ function Btn({ children, onClick }: { children: ReactNode; onClick: () => void }
 }
 
 export function ElevationView({
+  onValue,
   onArchitecture,
   onStack,
   onShap,
 }: {
+  onValue: () => void
   onArchitecture: () => void
   onStack: () => void
   onShap: () => void
 }) {
   const { data: line } = useLineState()
   const { data: thread } = useDigitalThread()
+  const { data: meta } = useThreadMeta()
 
   const clock = useClock(line?.clock)
   const [selected, setSelected] = useState<string | null>(null)
@@ -72,16 +75,29 @@ export function ElevationView({
     if (line && selected == null) setSelected(line.lot)
   }, [line, selected])
 
-  const selectedThread = selected ? lotThreads.threads[selected] : null
+  const { data: selectedThread } = useLotThread(selected)
 
   return (
     <>
       <div className="thin-scroll h-full overflow-y-auto bg-[#0a1017] px-6 py-5 text-[#dbe4ec]">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold leading-none tracking-tight">
-          STRATAFIX <span className="text-[#f2725e]">Line Intelligence</span>
-        </h1>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[26px] font-semibold leading-tight tracking-tight">
+            Threadafix <span className="text-[#f2725e]">Intelligence</span>
+          </h1>
+          <p className="mt-1 text-[13px] text-[#9db0c2]">
+            A Digital Thread Agentic Application by Jackson &amp; Jackson
+          </p>
+          <button
+            type="button"
+            onClick={onValue}
+            className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#4fd1c5] underline decoration-[#4fd1c5]/40 underline-offset-2 transition-colors hover:decoration-[#4fd1c5]"
+          >
+            Learn more about Digital Thread
+            <span aria-hidden>→</span>
+          </button>
+        </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <select
@@ -171,8 +187,8 @@ export function ElevationView({
         </div>
 
         <div>
-          {selectedThread ? (
-            <Thread thread={selectedThread} stages={lotThreads.stages} />
+          {selectedThread && meta ? (
+            <Thread thread={selectedThread} stages={meta.stages} />
           ) : (
             <div className="flex h-full items-center justify-center rounded-[10px] border border-dashed border-[#1c2b3a] text-[13px] text-[#6f899e]">
               Select a lot to unfold its digital thread.

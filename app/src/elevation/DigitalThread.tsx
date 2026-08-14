@@ -3,6 +3,8 @@
  * scopes the agents panel to that lot. Lot actions write to a Lakebase table;
  * they are the human-in-the-loop side of the workflow.
  */
+import { useState } from 'react'
+
 import type { ThreadLot } from '../data/types'
 import { QC, pfailText, pfailTone } from './palette'
 
@@ -55,6 +57,28 @@ export function DigitalThread({
   actionsTable: string
   footer: string
 }) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+
+  const runAction = async (action: string) => {
+    if (!selected) return
+    setBusy(action)
+    setFeedback(null)
+    try {
+      const r = await fetch('/api/lot-actions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lot_id: selected, action, author: 'demo-reviewer' }),
+      })
+      if (!r.ok) throw new Error(`${r.status}`)
+      setFeedback(`✓ "${action}" recorded for ${selected} → ${actionsTable}`)
+    } catch {
+      setFeedback(`Could not record "${action}". Please try again.`)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <div className="flex flex-col rounded-[10px] border border-[#1c2b3a] bg-[#0e1a26]">
       {/* column header */}
@@ -89,19 +113,23 @@ export function DigitalThread({
             <button
               key={a}
               type="button"
-              disabled={!selected}
-              className={`rounded-[6px] border px-3 py-1.5 font-mono text-[10.5px] tracking-[0.08em] transition-colors ${
+              disabled={!selected || busy !== null}
+              onClick={() => runAction(a)}
+              className={`rounded-[6px] border px-3 py-1.5 font-mono text-[10.5px] tracking-[0.08em] transition-colors disabled:cursor-not-allowed ${
                 !selected
                   ? 'cursor-not-allowed border-[#1c2b3a] text-[#3a4b5c]'
                   : i === 0
                     ? 'border-[#f2725e]/60 text-[#f2725e] hover:bg-[#f2725e]/10'
                     : 'border-[#284056] text-[#9db0c2] hover:bg-white/[0.04]'
-              }`}
+              } ${busy === a ? 'opacity-60' : ''}`}
             >
-              {a.toUpperCase()}
+              {busy === a ? 'SAVING…' : a.toUpperCase()}
             </button>
           ))}
         </div>
+        {feedback && (
+          <div className="mt-2 font-mono text-[10.5px] text-[#4fd1c5]">{feedback}</div>
+        )}
         <div className="mt-3 font-mono text-[10.5px] text-[#4a5f73]">{footer}</div>
       </div>
     </div>

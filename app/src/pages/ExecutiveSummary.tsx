@@ -32,7 +32,7 @@ export function ExecutiveSummary({ onNavigate }: { onNavigate: (p: PageId) => vo
     <>
       <PageHeader
         title="Executive Summary"
-        subtitle="Stratafix manufacturing failures — what they cost, what is causing them, what we can recover"
+        subtitle="Threadafix manufacturing failures — what they cost, what is causing them, what we can recover"
         badge={<MonoBadge>board view</MonoBadge>}
       />
 

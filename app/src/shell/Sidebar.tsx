@@ -18,7 +18,7 @@ export function Sidebar({
         </div>
         <div className="min-w-0">
           <div className="text-[17px] font-semibold leading-tight tracking-tight text-ink">
-            STRATAFIX <span className="text-accent">Agent</span>
+            Threadafix <span className="text-accent">Agent</span>
           </div>
           <div className="mt-0.5 text-[11px] leading-snug text-ink-muted">
             One Digital Thread

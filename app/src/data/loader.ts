@@ -1,16 +1,18 @@
 /**
  * THE SEAM.
  *
- * Phase 1 — every hook below resolves a local JSON fixture from `mock/`.
- * Phase 2 — swap the body of each hook for a real query. Nothing else changes:
+ * Phase 2 — the digital thread is LIVE. The lot queue and each lot's thread are
+ * fetched from the backend (`/api/*`), which reads them from Lakebase Postgres
+ * (synced from Unity Catalog `bldemos.digital_thread`). Ask Genie is a real
+ * Genie space (see GenieDrawer).
  *
- *     export function useRoi() {
- *       return useAnalyticsQuery<Roi>({ queryKey: 'roi_summary' })
- *     }
+ * The remaining hooks still resolve bundled fixtures: they are the precomputed /
+ * simulated surfaces (ROI, SHAP, telemetry, nonconformance, line config) that the
+ * Phase 2 plan deliberately keeps client-side. Their seam is unchanged, so they
+ * flip to `/api/*` the same way when those move server-side.
  *
- * The artificial delay is deliberate. It exercises the Skeleton states on every
- * page during Phase 1, so the loading UX is real rather than theoretical by the
- * time live queries arrive.
+ * The artificial delay on fixtures exercises the Skeleton states so the loading
+ * UX stays real.
  */
 import { useEffect, useState } from 'react'
 
@@ -29,28 +31,27 @@ import guardrailTracesJson from '../../../mock/guardrail_traces.json'
 import genieExamplesJson from '../../../mock/genie_examples.json'
 import provenanceJson from '../../../mock/provenance.json'
 import lineStateJson from '../../../mock/line_state.json'
-import digitalThreadJson from '../../../mock/digital_thread.json'
 import agentsJson from '../../../mock/agents.json'
-import lotThreadsJson from '../../../mock/lot_threads.json'
 
 import type {
   AgentTrace,
   Agents,
   DigitalThread,
   Genealogy,
-  LotThreads,
   GenieExamples,
   GuardrailTraces,
   Heatmap,
   LineState,
   LotFeatures,
   LotQueue,
+  LotThread,
   Nonconformance,
   Provenance,
   Roi,
   ShapGlobal,
   ShapLocal,
   Stations,
+  ThreadMeta,
   ViscosityCurve,
 } from './types'
 
@@ -89,6 +90,36 @@ function useFixture<T>(fixture: unknown, latency = LATENCY): QueryResult<T> {
   return state
 }
 
+/** Live fetch against the backend. `url === null` parks the hook (no request). */
+function useFetch<T>(url: string | null): QueryResult<T> {
+  const [state, setState] = useState<QueryResult<T>>({
+    data: null,
+    isLoading: url != null,
+    error: null,
+  })
+
+  useEffect(() => {
+    if (!url) {
+      setState({ data: null, isLoading: false, error: null })
+      return
+    }
+    let live = true
+    setState({ data: null, isLoading: true, error: null })
+    fetch(url)
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`${r.status} ${r.statusText}`)
+        return (await r.json()) as T
+      })
+      .then((d) => live && setState({ data: d, isLoading: false, error: null }))
+      .catch((e) => live && setState({ data: null, isLoading: false, error: e as Error }))
+    return () => {
+      live = false
+    }
+  }, [url])
+
+  return state
+}
+
 // ── Hooks — one per data contract ─────────────────────────────────────────────
 export const useRoi = () => useFixture<Roi>(roiJson)
 export const useViscosityCurve = () => useFixture<ViscosityCurve>(curveJson)
@@ -105,11 +136,16 @@ export const useProvenance = () => useFixture<Provenance>(provenanceJson)
 
 // ── Elevation view — the single-page live line ────────────────────────────────
 export const useLineState = () => useFixture<LineState>(lineStateJson)
-export const useDigitalThread = () => useFixture<DigitalThread>(digitalThreadJson)
 export const useAgents = () => useFixture<Agents>(agentsJson)
 
-/** Read synchronously — the thread panel drives an RCA replay off the script. */
-export const lotThreads = lotThreadsJson as unknown as LotThreads
+// ── LIVE — digital thread from Lakebase (UC-backed) ───────────────────────────
+/** The lot queue. Live: /api/digital-thread → Lakebase public.lots. */
+export const useDigitalThread = () => useFetch<DigitalThread>('/api/digital-thread')
+/** Static process definition (stages + copy). Live: /api/thread-meta. */
+export const useThreadMeta = () => useFetch<ThreadMeta>('/api/thread-meta')
+/** One lot's thread (nodes/rca/compare/lineage). Live: /api/lot-thread/{id}. */
+export const useLotThread = (lotId: string | null) =>
+  useFetch<LotThread>(lotId ? `/api/lot-thread/${encodeURIComponent(lotId)}` : null)
 
 /**
  * Agent traces are read synchronously — the Line Readiness page drives its own

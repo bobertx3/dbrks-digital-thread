@@ -152,7 +152,7 @@ export function ShapModal({ onClose }: { onClose: () => void }) {
           <div className="text-[13px] font-medium text-ink">Retrain the per-mode models</div>
           <div className="mt-0.5 font-mono text-[11.5px] text-ink-muted">
             {retrain === 'done'
-              ? '✓ Retrained · stratafix_nc_classifier v5 registered · SHAP refreshed'
+              ? '✓ Retrained · threadafix_nc_classifier v5 registered · SHAP refreshed'
               : `current: ${data.model_version} · MLflow run ${data.mlflow_run_id}`}
           </div>
         </div>

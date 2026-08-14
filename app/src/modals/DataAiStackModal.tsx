@@ -89,7 +89,7 @@ export function DataAiStackModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title="The Data + AI Platform"
-      tagline="what STRATAFIX Line Intelligence is built on"
+      tagline="what Threadafix is built on"
       onClose={onClose}
       footer={<em>One platform — any cloud, any model, governed end to end.</em>}
     >

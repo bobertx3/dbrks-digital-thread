@@ -26,7 +26,7 @@ import type { GenieExample } from '../data/types'
 
 type Status = 'idle' | 'streaming' | 'done'
 
-export function AskStratafix() {
+export function AskThreadafix() {
   const { data, isLoading, error } = useGenieExamples()
   const [asked, setAsked] = useState<GenieExample | null>(null)
   const [status, setStatus] = useState<Status>('idle')
@@ -45,7 +45,7 @@ export function AskStratafix() {
   return (
     <>
       <PageHeader
-        title="Ask Stratafix"
+        title="Ask Threadafix"
         subtitle="Plain-English questions over the governed lot and SHAP tables — for the engineers who will not open a notebook"
         badge={<MonoBadge>Genie · governed NL→SQL</MonoBadge>}
       />
@@ -75,7 +75,7 @@ export function AskStratafix() {
             {/* Composer */}
             <div className="mb-4 flex gap-2">
               <label htmlFor="genie-question" className="sr-only">
-                Ask a question about the Stratafix manufacturing data
+                Ask a question about the Threadafix manufacturing data
               </label>
               <input
                 id="genie-question"
@@ -246,7 +246,7 @@ export function AskStratafix() {
                   questions, no fixed path. Right for an SME poking at the data.
                 </p>
                 <p>
-                  <strong className="text-ink">Stratafix Agent</strong> is a fixed, auditable
+                  <strong className="text-ink">Threadafix Agent</strong> is a fixed, auditable
                   workflow triggered per lot: same tools, same order, bounded actions, logged trace.
                 </p>
                 <p className="italic">

@@ -10,14 +10,19 @@
  * The RCA replay lives here so the RCA agent's RUN button (elsewhere) can drive
  * it by bumping `rcaSignal`.
  */
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 
 import type { LotThread, ThreadNode, ThreadStage } from '../data/types'
 import { Icon } from '../shell/Icon'
 import { FLAG, OUTCOME } from './palette'
 import { RcaRail } from './RcaRail'
 import { CompareTable } from './CompareTable'
-import { LineageView } from './LineageView'
+
+// The lineage view pulls in ECharts (Sankey); load it only when opened so it
+// stays out of the initial bundle.
+const LineageView = lazy(() =>
+  import('./LineageView').then((m) => ({ default: m.LineageView })),
+)
 
 type View = 'node' | 'rca' | 'compare' | 'lineage'
 
@@ -357,7 +362,15 @@ export function Thread({
       {/* lower panel */}
       <div className="border-t border-[#1c2b3a] px-4 py-4">
         {view === 'lineage' ? (
-          <LineageView thread={thread} />
+          <Suspense
+            fallback={
+              <div className="fade-up py-10 text-center font-mono text-[11px] tracking-[0.1em] text-[#4a5f73]">
+                LOADING LINEAGE…
+              </div>
+            }
+          >
+            <LineageView thread={thread} stages={stages} />
+          </Suspense>
         ) : view === 'compare' && thread.compare ? (
           <CompareTable compare={thread.compare} failedLot={thread.lot_id} />
         ) : view === 'rca' && thread.rca ? (

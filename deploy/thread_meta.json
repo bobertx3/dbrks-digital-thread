@@ -1,0 +1,42 @@
+{
+  "tagline": "The twin shows the process \u00b7 the thread tells the story \u00b7 the agent explains why.",
+  "spec_note": "Every stage carries the specification and the recorded actual. The deviation between them is the thread.",
+  "stages": [
+    {
+      "id": "material",
+      "name": "Material",
+      "label": "Resin receiving",
+      "icon": "database"
+    },
+    {
+      "id": "extrusion",
+      "name": "Extrusion",
+      "label": "Extrusion & draw",
+      "icon": "layers"
+    },
+    {
+      "id": "barbing",
+      "name": "Barbing",
+      "label": "Rotary barbing",
+      "icon": "wrench"
+    },
+    {
+      "id": "welding",
+      "name": "Welding",
+      "label": "Loop welding",
+      "icon": "target"
+    },
+    {
+      "id": "inspection",
+      "name": "Inspection",
+      "label": "Vision & tensile",
+      "icon": "activity"
+    },
+    {
+      "id": "packaging",
+      "name": "Packaging",
+      "label": "Tray seal & pack",
+      "icon": "shield"
+    }
+  ]
+}

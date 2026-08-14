@@ -43,7 +43,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'Intelligence',
     items: [
-      { id: 'ask', label: 'Ask Stratafix', icon: 'sparkles', starred: true },
+      { id: 'ask', label: 'Ask Threadafix', icon: 'sparkles', starred: true },
       { id: 'agent-activity', label: 'Agent Activity', icon: 'list', stub: true },
     ],
   },

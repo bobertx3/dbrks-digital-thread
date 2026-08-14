@@ -2,7 +2,7 @@
   "title": "Two features carry 63% of the model's explanatory power",
   "subtitle": "SHAP mean |value|, per-failure-mode classifier \u2014 MLflow run 8f3c1a",
   "mlflow_run_id": "8f3c1a",
-  "model_version": "stratafix_nc_classifier v4 (@champion)",
+  "model_version": "threadafix_nc_classifier v4 (@champion)",
   "top2_gain_share": 0.628,
   "features": [
     {
