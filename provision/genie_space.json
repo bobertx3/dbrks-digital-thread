@@ -1,0 +1,57 @@
+{
+  "title": "Threadafix Digital Thread",
+  "description": "THREADAFIX barbed-suture manufacturing analytics (synthetic demo data). These are the GOLD serving tables of a bronze/silver/gold medallion in bldemos.digital_thread.\n\nTHE FINDING: Resin intrinsic viscosity (resin_iv_dlg, dL/g) drives failures in OPPOSITE directions by mode. LOW IV (below 1.52) concentrates Barbing defects; HIGH IV (above 1.68) concentrates Loop weld failures. The two effects nearly cancel in aggregate, which is why a single overall correlation missed it. The proposed acceptance window is 1.52-1.68 dL/g; the current wider spec is 1.40-1.85.\n\nTABLES: gold_feature_lot_wide has one row per historical lot with stage signals plus outcome and failure_mode (conforming lots have NULL failure_mode). gold_shap_values holds model attribution: filter scope='global' for importance (failure_mode='All failures' is the overall model, or filter to a specific mode); scope='local' is a single lot. gold_nonconformances is the failure-mode Pareto with scrap cost. gold_resin_lots is the resin material master; status='Available' is on-hand inventory.\n\nUNITS: resin viscosity is INTRINSIC viscosity in dL/g. Weld dwell in minutes, barb depth in micrometres, line speed in m/min.\n\nVOCABULARY AND COMPLIANCE: say 'lot', never 'batch'. SHAP surfaces a PREDICTED RISK DRIVER, not a confirmed root cause; root-cause analysis is a retrospective human activity under a nonconformance investigation or CAPA (21 CFR 820.100). Release, hold, and reject decisions remain with a named human reviewer. resin_iv_dlg and resin_moisture_pct are CMAs; weld_dwell_minutes, weld_temp_c, barb_depth_um, line_speed_mpm are CPPs. AI-generated; verify before acting.\n\nMETRIC DEFINITIONS: a failure mode's \"failure rate\" within a group = 100 * (count of lots WHERE failure_mode = that mode) / (total lots in that group). Do NOT use units_scrapped or units_produced for failure rate. Conforming lots have failure_mode = NULL. To compare modes across resin viscosity, bucket resin_iv_dlg into bands (< 1.52, 1.52-1.68, > 1.68) and compute each mode's rate per band; expect Barbing defects to concentrate in the low band and Loop weld failures in the high band.",
+  "serialized_space": {
+    "version": 2,
+    "config": {
+      "sample_questions": [
+        {
+          "id": "0d7c1ddb62e44b87970301435712c17e",
+          "question": [
+            "What is the loop-weld failure rate by weld dwell-time bucket?"
+          ]
+        },
+        {
+          "id": "0df6a80383eb4316970bd0938340db9d",
+          "question": [
+            "Show the top SHAP predicted risk drivers for barbing defects"
+          ]
+        },
+        {
+          "id": "97d8a0a8c4214eae9a879584940de315",
+          "question": [
+            "How do barbing and loop-weld failure rates vary across resin viscosity bands?"
+          ]
+        },
+        {
+          "id": "b55fa91878ad46bc97e1aff5779982ca",
+          "question": [
+            "Which failure modes drive the most scrap cost?"
+          ]
+        },
+        {
+          "id": "d2b5f2ed18a84cb9b562c25161ee6c1b",
+          "question": [
+            "Which available resin lots are outside the proposed 1.52-1.68 dL/g window?"
+          ]
+        }
+      ]
+    },
+    "data_sources": {
+      "tables": [
+        {
+          "identifier": "bldemos.digital_thread.gold_feature_lot_wide"
+        },
+        {
+          "identifier": "bldemos.digital_thread.gold_nonconformances"
+        },
+        {
+          "identifier": "bldemos.digital_thread.gold_resin_lots"
+        },
+        {
+          "identifier": "bldemos.digital_thread.gold_shap_values"
+        }
+      ]
+    }
+  }
+}

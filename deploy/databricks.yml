@@ -1,29 +1,50 @@
 bundle:
   name: threadafix-line-intel-full
 
-# Databricks App resource for the dev-branch "full" build (Phase 2 — live).
-# NOTE: the main-branch app is `threadafix-line-intel` — this is a SEPARATE app
-# (`threadafix-line-intel-full`) so deploying here never overwrites main.
+# Databricks App for the Threadafix digital-thread demo, deployed via DAB.
 #
-# This file is the record of the app's intended config. The actual Phase-2
-# deploy attaches the Lakebase + Genie resources and OBO scope via
-# `databricks apps create-update` (see scripts / the deploy steps), then
-# `databricks sync` + `databricks apps deploy` — the same flow as Phase 1.
+# The app's data/AI dependencies are provisioned idempotently by the scripts in
+# provision/ (SQL warehouse, UC medallion, Genie space, Lakebase project +
+# synced tables) — see deploy.sh, which resolves the Genie space id and passes
+# it in as the `genie_space_id` variable below before `databricks bundle deploy`.
 #
-# Resources attached to the app (via create-update):
-#   - lakebase (postgres): projects/threadafix-dt/branches/production
-#       database databricks-postgres, permission CAN_CONNECT_AND_CREATE
-#       -> platform injects PGHOST/PGUSER/PGDATABASE/LAKEBASE_ENDPOINT
-#   - genie-space: Threadafix Digital Thread (01f1965c144d10cebbbfc488f7bfd1cf),
-#       permission CAN_RUN
-#       -> app.yaml env DATABRICKS_GENIE_SPACE_ID valueFrom genie-space
-#   user_api_scopes: [dashboards.genie]  (Ask Genie runs on-behalf-of the user)
+# The app resources declared here bind by name to the app.yaml env valueFrom
+# keys ("lakebase" -> LAKEBASE_ENDPOINT + injected PG*; "genie-space" ->
+# DATABRICKS_GENIE_SPACE_ID), and user_api_scopes lets Ask Genie run on-behalf-
+# of the user.
+
+variables:
+  genie_space_id:
+    description: Genie space id (resolved by provision/ensure_genie.py)
+  lakebase_project:
+    description: Lakebase project id backing the synced tables
+    default: threadafix-dt
+  lakebase_branch:
+    description: Lakebase branch
+    default: production
+  lakebase_database:
+    description: Lakebase database resource id
+    default: databricks-postgres
+
 resources:
   apps:
     threadafix-line-intel-full:
       name: threadafix-line-intel-full
       source_code_path: .
-      description: "Threadafix (full / dev branch) — live on bldemos.digital_thread + Lakebase + Genie"
+      description: "Threadafix — Digital Thread Manufacturing Intelligence (Lakebase + Genie, dev)"
+      user_api_scopes:
+        - dashboards.genie
+      resources:
+        - name: lakebase
+          postgres:
+            branch: projects/${var.lakebase_project}/branches/${var.lakebase_branch}
+            database: projects/${var.lakebase_project}/branches/${var.lakebase_branch}/databases/${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE
+        - name: genie-space
+          genie_space:
+            name: Threadafix Digital Thread
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
       config:
         command:
           - python

@@ -19,6 +19,7 @@ Serving layer (what the app / Genie / Lakebase read):
 """
 import hashlib
 import json
+import os
 import random
 from pathlib import Path
 
@@ -28,8 +29,12 @@ from databricks.sdk.core import Config
 CATALOG = "bldemos"
 SCHEMA = "digital_thread"
 FQ = f"{CATALOG}.{SCHEMA}"
-WAREHOUSE_HTTP_PATH = "/sql/1.0/warehouses/35670cdf44904d28"
-PROFILE = "DEFAULT"
+# Warehouse + profile are overridable so the medallion build is portable across
+# workspaces (deploy/provision/ensure_data.py injects the ensured warehouse).
+WAREHOUSE_HTTP_PATH = os.environ.get(
+    "THREADAFIX_WAREHOUSE_HTTP_PATH", "/sql/1.0/warehouses/35670cdf44904d28"
+)
+PROFILE = os.environ.get("DATABRICKS_CONFIG_PROFILE", "DEFAULT")
 MOCK = Path(__file__).resolve().parent.parent / "mock"
 
 # Flat tables from the pre-medallion build — dropped so the catalog is clean.
