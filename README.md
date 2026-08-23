@@ -105,6 +105,12 @@ viscosity unit (assumed intrinsic viscosity, dL/g) and what the *automated blast
 
 ## Architecture
 
+![Threadafix data-flow architecture: ingest → governed lakehouse → agents act on the Gold data & call the model → this app](docs/architecture.png)
+
+*Ingest → governed lakehouse (Unity Catalog medallion + MLOps) → agents act on the Gold data & call the
+registered RCA model → this app. Everything converges at **Gold — one row per lot**, so every deviation
+is computable across the whole lot population.*
+
 ```
 scripts/generate_*.py ──► mock/*.json ──► scripts/load_uc.py ──► bldemos.digital_thread (Delta gold)
   (deterministic, checked in)               (bronze→silver→gold, UC lineage)          │
