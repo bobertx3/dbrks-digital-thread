@@ -1,5 +1,8 @@
 # Threadafix — Digital Thread Manufacturing Intelligence
 
+![Threadafix Intelligence - Digital Thread ](docs/threadafix-app-ui.png)
+
+
 **A Digital Thread Agentic Application by Jackson & Jackson**, built on Databricks.
 
 Threadafix is a manufacturing cockpit for barbed-suture production. It stitches every stage of a
@@ -106,6 +109,7 @@ viscosity unit (assumed intrinsic viscosity, dL/g) and what the *automated blast
 ## Architecture
 
 ![Threadafix data-flow architecture: ingest → governed lakehouse → agents act on the Gold data & call the model → this app](docs/architecture.png)
+
 
 *Ingest → governed lakehouse (Unity Catalog medallion + MLOps) → agents act on the Gold data & call the
 registered RCA model → this app. Everything converges at **Gold — one row per lot**, so every deviation
