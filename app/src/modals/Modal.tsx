@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../shell/Icon'
-import { DemoFooter } from '../ui'
 
 /** Near-full-viewport explainer modal with the ORBIT header/footer pattern. */
 export function Modal({
@@ -10,6 +9,7 @@ export function Modal({
   onClose,
   children,
   footer,
+  tour,
 }: {
   title: string
   tagline?: string
@@ -18,6 +18,8 @@ export function Modal({
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /** data-tour target for the guided talk track. */
+  tour?: string
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-5">
@@ -30,6 +32,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-tour={tour}
         className="fade-up relative flex max-h-full w-full max-w-[1340px] flex-col overflow-hidden rounded-modal border border-line bg-surface shadow-2xl"
       >
         <header className="shrink-0 border-b border-line px-6 pb-4 pt-5">
@@ -61,7 +64,6 @@ export function Modal({
             {footer}
           </div>
         )}
-        <DemoFooter />
       </div>
     </div>
   )

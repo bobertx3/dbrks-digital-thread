@@ -31,7 +31,7 @@ resources:
     threadafix-line-intel-full:
       name: threadafix-line-intel-full
       source_code_path: .
-      description: "Threadafix — Digital Thread Manufacturing Intelligence (Lakebase + Genie, dev)"
+      description: "Medtech Digital Thread Intelligence — Threadafix sutures (Lakebase + Genie, dev)"
       user_api_scopes:
         - dashboards.genie
       resources:
