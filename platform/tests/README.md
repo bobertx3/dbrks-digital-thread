@@ -9,7 +9,7 @@ DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements tests/
 ```
 
 Workspace tests skip unless `DATABRICKS_CONFIG_PROFILE` is set. Overrides: `TARGET_CATALOG`, `TARGET_SCHEMA`,
-`WAREHOUSE_ID`, `GENIE_SPACE_ID`, `AGENT_ENDPOINT`. Last full run: **55 passed** in about 2 minutes.
+`WAREHOUSE_ID`, `GENIE_SPACE_ID`, `AGENT_ENDPOINT`. Last full run: **70 passed** in about 2.5 minutes.
 
 | File | Where | What it proves |
 |---|---|---|
@@ -18,6 +18,7 @@ Workspace tests skip unless `DATABRICKS_CONFIG_PROFILE` is set. Overrides: `TARG
 | `test_data_narrative.py` (23) | workspace | Every story beat, checked on the deployed silver tables and gold metric views. See `src/validate/narrative_checks.py` (B = Bottava, T = Threadafix, L = thread integrity) |
 | `test_uc_functions.py` (8) | workspace | Each agent tool returns the story: `trace_lineage` walks Lot-552 to R-17 arm 3, then 38 surgeries, then the recall event, and walks Lot-891 back to resin Lot-318 and forward to shipment SH-9001; `get_surgeries` totals 38; `get_spare_inventory` lists Brazil first; `check_line_spec` fails Lot-891 on all 3 checks and passes a good lot; `plant_sensors` shows 9 hours at 64% |
 | `test_genie.py` (6) | workspace | The Genie space answers the 6 demo questions. Each test checks the values in Genie's **query result** (R-17/Arm 3, 38, Campinas/2 days, Lot-891/Lot-318, 9 hours, day 3 = 5 surgeries), not just its prose |
+| `test_dashboard.py` (15) | offline + workspace | The definition is well formed: every widget field maps to a dataset column, spec versions are right, queries use bare table names, and the layout fits 12 columns with no overlaps. The deployed copy matches the repo, targets `bldemos.medtech_digital_thread` and is published. All 7 dataset queries return rows; the KPIs read 38 / 3 days / 1 / 31 / 2,400 / 2; the bar chart puts all 38 surgeries on Robot 17 |
 | `test_agent_endpoint.py` (3) | workspace | The served agent tells both stories with the key facts, with no tool errors. Answers are 130 words or fewer, have no calendar dates and no tool names, and the right recommendation appears only in the right story; a simple question gets a direct answer with no recommendation |
 
 ## Also run automatically
