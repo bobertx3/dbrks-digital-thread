@@ -1,0 +1,43 @@
+# Medtech Digital Thread — data, gold metric views, AI/BI dashboard, Genie space, AI Gateway model service and agent.
+#
+#   cd platform
+#   databricks bundle deploy  --profile DEFAULT
+#   databricks bundle run medtech_thread_setup --profile DEFAULT   # data → gold → agent tools
+#   databricks bundle run medtech_thread_agent --profile DEFAULT   # test, evaluate, register, deploy the agent
+#
+# Everything lands in ${var.catalog}.${var.schema}. Sample data is small and synthetic.
+bundle:
+  name: medtech-digital-thread
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog
+    default: bldemos
+  schema:
+    description: Schema that holds every table, metric view, function, model and the LLM service
+    default: medtech_digital_thread
+  warehouse_id:
+    description: SQL warehouse for metric views, UC functions, the dashboard and Genie (bldemos_dev)
+    default: c7a42574bb619744
+  llm_destination:
+    description: Foundation model the AI Gateway model service routes to
+    default: system.ai.databricks-claude-sonnet-5-5
+  llm_secret_scope:
+    description: >-
+      Secret scope with sp-client-id / sp-client-secret for the service principal the served agent uses to
+      call the AI Gateway (Model Serving auth passthrough does not cover model services). Reuses the
+      WeatherWise demo's LLM service principal.
+    default: weatherwise-agent
+  llm_sp_application_id:
+    description: Application ID of that service principal (weatherwise-agent-llm-sp)
+    default: 7b3e8045-e73f-4fdb-8deb-fa651667e654
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://fevm-bobertx3-aws-fevm.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

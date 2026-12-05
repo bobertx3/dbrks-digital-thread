@@ -1,0 +1,838 @@
+{
+ "datasets": [
+  {
+   "name": "kpis",
+   "displayName": "Headline KPIs",
+   "queryLines": [
+    "SELECT (SELECT MEASURE(surgeries_at_risk) FROM cl_surgery_risk_metrics) AS surgeries_at_risk,\n",
+    "       (SELECT MEASURE(first_surgery_at_risk_days) FROM cl_surgery_risk_metrics) AS first_surgery_days,\n",
+    "       (SELECT MEASURE(robots_affected) FROM sc_recall_exposure_metrics) AS robots_affected,\n",
+    "       (SELECT MEASURE(robots_in_service) FROM sc_recall_exposure_metrics) AS robots_in_service,\n",
+    "       (SELECT MEASURE(units_out_of_spec) FROM mf_line_quality_metrics) AS weak_sutures,\n",
+    "       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metrics) AS critical_open_events\n"
+   ]
+  },
+  {
+   "name": "surgeries",
+   "displayName": "Surgeries booked, next 14 days",
+   "queryLines": [
+    "SELECT scheduled_date,\n",
+    "       CASE WHEN has_recalled_part THEN 'Robot 17 · recalled motor' ELSE 'Other robots' END AS robot_group,\n",
+    "       MEASURE(surgeries_booked) AS surgeries\n",
+    "FROM cl_surgery_risk_metrics\n",
+    "GROUP BY ALL\n"
+   ]
+  },
+  {
+   "name": "humidity",
+   "displayName": "Plant 03 humidity, last 72 hours",
+   "queryLines": [
+    "SELECT reading_hour, area AS series, MEASURE(avg_value) AS humidity_pct\n",
+    "FROM mf_plant_environment_metrics\n",
+    "WHERE metric = 'Relative humidity' AND area <> 'Outdoor'\n",
+    "GROUP BY ALL\n",
+    "UNION ALL\n",
+    "SELECT DISTINCT reading_hour, 'Limit (40%)', 40.0\n",
+    "FROM mf_plant_environment_metrics\n"
+   ]
+  },
+  {
+   "name": "thread",
+   "displayName": "Recalled lot, traced",
+   "queryLines": [
+    "SELECT stage, node, detail FROM trace_lineage('Lot-552')\n"
+   ]
+  },
+  {
+   "name": "spares",
+   "displayName": "VX-40 spares",
+   "queryLines": [
+    "SELECT site_name, city, country, qty_on_hand, condition, ship_mode, transit_days, freight_cost_usd\n",
+    "FROM sc_spare_inventory_silver\n",
+    "WHERE part_number = 'VX-40'\n",
+    "ORDER BY qty_on_hand = 0, transit_days\n"
+   ]
+  },
+  {
+   "name": "lots",
+   "displayName": "Suture lots, last 7 days",
+   "queryLines": [
+    "SELECT lot_id, line_id, resin_lot_id, made_days_from_today, resin_viscosity_dl_g, barb_depth_mm,\n",
+    "       tensile_strength_n, status\n",
+    "FROM mf_suture_lots_silver\n",
+    "ORDER BY made_days_from_today DESC, line_id DESC\n"
+   ]
+  },
+  {
+   "name": "events",
+   "displayName": "Open quality events",
+   "queryLines": [
+    "SELECT severity, product, event_type, lot_id, title, opened_days_from_today\n",
+    "FROM qa_quality_events_silver\n",
+    "WHERE status = 'Open'\n",
+    "ORDER BY CASE severity WHEN 'Critical' THEN 0 WHEN 'Major' THEN 1 ELSE 2 END\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "thread",
+   "displayName": "Digital Thread",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "header",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Medtech Digital Thread\n",
+        "\n",
+        "Supply → Manufacturing → Distribution → Clinical → Quality, on one governed thread in Unity Catalog. Synthetic demo data; days are relative to today."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_surgeries",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "surgeries_at_risk",
+           "expression": "`surgeries_at_risk`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "surgeries_at_risk",
+         "displayName": "Surgeries at risk"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Surgeries at risk",
+        "showDescription": true,
+        "description": "Booked on a robot with a recalled part · next 14 days"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_robots",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "robots_affected",
+           "expression": "`robots_affected`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "robots_affected",
+         "displayName": "Robots affected"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Robots affected",
+        "showDescription": true,
+        "description": "Of 31 in service"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_sutures",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "weak_sutures",
+           "expression": "`weak_sutures`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "weak_sutures",
+         "displayName": "Weak sutures"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Weak sutures",
+        "showDescription": true,
+        "description": "Out-of-spec units on Line 3"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_events",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "critical_open_events",
+           "expression": "`critical_open_events`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "critical_open_events",
+         "displayName": "Critical quality events"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Critical quality events",
+        "showDescription": true,
+        "description": "Open now"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "h_bottava",
+      "multilineTextboxSpec": {
+       "lines": [
+        "### Bottava Robot · a recalled motor\n",
+        "\n",
+        "Voltaro recalled VX-40 Lot-552. The thread matches it to arm 3 of Robot 17, which has 38 surgeries booked."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "surgeries_chart",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "surgeries",
+         "fields": [
+          {
+           "name": "scheduled_date",
+           "expression": "`scheduled_date`"
+          },
+          {
+           "name": "robot_group",
+           "expression": "`robot_group`"
+          },
+          {
+           "name": "sum(surgeries)",
+           "expression": "SUM(`surgeries`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "scheduled_date",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Day"
+        },
+        "y": {
+         "fieldName": "sum(surgeries)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Surgeries"
+        },
+        "color": {
+         "fieldName": "robot_group",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Robot 17 · recalled motor",
+            "color": "#EB4A33"
+           },
+           {
+            "value": "Other robots",
+            "color": "#B8C2C8"
+           }
+          ]
+         },
+         "displayName": "Robot"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Surgeries booked over the next 14 days",
+        "showDescription": true,
+        "description": "Coral = surgeries on Robot 17, which carries the recalled motor"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 7,
+      "width": 7,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "thread_table",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "thread",
+         "fields": [
+          {
+           "name": "stage",
+           "expression": "`stage`"
+          },
+          {
+           "name": "node",
+           "expression": "`node`"
+          },
+          {
+           "name": "detail",
+           "expression": "`detail`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "stage",
+          "displayName": "Stage"
+         },
+         {
+          "fieldName": "node",
+          "displayName": "Where"
+         },
+         {
+          "fieldName": "detail",
+          "displayName": "Detail"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Lot-552, traced across the thread"
+       }
+      }
+     },
+     "position": {
+      "x": 7,
+      "y": 7,
+      "width": 5,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "spares_table",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "spares",
+         "fields": [
+          {
+           "name": "site_name",
+           "expression": "`site_name`"
+          },
+          {
+           "name": "city",
+           "expression": "`city`"
+          },
+          {
+           "name": "country",
+           "expression": "`country`"
+          },
+          {
+           "name": "qty_on_hand",
+           "expression": "`qty_on_hand`"
+          },
+          {
+           "name": "condition",
+           "expression": "`condition`"
+          },
+          {
+           "name": "ship_mode",
+           "expression": "`ship_mode`"
+          },
+          {
+           "name": "transit_days",
+           "expression": "`transit_days`"
+          },
+          {
+           "name": "freight_cost_usd",
+           "expression": "`freight_cost_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "site_name",
+          "displayName": "Site"
+         },
+         {
+          "fieldName": "city",
+          "displayName": "City"
+         },
+         {
+          "fieldName": "country",
+          "displayName": "Country"
+         },
+         {
+          "fieldName": "qty_on_hand",
+          "displayName": "On hand"
+         },
+         {
+          "fieldName": "condition",
+          "displayName": "Condition"
+         },
+         {
+          "fieldName": "ship_mode",
+          "displayName": "Mode"
+         },
+         {
+          "fieldName": "transit_days",
+          "displayName": "Days to Chicago"
+         },
+         {
+          "fieldName": "freight_cost_usd",
+          "displayName": "Freight ($)"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Where to get a VX-40 motor"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 13,
+      "width": 12,
+      "height": 4
+     }
+    },
+    {
+     "widget": {
+      "name": "h_threadafix",
+      "multilineTextboxSpec": {
+       "lines": [
+        "### Threadafix Sutures · humid resin on Line 3\n",
+        "\n",
+        "A storm tripped the resin storage dehumidifier 2 days ago. Humidity hit 64% for 9 hours, and Line 3 is making weak sutures."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 17,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "humidity_chart",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "humidity",
+         "fields": [
+          {
+           "name": "reading_hour",
+           "expression": "`reading_hour`"
+          },
+          {
+           "name": "series",
+           "expression": "`series`"
+          },
+          {
+           "name": "avg(humidity_pct)",
+           "expression": "AVG(`humidity_pct`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "reading_hour",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Hour"
+        },
+        "y": {
+         "fieldName": "avg(humidity_pct)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Humidity (%)"
+        },
+        "color": {
+         "fieldName": "series",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Resin storage",
+            "color": "#EB4A33"
+           },
+           {
+            "value": "Extrusion room",
+            "color": "#7AAAE6"
+           },
+           {
+            "value": "Limit (40%)",
+            "color": "#5B6B75"
+           }
+          ]
+         },
+         "displayName": "Area"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Plant 03 humidity, last 72 hours",
+        "showDescription": true,
+        "description": "Resin storage must stay at or below 40%"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 19,
+      "width": 7,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "events_table",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "events",
+         "fields": [
+          {
+           "name": "severity",
+           "expression": "`severity`"
+          },
+          {
+           "name": "product",
+           "expression": "`product`"
+          },
+          {
+           "name": "event_type",
+           "expression": "`event_type`"
+          },
+          {
+           "name": "lot_id",
+           "expression": "`lot_id`"
+          },
+          {
+           "name": "title",
+           "expression": "`title`"
+          },
+          {
+           "name": "opened_days_from_today",
+           "expression": "`opened_days_from_today`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "severity",
+          "displayName": "Severity"
+         },
+         {
+          "fieldName": "product",
+          "displayName": "Product"
+         },
+         {
+          "fieldName": "event_type",
+          "displayName": "Type"
+         },
+         {
+          "fieldName": "lot_id",
+          "displayName": "Lot"
+         },
+         {
+          "fieldName": "title",
+          "displayName": "Event"
+         },
+         {
+          "fieldName": "opened_days_from_today",
+          "displayName": "Opened (days)"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Open quality events"
+       }
+      }
+     },
+     "position": {
+      "x": 7,
+      "y": 19,
+      "width": 5,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "lots_table",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "lots",
+         "fields": [
+          {
+           "name": "lot_id",
+           "expression": "`lot_id`"
+          },
+          {
+           "name": "line_id",
+           "expression": "`line_id`"
+          },
+          {
+           "name": "resin_lot_id",
+           "expression": "`resin_lot_id`"
+          },
+          {
+           "name": "made_days_from_today",
+           "expression": "`made_days_from_today`"
+          },
+          {
+           "name": "resin_viscosity_dl_g",
+           "expression": "`resin_viscosity_dl_g`"
+          },
+          {
+           "name": "barb_depth_mm",
+           "expression": "`barb_depth_mm`"
+          },
+          {
+           "name": "tensile_strength_n",
+           "expression": "`tensile_strength_n`"
+          },
+          {
+           "name": "status",
+           "expression": "`status`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "lot_id",
+          "displayName": "Lot"
+         },
+         {
+          "fieldName": "line_id",
+          "displayName": "Line"
+         },
+         {
+          "fieldName": "resin_lot_id",
+          "displayName": "Resin lot"
+         },
+         {
+          "fieldName": "made_days_from_today",
+          "displayName": "Made (days)"
+         },
+         {
+          "fieldName": "resin_viscosity_dl_g",
+          "displayName": "Viscosity (dL/g)"
+         },
+         {
+          "fieldName": "barb_depth_mm",
+          "displayName": "Barb depth (mm)"
+         },
+         {
+          "fieldName": "tensile_strength_n",
+          "displayName": "Tensile (N)"
+         },
+         {
+          "fieldName": "status",
+          "displayName": "Status"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Suture lots, last 7 days · spec: viscosity 1.52–1.68, barb ≤ 0.20 mm, tensile ≥ 22 N"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 25,
+      "width": 12,
+      "height": 6
+     }
+    }
+   ]
+  }
+ ],
+ "uiSettings": {
+  "theme": {
+   "canvasBackgroundColor": {
+    "light": "#F7F4EE",
+    "dark": "#1F2E37"
+   },
+   "widgetBackgroundColor": {
+    "light": "#FFFFFF",
+    "dark": "#26363F"
+   },
+   "widgetBorderColor": {
+    "light": "#FFFFFF",
+    "dark": "#26363F"
+   },
+   "fontColor": {
+    "light": "#1F2E37",
+    "dark": "#F3EFE7"
+   },
+   "selectionColor": {
+    "light": "#2272B4",
+    "dark": "#8ACAFF"
+   },
+   "visualizationColors": [
+    "#EB4A33",
+    "#7AAAE6",
+    "#F0B652",
+    "#4CC38A",
+    "#C084FC",
+    "#5B6B75",
+    "#4FD1A5"
+   ],
+   "widgetHeaderAlignment": "LEFT",
+   "fontFamily": "DM Sans",
+   "widgetCornerRadius": 10
+  }
+ }
+}

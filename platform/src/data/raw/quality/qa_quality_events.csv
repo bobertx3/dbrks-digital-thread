@@ -1,0 +1,9 @@
+event_id,product,event_type,severity,lot_id,part_number,title,detail,opened_day_offset,status,source_system
+QE-2041,Bottava Robot,Supplier recall,Critical,Lot-552,VX-40,Voltaro recalls VX-40 motor Lot-552,Winding insulation defect can stall the motor under load. Replace before next use.,0,Open,Supplier portal
+QE-2042,Threadafix Sutures,Inspection failure,Critical,Lot-891,PDO-R,Lot-891 fails tensile check on Line 3,Tensile 19.0 N vs ≥ 22 N; barb depth 0.24 mm vs ≤ 0.20 mm; resin viscosity 1.38 dL/g.,0,Open,Line 3 vision & tensile
+QE-2043,Threadafix Sutures,Equipment fault,Major,Lot-318,PDO-R,Resin storage dehumidifier tripped,Tripped during the tropical storm; storage humidity 64% for 9 hours.,-2,Open,Plant 03 sensors
+QE-2031,Bottava Robot,Complaint,Minor,Lot-C12,CAM-4K,Camera image flicker reported,Intermittent flicker on boot; cleared by restart.,-21,Closed,Complaint handling
+QE-2027,Bottava Robot,Complaint,Minor,Lot-D07,DRV-2,Arm 2 slow homing,Homing took 40 s; firmware 3.2 fixed it.,-35,Closed,Complaint handling
+QE-2019,Threadafix Sutures,Complaint,Minor,Lot-874,NDL-26,Needle detached during closure,Single unit; within expected rate.,-48,Closed,Complaint handling
+QE-2012,Threadafix Sutures,Inspection failure,Minor,Lot-866,PDO-R,Packaging seal width low,Re-sealed and released.,-60,Closed,Packaging line
+QE-2008,Bottava Robot,Field action,Major,Lot-E03,ENG-1,Energy module firmware update,Field update to all robots; complete.,-80,Closed,Field service

@@ -1,0 +1,21 @@
+resources:
+  # Unity AI Gateway model service, registered in the same schema: the agent's governed LLM.
+  model_services:
+    digital_thread_llm:
+      parent: schemas/${var.catalog}.${var.schema}
+      model_service_id: digital_thread_llm
+      comment: Digital Thread Agent LLM via Unity AI Gateway; routes to ${var.llm_destination}. Synthetic demo.
+      config:
+        routing:
+          destinations:
+            - name: ${var.llm_destination}
+              destination_type: DESTINATION_TYPE_PAY_PER_TOKEN_FOUNDATION_MODEL
+              pay_per_token_config:
+                model: models/${var.llm_destination}
+              traffic_percentage: 100
+        inference_table:
+          parent: schemas/${var.catalog}.${var.schema}
+          table_name_prefix: digital_thread_llm
+      grants:
+        - principal: ${var.llm_sp_application_id}
+          privileges: [EXECUTE]

@@ -1,0 +1,3 @@
+pytest>=8
+databricks-sdk>=0.60
+langchain-core>=0.3

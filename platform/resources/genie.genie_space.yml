@@ -1,0 +1,9 @@
+resources:
+  genie_spaces:
+    medtech_thread_genie:
+      title: Medtech Digital Thread
+      description: >-
+        Ask about the digital thread for Bottava Robot and Threadafix Sutures: recalled parts, robots and
+        surgeries at risk, spare parts and freight, suture lot quality, plant humidity and quality events.
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../src/genie/medtech_digital_thread.geniespace.json

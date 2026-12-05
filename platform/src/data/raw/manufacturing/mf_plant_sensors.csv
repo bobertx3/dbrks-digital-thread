@@ -1,0 +1,293 @@
+sensor_id,area,metric,unit,hours_ago,value,spec_max
+P03-RS-HUM,Resin storage,Relative humidity,%,72,34.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,72,39.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,72,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,72,70.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,71,37.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,71,37.4,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,71,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,71,70.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,70,34.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,70,36.8,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,70,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,70,77.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,69,36.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,69,37.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,69,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,69,76.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,68,36.1,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,68,36.4,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,68,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,68,74.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,67,37.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,67,38.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,67,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,67,78.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,66,34.7,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,66,39.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,66,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,66,79.6,
+P03-RS-HUM,Resin storage,Relative humidity,%,65,36.7,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,65,38.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,65,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,65,70.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,64,37.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,64,36.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,64,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,64,78.9,
+P03-RS-HUM,Resin storage,Relative humidity,%,63,35.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,63,36.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,63,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,63,71.6,
+P03-RS-HUM,Resin storage,Relative humidity,%,62,35.7,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,62,38.1,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,62,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,62,73.1,
+P03-RS-HUM,Resin storage,Relative humidity,%,61,35.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,61,39.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,61,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,61,74.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,60,36.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,60,37.6,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,60,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,60,79.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,59,34.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,59,38.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,59,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,59,75.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,58,37.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,58,36.1,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,58,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,58,78.9,
+P03-RS-HUM,Resin storage,Relative humidity,%,57,36.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,57,38.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,57,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,57,72.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,56,35.6,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,56,37.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,56,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,56,91.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,55,35.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,55,36.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,55,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,55,93.9,
+P03-RS-HUM,Resin storage,Relative humidity,%,54,37.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,54,38.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,54,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,54,94.6,
+P03-RS-HUM,Resin storage,Relative humidity,%,53,37.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,53,37.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,53,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,53,94.1,
+P03-RS-HUM,Resin storage,Relative humidity,%,52,34.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,52,38.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,52,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,52,96.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,51,34.7,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,51,38.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,51,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,51,92.4,
+P03-RS-HUM,Resin storage,Relative humidity,%,50,35.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,50,36.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,50,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,50,96.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,49,34.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,49,37.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,49,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,49,93.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,48,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,48,36.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,48,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,48,91.6,
+P03-RS-HUM,Resin storage,Relative humidity,%,47,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,47,36.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,47,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,47,96.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,46,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,46,38.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,46,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,46,94.3,
+P03-RS-HUM,Resin storage,Relative humidity,%,45,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,45,36.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,45,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,45,93.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,44,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,44,38.6,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,44,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,44,91.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,43,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,43,37.6,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,43,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,43,93.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,42,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,42,36.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,42,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,42,92.1,
+P03-RS-HUM,Resin storage,Relative humidity,%,41,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,41,36.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,41,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,41,96.4,
+P03-RS-HUM,Resin storage,Relative humidity,%,40,64,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,40,37.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,40,0,
+P03-OUT-HUM,Outdoor,Relative humidity,%,40,93.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,39,34.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,39,36.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,39,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,39,95.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,38,34.1,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,38,36.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,38,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,38,95.3,
+P03-RS-HUM,Resin storage,Relative humidity,%,37,35.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,37,36.6,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,37,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,37,95.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,36,37.1,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,36,38.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,36,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,36,96.9,
+P03-RS-HUM,Resin storage,Relative humidity,%,35,35.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,35,38.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,35,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,35,79.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,34,37.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,34,36.1,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,34,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,34,74.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,33,34.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,33,38.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,33,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,33,77.4,
+P03-RS-HUM,Resin storage,Relative humidity,%,32,34.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,32,38.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,32,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,32,72.6,
+P03-RS-HUM,Resin storage,Relative humidity,%,31,35.4,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,31,38.8,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,31,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,31,75.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,30,38.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,30,37.2,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,30,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,30,79.1,
+P03-RS-HUM,Resin storage,Relative humidity,%,29,36.1,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,29,39.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,29,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,29,70.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,28,37.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,28,38.4,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,28,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,28,76.3,
+P03-RS-HUM,Resin storage,Relative humidity,%,27,37.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,27,37.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,27,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,27,71.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,26,34.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,26,38.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,26,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,26,79.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,25,37.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,25,37.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,25,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,25,72.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,24,34.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,24,37.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,24,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,24,76.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,23,35.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,23,36.4,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,23,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,23,75.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,22,37.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,22,37.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,22,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,22,77.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,21,34.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,21,37.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,21,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,21,79.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,20,37.1,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,20,37.8,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,20,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,20,79.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,19,36.7,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,19,36.4,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,19,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,19,75.9,
+P03-RS-HUM,Resin storage,Relative humidity,%,18,37.7,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,18,37.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,18,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,18,78.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,17,35.1,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,17,38.8,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,17,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,17,70.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,16,34.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,16,38.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,16,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,16,71.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,15,34.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,15,37.6,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,15,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,15,75.4,
+P03-RS-HUM,Resin storage,Relative humidity,%,14,35.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,14,37.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,14,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,14,71.3,
+P03-RS-HUM,Resin storage,Relative humidity,%,13,37.8,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,13,37.5,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,13,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,13,75.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,12,35.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,12,37.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,12,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,12,73.4,
+P03-RS-HUM,Resin storage,Relative humidity,%,11,34.3,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,11,36.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,11,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,11,75.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,10,35.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,10,36.2,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,10,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,10,73.0,
+P03-RS-HUM,Resin storage,Relative humidity,%,9,35.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,9,38.7,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,9,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,9,74.6,
+P03-RS-HUM,Resin storage,Relative humidity,%,8,34.6,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,8,36.4,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,8,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,8,72.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,7,35.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,7,37.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,7,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,7,75.7,
+P03-RS-HUM,Resin storage,Relative humidity,%,6,36.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,6,37.3,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,6,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,6,79.5,
+P03-RS-HUM,Resin storage,Relative humidity,%,5,37.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,5,39.0,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,5,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,5,76.3,
+P03-RS-HUM,Resin storage,Relative humidity,%,4,37.6,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,4,36.8,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,4,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,4,72.2,
+P03-RS-HUM,Resin storage,Relative humidity,%,3,36.2,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,3,37.1,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,3,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,3,77.3,
+P03-RS-HUM,Resin storage,Relative humidity,%,2,35.5,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,2,38.8,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,2,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,2,73.1,
+P03-RS-HUM,Resin storage,Relative humidity,%,1,37.9,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,1,37.9,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,1,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,1,78.8,
+P03-RS-HUM,Resin storage,Relative humidity,%,0,34.0,40
+P03-EX-HUM,Extrusion room,Relative humidity,%,0,38.6,40
+P03-RS-DHU,Resin storage,Dehumidifier running,flag,0,1,
+P03-OUT-HUM,Outdoor,Relative humidity,%,0,75.8,

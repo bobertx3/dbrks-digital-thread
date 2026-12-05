@@ -1,0 +1,8 @@
+resources:
+  dashboards:
+    medtech_thread_dashboard:
+      display_name: Medtech Digital Thread
+      file_path: ../src/dashboards/medtech_digital_thread.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}

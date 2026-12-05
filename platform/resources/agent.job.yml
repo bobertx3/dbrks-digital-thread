@@ -1,0 +1,16 @@
+resources:
+  jobs:
+    medtech_thread_agent:
+      name: medtech-digital-thread-agent
+      description: Tests, evaluates, registers and deploys the Digital Thread Agent (LangChain, via the Unity AI Gateway).
+      tasks:
+        - task_key: agent_deploy
+          notebook_task:
+            notebook_path: ../src/agent/agent_deploy.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              warehouse_id: ${var.warehouse_id}
+              llm_service: ${resources.model_services.digital_thread_llm.model_service_id}
+              llm_secret_scope: ${var.llm_secret_scope}
+              deploy: "true"

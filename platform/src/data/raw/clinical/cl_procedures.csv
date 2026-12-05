@@ -1,0 +1,172 @@
+procedure_id,robot_id,hospital_id,hospital_name,city,state,latitude,longitude,procedure_type,scheduled_day_offset,status
+PR-0001,R-06,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Prostatectomy,0,Scheduled
+PR-0002,R-09,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Colectomy,0,Scheduled
+PR-0003,R-10,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Prostatectomy,0,Scheduled
+PR-0004,R-13,H-17,Hudson Valley Medical,New York,NY,40.7128,-74.006,Nephrectomy,0,Scheduled
+PR-0005,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Cholecystectomy,0,Scheduled
+PR-0006,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Colectomy,0,Scheduled
+PR-0007,R-29,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Hernia repair,0,Scheduled
+PR-0008,R-01,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Nephrectomy,1,Scheduled
+PR-0009,R-06,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Prostatectomy,1,Scheduled
+PR-0010,R-07,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Cholecystectomy,1,Scheduled
+PR-0011,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Nephrectomy,1,Scheduled
+PR-0012,R-16,H-19,Capitol Surgical,Washington,DC,38.9072,-77.0369,Cholecystectomy,1,Scheduled
+PR-0013,R-22,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Hysterectomy,1,Scheduled
+PR-0014,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Prostatectomy,1,Scheduled
+PR-0015,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Cholecystectomy,1,Scheduled
+PR-0016,R-26,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Hernia repair,1,Scheduled
+PR-0017,R-29,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Cholecystectomy,1,Scheduled
+PR-0018,R-30,H-03,Rush Valley Hospital,Chicago,IL,41.8743,-87.669,Prostatectomy,1,Scheduled
+PR-0019,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Hysterectomy,2,Scheduled
+PR-0020,R-03,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Nephrectomy,2,Scheduled
+PR-0021,R-07,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Cholecystectomy,2,Scheduled
+PR-0022,R-08,H-20,Music City Medical,Nashville,TN,36.1627,-86.7816,Hysterectomy,2,Scheduled
+PR-0023,R-09,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Hernia repair,2,Scheduled
+PR-0024,R-09,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Cholecystectomy,2,Scheduled
+PR-0025,R-24,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Colectomy,2,Scheduled
+PR-0026,R-27,H-20,Music City Medical,Nashville,TN,36.1627,-86.7816,Prostatectomy,2,Scheduled
+PR-0027,R-01,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Prostatectomy,3,Scheduled
+PR-0028,R-03,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Colectomy,3,Scheduled
+PR-0029,R-04,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Prostatectomy,3,Scheduled
+PR-0030,R-05,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Colectomy,3,Scheduled
+PR-0031,R-16,H-19,Capitol Surgical,Washington,DC,38.9072,-77.0369,Nephrectomy,3,Scheduled
+PR-0032,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,3,Scheduled
+PR-0033,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,3,Scheduled
+PR-0034,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Cholecystectomy,3,Scheduled
+PR-0035,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,3,Scheduled
+PR-0036,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,3,Scheduled
+PR-0037,R-19,H-02,Northshore University Hospital,Evanston,IL,42.064,-87.683,Hysterectomy,3,Scheduled
+PR-0038,R-24,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Nephrectomy,3,Scheduled
+PR-0039,R-27,H-20,Music City Medical,Nashville,TN,36.1627,-86.7816,Nephrectomy,3,Scheduled
+PR-0040,R-08,H-20,Music City Medical,Nashville,TN,36.1627,-86.7816,Cholecystectomy,4,Scheduled
+PR-0041,R-09,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Colectomy,4,Scheduled
+PR-0042,R-10,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Nephrectomy,4,Scheduled
+PR-0043,R-11,H-03,Rush Valley Hospital,Chicago,IL,41.8743,-87.669,Hysterectomy,4,Scheduled
+PR-0044,R-12,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Cholecystectomy,4,Scheduled
+PR-0045,R-14,H-05,Baptist Riverside,Memphis,TN,35.1495,-90.049,Hysterectomy,4,Scheduled
+PR-0046,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Hernia repair,4,Scheduled
+PR-0047,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Hysterectomy,4,Scheduled
+PR-0048,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Cholecystectomy,4,Scheduled
+PR-0049,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,4,Scheduled
+PR-0050,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,4,Scheduled
+PR-0051,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,4,Scheduled
+PR-0052,R-25,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Hysterectomy,4,Scheduled
+PR-0053,R-28,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Nephrectomy,4,Scheduled
+PR-0054,R-28,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Prostatectomy,4,Scheduled
+PR-0055,R-01,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Hysterectomy,5,Scheduled
+PR-0056,R-04,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Nephrectomy,5,Scheduled
+PR-0057,R-05,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Colectomy,5,Scheduled
+PR-0058,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hysterectomy,5,Scheduled
+PR-0059,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,5,Scheduled
+PR-0060,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,5,Scheduled
+PR-0061,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,5,Scheduled
+PR-0062,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,5,Scheduled
+PR-0063,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,5,Scheduled
+PR-0064,R-18,H-14,Great Lakes Surgical,Detroit,MI,42.3314,-83.0458,Prostatectomy,5,Scheduled
+PR-0065,R-18,H-14,Great Lakes Surgical,Detroit,MI,42.3314,-83.0458,Hysterectomy,5,Scheduled
+PR-0066,R-19,H-02,Northshore University Hospital,Evanston,IL,42.064,-87.683,Prostatectomy,5,Scheduled
+PR-0067,R-19,H-02,Northshore University Hospital,Evanston,IL,42.064,-87.683,Hysterectomy,5,Scheduled
+PR-0068,R-21,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Prostatectomy,5,Scheduled
+PR-0069,R-31,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Hernia repair,5,Scheduled
+PR-0070,R-03,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Prostatectomy,6,Scheduled
+PR-0071,R-04,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Hernia repair,6,Scheduled
+PR-0072,R-04,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Cholecystectomy,6,Scheduled
+PR-0073,R-05,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Hernia repair,6,Scheduled
+PR-0074,R-12,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Colectomy,6,Scheduled
+PR-0075,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,6,Scheduled
+PR-0076,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Cholecystectomy,6,Scheduled
+PR-0077,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Prostatectomy,6,Scheduled
+PR-0078,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,6,Scheduled
+PR-0079,R-22,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Nephrectomy,6,Scheduled
+PR-0080,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Nephrectomy,6,Scheduled
+PR-0081,R-29,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Prostatectomy,6,Scheduled
+PR-0082,R-29,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Prostatectomy,6,Scheduled
+PR-0083,R-01,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Cholecystectomy,7,Scheduled
+PR-0084,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Nephrectomy,7,Scheduled
+PR-0085,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Hernia repair,7,Scheduled
+PR-0086,R-04,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Cholecystectomy,7,Scheduled
+PR-0087,R-06,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Nephrectomy,7,Scheduled
+PR-0088,R-06,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Hernia repair,7,Scheduled
+PR-0089,R-07,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Cholecystectomy,7,Scheduled
+PR-0090,R-07,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Hysterectomy,7,Scheduled
+PR-0091,R-08,H-20,Music City Medical,Nashville,TN,36.1627,-86.7816,Hernia repair,7,Scheduled
+PR-0092,R-10,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Nephrectomy,7,Scheduled
+PR-0093,R-16,H-19,Capitol Surgical,Washington,DC,38.9072,-77.0369,Nephrectomy,7,Scheduled
+PR-0094,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Cholecystectomy,7,Scheduled
+PR-0095,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,7,Scheduled
+PR-0096,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,7,Scheduled
+PR-0097,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hysterectomy,7,Scheduled
+PR-0098,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,7,Scheduled
+PR-0099,R-18,H-14,Great Lakes Surgical,Detroit,MI,42.3314,-83.0458,Nephrectomy,7,Scheduled
+PR-0100,R-19,H-02,Northshore University Hospital,Evanston,IL,42.064,-87.683,Colectomy,7,Scheduled
+PR-0101,R-24,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Colectomy,7,Scheduled
+PR-0102,R-27,H-20,Music City Medical,Nashville,TN,36.1627,-86.7816,Prostatectomy,7,Scheduled
+PR-0103,R-30,H-03,Rush Valley Hospital,Chicago,IL,41.8743,-87.669,Hysterectomy,7,Scheduled
+PR-0104,R-31,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Prostatectomy,7,Scheduled
+PR-0105,R-12,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Hysterectomy,8,Scheduled
+PR-0106,R-12,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Colectomy,8,Scheduled
+PR-0107,R-14,H-05,Baptist Riverside,Memphis,TN,35.1495,-90.049,Nephrectomy,8,Scheduled
+PR-0108,R-16,H-19,Capitol Surgical,Washington,DC,38.9072,-77.0369,Hysterectomy,8,Scheduled
+PR-0109,R-21,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Cholecystectomy,8,Scheduled
+PR-0110,R-24,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Colectomy,8,Scheduled
+PR-0111,R-29,H-15,Buckeye Health,Columbus,OH,39.9612,-82.9988,Nephrectomy,8,Scheduled
+PR-0112,R-31,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Prostatectomy,8,Scheduled
+PR-0113,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Prostatectomy,9,Scheduled
+PR-0114,R-11,H-03,Rush Valley Hospital,Chicago,IL,41.8743,-87.669,Hysterectomy,9,Scheduled
+PR-0115,R-13,H-17,Hudson Valley Medical,New York,NY,40.7128,-74.006,Colectomy,9,Scheduled
+PR-0116,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Colectomy,9,Scheduled
+PR-0117,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Cholecystectomy,9,Scheduled
+PR-0118,R-20,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Cholecystectomy,9,Scheduled
+PR-0119,R-22,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Colectomy,9,Scheduled
+PR-0120,R-26,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Prostatectomy,9,Scheduled
+PR-0121,R-28,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Hernia repair,9,Scheduled
+PR-0122,R-01,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Hysterectomy,10,Scheduled
+PR-0123,R-04,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Hysterectomy,10,Scheduled
+PR-0124,R-07,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Hysterectomy,10,Scheduled
+PR-0125,R-12,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Cholecystectomy,10,Scheduled
+PR-0126,R-13,H-17,Hudson Valley Medical,New York,NY,40.7128,-74.006,Prostatectomy,10,Scheduled
+PR-0127,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,10,Scheduled
+PR-0128,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,10,Scheduled
+PR-0129,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,10,Scheduled
+PR-0130,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hysterectomy,10,Scheduled
+PR-0131,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Colectomy,10,Scheduled
+PR-0132,R-24,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Hysterectomy,10,Scheduled
+PR-0133,R-25,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Colectomy,10,Scheduled
+PR-0134,R-28,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Cholecystectomy,10,Scheduled
+PR-0135,R-30,H-03,Rush Valley Hospital,Chicago,IL,41.8743,-87.669,Hernia repair,10,Scheduled
+PR-0136,R-01,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Hernia repair,11,Scheduled
+PR-0137,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Cholecystectomy,11,Scheduled
+PR-0138,R-14,H-05,Baptist Riverside,Memphis,TN,35.1495,-90.049,Cholecystectomy,11,Scheduled
+PR-0139,R-15,H-12,Front Range Hospital,Denver,CO,39.7392,-104.9903,Colectomy,11,Scheduled
+PR-0140,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Colectomy,11,Scheduled
+PR-0141,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Prostatectomy,11,Scheduled
+PR-0142,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hysterectomy,11,Scheduled
+PR-0143,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Prostatectomy,11,Scheduled
+PR-0144,R-23,H-11,Desert Sun Medical,Phoenix,AZ,33.4484,-112.074,Hysterectomy,11,Scheduled
+PR-0145,R-31,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Colectomy,11,Scheduled
+PR-0146,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Hysterectomy,12,Scheduled
+PR-0147,R-13,H-17,Hudson Valley Medical,New York,NY,40.7128,-74.006,Hernia repair,12,Scheduled
+PR-0148,R-13,H-17,Hudson Valley Medical,New York,NY,40.7128,-74.006,Prostatectomy,12,Scheduled
+PR-0149,R-16,H-19,Capitol Surgical,Washington,DC,38.9072,-77.0369,Hernia repair,12,Scheduled
+PR-0150,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,12,Scheduled
+PR-0151,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Cholecystectomy,12,Scheduled
+PR-0152,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Nephrectomy,12,Scheduled
+PR-0153,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,12,Scheduled
+PR-0154,R-19,H-02,Northshore University Hospital,Evanston,IL,42.064,-87.683,Hernia repair,12,Scheduled
+PR-0155,R-19,H-02,Northshore University Hospital,Evanston,IL,42.064,-87.683,Colectomy,12,Scheduled
+PR-0156,R-20,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Hernia repair,12,Scheduled
+PR-0157,R-20,H-09,Harbor View Medical,Seattle,WA,47.6062,-122.3321,Nephrectomy,12,Scheduled
+PR-0158,R-21,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Colectomy,12,Scheduled
+PR-0159,R-24,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Prostatectomy,12,Scheduled
+PR-0160,R-26,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Colectomy,12,Scheduled
+PR-0161,R-28,H-08,Peachtree Regional,Atlanta,GA,33.749,-84.388,Hernia repair,12,Scheduled
+PR-0162,R-31,H-10,Golden Gate Surgical,San Francisco,CA,37.7749,-122.4194,Cholecystectomy,12,Scheduled
+PR-0163,R-02,H-16,Liberty Bell Hospital,Philadelphia,PA,39.9526,-75.1652,Hysterectomy,13,Scheduled
+PR-0164,R-05,H-18,Charles River Hospital,Boston,MA,42.3601,-71.0589,Nephrectomy,13,Scheduled
+PR-0165,R-07,H-13,Twin Lakes Medical,Minneapolis,MN,44.9778,-93.265,Hysterectomy,13,Scheduled
+PR-0166,R-11,H-03,Rush Valley Hospital,Chicago,IL,41.8743,-87.669,Hysterectomy,13,Scheduled
+PR-0167,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Prostatectomy,13,Scheduled
+PR-0168,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Prostatectomy,13,Scheduled
+PR-0169,R-17,H-01,Lakeshore Medical Center,Chicago,IL,41.8955,-87.6188,Hernia repair,13,Scheduled
+PR-0170,R-22,H-04,Mercy Gateway Hospital,St. Louis,MO,38.627,-90.1994,Prostatectomy,13,Scheduled
+PR-0171,R-25,H-06,Methodist Heart Institute,Houston,TX,29.71,-95.399,Cholecystectomy,13,Scheduled
