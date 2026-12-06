@@ -193,10 +193,6 @@ function Shell() {
         {tab === 'work-orders' && <WorkOrders />}
         {tab === 'genie' && <AskGenie />}
 
-        <p className="mt-6 text-[11px] leading-relaxed text-ink-muted">
-          Demo data — synthetic. No real product, patient, or manufacturing data. The agent recommends and drafts; a
-          named human approves every action.
-        </p>
       </main>
 
       {modal === 'problem' && <ProblemSolutionModal onClose={() => setModal(null)} />}
