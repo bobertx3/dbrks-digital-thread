@@ -6,7 +6,9 @@ One bundle (`databricks.yml`) deploys everything into `bldemos.medtech_digital_t
 cd platform
 databricks bundle deploy --profile DEFAULT
 databricks bundle run medtech_thread_setup --profile DEFAULT   # ~2 min: data → gold → agent tools
-databricks bundle run medtech_thread_agent --profile DEFAULT   # test, evaluate, register, deploy the agent
+python src/agent/local_check.py  # (see below) check both agents locally first
+databricks bundle run medtech_thread_agent --profile DEFAULT   # test, evaluate, register, deploy both agents
+databricks bundle run medtech_thread_app --profile DEFAULT     # the presenter app (build app/ into src/app_server/dist first)
 ```
 
 ## What gets built
@@ -15,10 +17,11 @@ databricks bundle run medtech_thread_agent --profile DEFAULT   # test, evaluate,
 |---|---|
 | Bronze → silver, by domain | `sc_component_lots`, `sc_spare_inventory` · `mf_robot_builds`, `mf_suture_lots`, `mf_plant_sensors` · `ds_shipments` · `cl_procedures` · `qa_quality_events` (each `_bronze` and `_silver`) |
 | Gold (metric views) | `sc_recall_exposure_metrics`, `mf_line_quality_metrics`, `mf_plant_environment_metrics`, `ds_shipment_metrics`, `cl_surgery_risk_metrics`, `qa_quality_event_metrics` |
-| Agent tools (UC functions) | `get_open_quality_events`, `trace_lineage`, `get_surgeries`, `get_spare_inventory`, `check_line_spec`, `plant_sensors` |
-| Mock tools (Python, hard-coded) | `check_weather`, `search_news`, `simulate_options` — same answers every run |
-| Unity AI Gateway | model service `digital_thread_llm` → Claude Sonnet 5.5 (inference table `digital_thread_llm_payload`) |
-| Agent | `digital_thread_agent` (LangChain tool-calling `ResponsesAgent`), registered in UC and served on Model Serving |
+| Agent tools (UC functions) | one-call briefings `recall_briefing`, `lot_briefing`; detail `get_open_quality_events`, `trace_lineage`, `get_surgeries`, `get_spare_inventory`, `check_line_spec`, `plant_sensors` |
+| Other tools | `system.ai.web_search` (managed MCP, live) · Python mocks `check_weather`, `simulate_options` (same answers every run) |
+| Unity AI Gateway | `supply_chain_llm` → OpenAI GPT-5.4 · `quality_llm` → Google Gemini 3.8 Flash (each with its own inference table) |
+| Agents | `supply_chain_agent`, `quality_agent` (LangChain tool-calling `ResponsesAgent`s on a shared `agent_core.py`), each registered in UC, served on Model Serving, traced to its own `<agent>_traces` tables |
+| App | Databricks App `medtech-digital-thread` (`src/app_server`): serves the React app and streams both agents |
 | AI/BI | dashboard **Medtech Digital Thread** · Genie space **Medtech Digital Thread** |
 
 Lineage: bronze → silver (CTAS) → gold metric views, which join across domains
@@ -31,7 +34,7 @@ About 700 rows, generated deterministically by `src/data/generate_data.py` into 
 
 ## Configuration
 
-`databricks.yml` variables: `catalog`, `schema`, `warehouse_id`, `llm_destination`, and the service principal the
+`databricks.yml` variables: `catalog`, `schema`, `warehouse_id`, `supply_chain_llm_destination`, `quality_llm_destination`, and the service principal the
 served agent uses for gateway calls (`llm_secret_scope`, `llm_sp_application_id`, reusing the WeatherWise demo's
 `weatherwise-agent-llm-sp`; Model Serving auth passthrough does not cover model services).
 
@@ -40,6 +43,6 @@ Regenerate the Genie space or dashboard JSON after editing their builders:
 
 ## Tests
 
-`tests/` has 84 tests: offline (data generator, mock tools, dashboard definition) and workspace (narrative checks,
+`tests/` has 81 tests: offline (data generator, mock tools, dashboard definition) and workspace (narrative checks,
 UC functions, dashboard, Genie, the served agent). The setup job also ends with `validate_narrative`, which fails the run if the data stops telling
 the story. See [tests/README.md](tests/README.md).

@@ -73,7 +73,9 @@ EXPERIMENT_ID = trace_experiments.ensure(AGENT_NAME, CATALOG, SCHEMA, WAREHOUSE_
 experiment = mlflow.get_experiment(EXPERIMENT_ID)
 llm_sp_id = dbutils.secrets.get(SCOPE, "sp-client-id")
 for suffix in ("otel_spans", "otel_logs", "otel_metrics", "otel_annotations"):
-    spark.sql(f"GRANT SELECT, MODIFY ON TABLE `{CATALOG}`.`{SCHEMA}`.`{AGENT_NAME}_{suffix}` TO `{llm_sp_id}`")
+    # explicit SELECT + MODIFY (ownership / ALL PRIVILEGES is not enough): the endpoint owner writes the traces
+    for who in (llm_sp_id, user):
+        spark.sql(f"GRANT SELECT, MODIFY ON TABLE `{CATALOG}`.`{SCHEMA}`.`{AGENT_NAME}_{suffix}` TO `{who}`")
 print("Traces →", f"{CATALOG}.{SCHEMA}.{AGENT_NAME}_traces", "· experiment", experiment.name)
 
 import importlib
@@ -173,7 +175,6 @@ scorers = [
 ]
 with mlflow.start_run(run_name=f"{AGENT_NAME}-eval"):
     results = mlflow.genai.evaluate(data=eval_data, predict_fn=lambda question: ask(question), scorers=scorers)
-display(results.tables["eval_results"]) if hasattr(results, "tables") else print(results.metrics)
 print(results.metrics)
 
 # COMMAND ----------

@@ -11,8 +11,9 @@ problem early, and propose a fix. A named person approves every action.
 | **Bottava Robot** (surgical robot) | A supplier recalls VX-40 motor Lot-552. Only Robot 17, arm 3, at Lakeshore Medical Center in Chicago carries it, and 38 surgeries are booked in the next 2 weeks. The first is in 3 days. Ocean freight from Penang takes about 36 days because ships are going around the Cape of Good Hope. | **Supply Chain Agent:** fly a certified spare from Campinas, Brazil (2 days, $9K, no surgery cancelled). Needs approval from the Service Logistics Lead. |
 | **Threadafix Sutures** (barbed sutures, Plant 03, Puerto Rico) | A tropical storm tripped the dehumidifier 2 days ago. Resin storage humidity hit 64%, and resin Lot-318 lost viscosity. Line 3's Lot-891 has deep barbs and fails tensile strength. It is due to ship to the Memphis distribution center (DC) tomorrow. | **Quality Agent:** pause Line 3, hold Lot-891 and fix the dehumidifier ($31K, no weak sutures shipped). Needs approval from the Plant 03 Quality Lead. |
 
-> **Demo only. All data is synthetic.** Weather, news and the options simulator are hard-coded, so the
-> story plays the same way every time. All times are relative ("in 3 days", "2 days ago").
+> **Demo only. All data is synthetic.** The weather and the options simulator are hard-coded, so the story
+> plays the same way every time; freight news comes from a live web search. All times are relative
+> ("in 3 days", "2 days ago").
 
 The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-thread-solution-brief.pdf).
 
@@ -22,8 +23,8 @@ The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-
 
 | Folder | What it is |
 |---|---|
-| `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, an agent replay with approval, work orders, Ask Genie, a knowledge graph and a guided walkthrough. It runs on mock data in the browser; its agent replay and Ask Genie are canned so they repeat exactly. Ask Genie uses the same questions, SQL and results as the live Genie space, so you can ask the same thing in Genie itself. |
-| `platform/` | The real Databricks build, deployed as one Databricks Asset Bundle (DAB). It has the data, the gold metric views, the agent tools, a Unity AI Gateway model service, the LangChain agent, an AI/BI dashboard, a Genie space and the tests. |
+| `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents; if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
+| `platform/` | The Databricks build, deployed as one Databricks Asset Bundle (DAB): data, gold metric views, agent tools, two Unity AI Gateway model services, two LangChain agents, the Databricks App backend (`src/app_server`), an AI/BI dashboard, a Genie space and the tests. |
 | `images/` | Screenshots used here and in the solution brief |
 | `inputs/`, `estimates/` | Discovery notes and the cost estimate the demo was shaped from |
 
@@ -46,14 +47,18 @@ flowchart LR
   subgraph UC["Unity Catalog · bldemos.medtech_digital_thread"]
     B["Bronze<br/>*_bronze"] --> SV["Silver<br/>*_silver<br/>primary keys"]
     SV --> G["Gold<br/>6 metric views"]
-    SV --> F["6 UC functions<br/>(agent tools)"]
+    SV --> F["UC functions<br/>(agent tools)"]
+    TR["Trace tables<br/>*_traces"]
   end
 
-  subgraph AI["AI"]
-    GW["Unity AI Gateway<br/>digital_thread_llm<br/>→ Claude Sonnet 5.5"]
-    AG["Digital Thread Agent<br/>LangChain ResponsesAgent<br/>on Model Serving"]
-    MK["Mock tools<br/>check_weather · search_news<br/>simulate_options"]
+  subgraph AI["AI · each agent is its own set of governed assets"]
+    SA["Supply Chain Agent<br/>Model Serving"] --> GS["supply_chain_llm<br/>→ OpenAI GPT-5.4"]
+    QA["Quality Agent<br/>Model Serving"] --> GQ["quality_llm<br/>→ Gemini 3.8 Flash"]
+    WS["system.ai.web_search<br/>(MCP)"]
+    MK["Python tools<br/>check_weather · simulate_options"]
   end
+
+  APP["Databricks App<br/>streams both agents"]
 
   subgraph BI["AI/BI"]
     D["Dashboard"]
@@ -64,10 +69,16 @@ flowchart LR
   G --> D
   G --> GN
   SV --> GN
-  AG --> F
-  AG --> MK
-  AG --> GW
-  AG --> P(["Recommendation<br/>+ named approver"])
+  SA --> F
+  QA --> F
+  SA --> WS
+  SA --> MK
+  QA --> MK
+  SA -. MLflow .-> TR
+  QA -. MLflow .-> TR
+  APP --> SA
+  APP --> QA
+  APP --> P(["Recommendation<br/>+ named approver"])
 ```
 
 ### Bronze → silver → gold, by data domain
@@ -119,43 +130,51 @@ flowchart LR
   fn --> v[validate_narrative<br/>23 story checks]
 ```
 
-### How the agent answers
+### Two agents, each with its own model
+
+Each agent is its own set of Unity Catalog assets: an AI Gateway model service, a registered model, a
+serving endpoint and an MLflow experiment whose traces land in its own tables.
+
+| | Supply Chain Agent (Bottava) | Quality Agent (Threadafix) |
+|---|---|---|
+| Model | **OpenAI GPT-5.4** via `supply_chain_llm` | **Google Gemini 3.8 Flash** via `quality_llm` |
+| Why | Orchestration: three lookups at once (one a live web search), then a choice between options that are already costed. Fast, reliable tool calling matters most. | Step-by-step math: readings against spec, hours of humidity against the viscosity drop, scrap against recall cost, answered while the line is still running. |
+| Tools | `recall_briefing` (UC) · `web_search` (MCP) · `simulate_options` · follow-ups: `get_surgeries`, `get_spare_inventory` | `lot_briefing` (UC) · `check_weather` · `simulate_options` · follow-ups: `check_line_spec`, `plant_sensors` |
+| Endpoint | `agents_bldemos-medtech_digital_thread-supply_chain_agent` | `agents_bldemos-medtech_digital_thread-quality_agent` |
+| Traces | `supply_chain_agent_traces` | `quality_agent_traces` |
+| Typical run | ~11 s (the live web search is ~8 s of it) | ~6 s |
+
+### How an agent answers: two rounds
+
+A **round** is one model call plus the tools it asks for. The one-call briefing functions let each story
+finish in two rounds: the model asks for all three tools at once, they run in parallel, and the model writes
+the answer.
 
 ```mermaid
 sequenceDiagram
   actor U as Presenter
-  participant A as Digital Thread Agent<br/>(Model Serving)
-  participant G as Unity AI Gateway<br/>digital_thread_llm
+  participant APP as Databricks App
+  participant A as Supply Chain Agent<br/>(Model Serving)
+  participant G as supply_chain_llm<br/>(GPT-5.4)
   participant T as Tools
-  U->>A: "A supplier recalled a motor lot. What is at risk?"
-  A->>G: plan (Claude Sonnet 5.5)
-  G-->>A: call tools
+  Note over APP,A: the run starts when the Agent tab opens
+  APP->>A: "A supplier recalled a motor lot. What is at risk?"
+  A->>G: round 1: plan
+  G-->>A: call 3 tools
   par in parallel
-    A->>T: get_open_quality_events · trace_lineage(Lot-552)
-    A->>T: get_surgeries(R-17) · get_spare_inventory(VX-40)
-    A->>T: search_news("ocean freight Asia US") (mock)
+    A->>T: recall_briefing() (UC function, ~1 s)
+    A->>T: web_search("Asia to US ocean freight…") (MCP, ~8 s)
+    A->>T: simulate_options("robot_recall") (~1 s)
   end
-  A->>T: simulate_options("robot_recall") (mock)
-  T-->>A: results (UC functions run on the SQL warehouse)
-  A->>G: write the answer
-  A-->>U: Insight, 3 bullets, "Recommended: fly from Brazil, $9K. Needs approval from the Service Logistics Lead."
+  T-->>A: results
+  A->>G: round 2: write the answer
+  G-->>APP: answer, streamed word by word
+  APP-->>U: tool cards, then the finding and the approval
 ```
 
-| Agent tool | Type | What it returns |
-|---|---|---|
-| `get_open_quality_events` | UC function | Open recalls and quality events |
-| `trace_lineage(lot)` | UC function | The lot across all five stages: supplier, build, shipments, surgeries, quality events |
-| `get_surgeries(robot)` | UC function | Surgeries booked in the next 14 days |
-| `get_spare_inventory(part)` | UC function | Spares by site, transport mode, transit days and cost |
-| `check_line_spec(lot)` | UC function | Station checks against spec (viscosity, barb depth, tensile strength) |
-| `plant_sensors(hours)` | UC function | Plant 03 humidity and dehumidifier readings |
-| `check_weather(place)` | Python (mock) | The San Lorenzo storm 2 days ago; calm everywhere else |
-| `search_news(query)` | Python (mock) | Cape of Good Hope reroute, air cargo capacity, the Voltaro recall, resin news |
-| `simulate_options(scenario)` | Python (mock) | Options with cost and impact, and which one is recommended |
-
-The served agent calls the AI Gateway as a service principal. Its credentials come from a secret scope,
-because Model Serving auth passthrough does not cover model services. Traces and evaluation results go to
-the MLflow experiment `medtech_digital_thread_agent`.
+The app backend relays every tool call, result and answer word to the browser as Server-Sent Events, with
+real timings. The served agents call the gateway as a service principal (credentials from a secret scope),
+because Model Serving auth passthrough does not cover model services.
 
 ---
 
@@ -166,8 +185,9 @@ the MLflow experiment `medtech_digital_thread_agent`.
 - Databricks CLI v1.23 or later, logged in to the target workspace: `databricks auth login --profile DEFAULT`
 - A workspace with Unity Catalog, serverless jobs, a SQL warehouse, Model Serving, Unity AI Gateway model
   services, Genie and AI/BI dashboards
-- A service principal with a secret scope that holds `sp-client-id` and `sp-client-secret`. The agent uses
+- A service principal with a secret scope that holds `sp-client-id` and `sp-client-secret`. The agents use
   it to call the gateway.
+- Access to `system.ai.web_search` (the managed web-search MCP service; needs Enhanced Unity Gateway).
 - Node 20 or later (for the app), and [uv](https://docs.astral.sh/uv/) (for the tests)
 
 ### 1 · Configure
@@ -178,7 +198,8 @@ Set the variables in [`platform/databricks.yml`](platform/databricks.yml):
 |---|---|
 | `catalog` / `schema` | `bldemos` / `medtech_digital_thread` |
 | `warehouse_id` | the SQL warehouse used by the functions, the dashboard and Genie |
-| `llm_destination` | `system.ai.databricks-claude-sonnet-5-5` |
+| `supply_chain_llm_destination` | `system.ai.databricks-gpt-5-4` |
+| `quality_llm_destination` | `system.ai.databricks-gemini-3-8-flash` |
 | `llm_secret_scope` / `llm_sp_application_id` | the service principal the served agent uses |
 
 Set the workspace URL under `targets.dev.workspace.host`.
@@ -188,27 +209,39 @@ Set the workspace URL under `targets.dev.workspace.host`.
 ```bash
 cd platform
 databricks bundle validate --profile DEFAULT
-databricks bundle deploy   --profile DEFAULT   # jobs, model service, dashboard, Genie space
+databricks bundle deploy   --profile DEFAULT   # jobs, model services, app, dashboard, Genie space
 databricks bundle run medtech_thread_setup --profile DEFAULT   # ~2 min: bronze → silver → gold → tools → checks
 ```
 
-### 3 · Build and serve the agent
+### 3 · Check the agents locally, then deploy them
+
+Run each agent from your laptop against the real gateway, UC functions and web search. It prints every tool
+call with timings and checks the answer, in seconds instead of a 20-minute deploy:
 
 ```bash
+DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements src/agent/requirements-local.txt \
+    python src/agent/local_check.py            # or: supply_chain_agent | quality_agent
 databricks bundle run medtech_thread_agent --profile DEFAULT
 ```
 
-This job tests the gateway and runs both stories. It then logs the agent with its Unity Catalog
-resources, evaluates it with LLM judges, registers it to Unity Catalog and deploys it to Model Serving
-(scale to zero). The first deploy takes about 20 minutes. The endpoint name is
-`agents_bldemos-medtech_digital_thread-digital_thread_agent`.
+The job runs once per agent, in parallel: it tests the gateway, runs the story, logs the agent with its Unity
+Catalog resources, evaluates it with LLM judges, registers it and deploys it to Model Serving (kept warm).
+It also creates the agent's trace experiment and its `<agent>_traces` view.
 
 ### 4 · Run the presenter app
 
+Deployed: build the front end into the app source, then deploy and start the app.
+
 ```bash
-cd app
-npm install
-npm run dev        # http://localhost:5273
+(cd ../app && npm install && npm run build) && rm -rf src/app_server/dist && cp -r ../app/dist src/app_server/dist
+databricks bundle deploy --profile DEFAULT && databricks bundle run medtech_thread_app --profile DEFAULT
+```
+
+Locally: run the backend, then the front end (Vite proxies `/api` to it).
+
+```bash
+(cd src/app_server && DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements requirements.txt uvicorn app:app --port 8000)
+cd ../app && npm run dev        # http://localhost:5273
 ```
 
 Press **T** for the walkthrough and **Reset demo** to start over.
@@ -223,8 +256,8 @@ uv run --no-project --with-requirements tests/requirements.txt pytest tests/test
 DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements tests/requirements.txt pytest tests
 ```
 
-There are 84 tests. They cover the data, every story beat, the UC functions, Genie's query results, the
-dashboard and the served agent. See [platform/tests/README.md](platform/tests/README.md).
+There are 81 tests. They cover the data, every story beat, the UC functions, Genie's query results, the
+dashboard, the app/Genie parity and both served agents (answers, tool calls, latency). See [platform/tests/README.md](platform/tests/README.md).
 
 ### Change the data or the AI/BI assets
 
