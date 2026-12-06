@@ -103,3 +103,52 @@ RETURN
   FROM __CATALOG__.__SCHEMA__.mf_plant_sensors_silver
   WHERE hours_ago <= p_hours
   GROUP BY sensor_id
+;;
+-- One-call briefings: everything an agent needs for its story in a single governed call (keeps the agent fast).
+CREATE OR REPLACE FUNCTION __CATALOG__.__SCHEMA__.recall_briefing()
+RETURNS TABLE (section STRING, item STRING, detail STRING)
+COMMENT 'Supply Chain Agent briefing for open supplier recalls, in one call: the recall, every robot and arm carrying the recalled lot (and the arms on those robots that are not affected), surgeries booked on them in the next 14 days, and replacement stock by site with transit days and freight cost.'
+RETURN
+  WITH recall AS (
+    SELECT event_id, lot_id, part_number, title, detail FROM __CATALOG__.__SCHEMA__.qa_quality_events_silver
+    WHERE status = 'Open' AND event_type = 'Supplier recall'),
+  hit AS (
+    SELECT b.* FROM __CATALOG__.__SCHEMA__.mf_robot_builds_silver b JOIN recall r ON b.lot_id = r.lot_id)
+  SELECT 'Recall' AS section, concat(r.event_id, ' · ', r.lot_id, ' · ', r.part_number) AS item, concat(r.title, '. ', r.detail) AS detail
+  FROM recall r
+  UNION ALL
+  SELECT 'Affected', concat(h.robot_id, ' · ', h.position), concat('Recalled ', h.part_number, ' ', h.lot_id, ' · ', h.serial_number)
+  FROM hit h
+  UNION ALL
+  SELECT 'Not affected', concat(b.robot_id, ' · ', b.position), concat(b.part_number, ' from ', b.lot_id, ' (not recalled)')
+  FROM __CATALOG__.__SCHEMA__.mf_robot_builds_silver b
+  WHERE b.robot_id IN (SELECT robot_id FROM hit) AND b.part_number IN (SELECT part_number FROM recall)
+    AND b.lot_id NOT IN (SELECT lot_id FROM recall)
+  UNION ALL
+  SELECT 'Surgeries', concat(p.robot_id, ' · ', first(p.hospital_name), ', ', first(p.city)),
+         concat(count(1), ' surgeries in the next 14 days · first in ', min(p.scheduled_days_from_today), ' days')
+  FROM __CATALOG__.__SCHEMA__.cl_procedures_silver p
+  WHERE p.robot_id IN (SELECT robot_id FROM hit)
+  GROUP BY p.robot_id
+  UNION ALL
+  SELECT 'Replacement', concat(s.site_name, ' · ', s.city, ', ', s.country),
+         concat(s.qty_on_hand, ' ', s.condition, ' · ', s.ship_mode, ' · ', s.transit_days, ' days · $', s.freight_cost_usd, ' freight')
+  FROM __CATALOG__.__SCHEMA__.sc_spare_inventory_silver s
+  WHERE s.part_number IN (SELECT part_number FROM recall) AND s.qty_on_hand > 0
+;;
+CREATE OR REPLACE FUNCTION __CATALOG__.__SCHEMA__.lot_briefing(
+  p_lot_id STRING COMMENT 'Suture lot, e.g. Lot-891.')
+RETURNS TABLE (section STRING, item STRING, detail STRING)
+COMMENT 'Quality Agent briefing for one suture lot, in one call: station checks against spec, the resin lot and its viscosity at receipt, Plant 03 sensors out of spec in the last 72 hours (humidity, dehumidifier), where the lot ships and open quality events.'
+RETURN
+  SELECT 'Spec' AS section, c.check_name AS item,
+         concat(cast(c.value AS STRING), ' vs ', c.spec, CASE WHEN c.in_spec THEN ' · in spec' ELSE ' · OUT OF SPEC' END) AS detail
+  FROM __CATALOG__.__SCHEMA__.check_line_spec(p_lot_id) c
+  UNION ALL
+  SELECT t.stage, t.node, t.detail FROM __CATALOG__.__SCHEMA__.trace_lineage(p_lot_id) t
+  UNION ALL
+  SELECT 'Sensors', concat(s.area, ' · ', s.metric),
+         concat('max ', cast(s.max_value AS STRING), coalesce(concat(' (limit ', cast(s.spec_max AS STRING), ')'), ''),
+                ' · ', s.hours_out_of_spec, ' hours out of spec · from ', s.first_out_hours_ago, ' to ', s.last_out_hours_ago, ' hours ago')
+  FROM __CATALOG__.__SCHEMA__.plant_sensors(72) s
+  WHERE s.hours_out_of_spec > 0

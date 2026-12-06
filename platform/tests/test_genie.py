@@ -10,6 +10,9 @@ CASES = [
     ("Which suture lots are out of spec, and which resin lot were they made from?", ["Lot-891", "Lot-318"]),
     ("How many hours was resin storage humidity above 40% in the last 3 days?", ["9"]),
     ("Surgeries booked on Robot R-17 by day", ["3", "5"]),  # first day in 3 days, 5 surgeries
+    ("Which Bottava shipments are in transit, and when do they arrive?", ["SH-9002", "35"]),
+    ("Where is Lot-891 scheduled to ship?", ["SH-9001", "Memphis DC"]),
+    ("Which Threadafix quality events are open?", ["QE-2042", "QE-2043"]),
 ]
 
 

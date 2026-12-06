@@ -1,0 +1,5 @@
+mlflow-skinny[databricks]>=3.4
+unitycatalog-langchain[databricks]
+langchain-openai
+httpx
+pytest

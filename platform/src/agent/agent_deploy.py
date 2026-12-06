@@ -1,18 +1,20 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Digital Thread Agent · test, evaluate, register, deploy
+# MAGIC # Digital Thread agent · test, evaluate, register, deploy
+# MAGIC
+# MAGIC Runs once per agent (`agent_module` = `supply_chain_agent` or `quality_agent`); each has its own model service.
 # MAGIC
 # MAGIC | Step | What |
 # MAGIC |---|---|
-# MAGIC | 1 | Smoke-test the Unity AI Gateway model service (`digital_thread_llm`, declared in the bundle) |
-# MAGIC | 2 | Run the agent on both scenarios (traces land in the MLflow experiment) |
+# MAGIC | 1 | Smoke-test the agent's Unity AI Gateway model service (declared in the bundle) |
+# MAGIC | 2 | Run the agent on its scenario and time it (traces land in the MLflow experiment) |
 # MAGIC | 3 | Log the agent (models-from-code) with its Unity Catalog resources |
 # MAGIC | 4 | Evaluate with LLM judges (correctness + presenter style) |
 # MAGIC | 5 | Register to Unity Catalog and deploy to Model Serving |
 
 # COMMAND ----------
 
-# MAGIC %pip install -U -qqq "mlflow[databricks]>=3.4" "databricks-langchain>=0.8" databricks-agents langchain-openai httpx
+# MAGIC %pip install -U -qqq "mlflow[databricks]>=3.14" "databricks-langchain>=0.8" databricks-agents langchain-openai httpx
 # MAGIC %restart_python
 
 # COMMAND ----------
@@ -20,12 +22,12 @@
 import os
 
 for k, v in {"catalog": "bldemos", "schema": "medtech_digital_thread", "warehouse_id": "",
-             "agent_name": "digital_thread_agent", "llm_service": "digital_thread_llm",
-             "llm_secret_scope": "weatherwise-agent", "experiment_name": "medtech_digital_thread_agent",
+             "agent_module": "supply_chain_agent", "agent_name": "supply_chain_agent", "llm_service": "supply_chain_llm",
+             "llm_secret_scope": "weatherwise-agent", "experiment_name": "",
              "deploy": "true"}.items():
     dbutils.widgets.text(k, v)
-CATALOG, SCHEMA, WAREHOUSE_ID, AGENT_NAME, LLM_SERVICE, SCOPE, EXPERIMENT, DEPLOY = (
-    dbutils.widgets.get(k) for k in ("catalog", "schema", "warehouse_id", "agent_name", "llm_service",
+CATALOG, SCHEMA, WAREHOUSE_ID, MODULE, AGENT_NAME, LLM_SERVICE, SCOPE, EXPERIMENT, DEPLOY = (
+    dbutils.widgets.get(k) for k in ("catalog", "schema", "warehouse_id", "agent_module", "agent_name", "llm_service",
                                      "llm_secret_scope", "experiment_name", "deploy"))
 AI_GATEWAY_MODEL = f"{CATALOG}.{SCHEMA}.{LLM_SERVICE}"
 UC_MODEL = f"{CATALOG}.{SCHEMA}.{AGENT_NAME}"
@@ -57,17 +59,34 @@ spark.sql(f"GRANT USE SCHEMA ON SCHEMA `{CATALOG}`.`{SCHEMA}` TO `{llm_sp}`")
 
 # COMMAND ----------
 
-# MAGIC %md ## 2 · Run the agent on both scenarios
+# MAGIC %md ## 2 · Run the agent on its scenario (and time it)
 
 # COMMAND ----------
 
 import mlflow
 
 user = spark.sql("SELECT current_user()").first()[0]
-experiment = mlflow.set_experiment(f"/Users/{user}/{EXPERIMENT}")
+# One experiment per agent, bound to its own Unity Catalog tables, plus a <agent>_traces view (see trace_experiments.py)
+import trace_experiments
 
-import digital_thread_agent as dta
+EXPERIMENT_ID = trace_experiments.ensure(AGENT_NAME, CATALOG, SCHEMA, WAREHOUSE_ID, user, lambda q: spark.sql(q))
+experiment = mlflow.get_experiment(EXPERIMENT_ID)
+llm_sp_id = dbutils.secrets.get(SCOPE, "sp-client-id")
+for suffix in ("otel_spans", "otel_logs", "otel_metrics", "otel_annotations"):
+    spark.sql(f"GRANT SELECT, MODIFY ON TABLE `{CATALOG}`.`{SCHEMA}`.`{AGENT_NAME}_{suffix}` TO `{llm_sp_id}`")
+print("Traces →", f"{CATALOG}.{SCHEMA}.{AGENT_NAME}_traces", "· experiment", experiment.name)
+
+import importlib
+import time
+
 from mlflow.types.responses import ResponsesAgentRequest
+
+dta = importlib.import_module(MODULE)
+
+SCENARIO = {
+    "supply_chain_agent": "A supplier just recalled a motor lot. Which robots are affected, what is at risk, and what should we do?",
+    "quality_agent": "Line 3 at Plant 03 flagged Lot-891. What is wrong, why, and what should we do?",
+}[MODULE]
 
 
 def ask(q: str) -> str:
@@ -77,10 +96,11 @@ def ask(q: str) -> str:
     return texts[-1] if texts else ""
 
 
-print("Tools:", [t.name for t in dta.tools])
-print(ask("A supplier just recalled a motor lot. Which robots are affected, what is at risk, and what should we do?"))
-print("\n" + "─" * 80 + "\n")
-print(ask("Line 3 at Plant 03 flagged Lot-891. What is wrong, why, and what should we do?"))
+print("Model service:", dta.AGENT.model_name)
+print("Tools:", [t.name for t in dta.AGENT.tools])
+t0 = time.time()
+print(ask(SCENARIO))
+print(f"\n{time.time() - t0:.1f} s")
 
 # COMMAND ----------
 
@@ -90,7 +110,7 @@ print(ask("Line 3 at Plant 03 flagged Lot-891. What is wrong, why, and what shou
 
 from mlflow.models.resources import DatabricksFunction, DatabricksSQLWarehouse, DatabricksTable, DatabricksUCModelService
 
-resources = [DatabricksFunction(function_name=f"{CATALOG}.{SCHEMA}.{f}") for f in dta.UC_FUNCTIONS]
+resources = [DatabricksFunction(function_name=f"{CATALOG}.{SCHEMA}.{f}") for f in dta.AGENT.uc_functions]
 resources += [DatabricksTable(table_name=f"{CATALOG}.{SCHEMA}.{t}_silver") for t in
               ("sc_component_lots", "sc_spare_inventory", "mf_robot_builds", "mf_suture_lots", "mf_plant_sensors",
                "ds_shipments", "cl_procedures", "qa_quality_events")]
@@ -99,8 +119,8 @@ resources += [DatabricksSQLWarehouse(warehouse_id=WAREHOUSE_ID), DatabricksUCMod
 with mlflow.start_run(run_name=f"{AGENT_NAME}-log"):
     logged = mlflow.pyfunc.log_model(
         name=AGENT_NAME,
-        python_model="digital_thread_agent.py",
-        code_paths=["custom_tools"],
+        python_model=f"{MODULE}.py",
+        code_paths=["custom_tools", "agent_core.py"],
         resources=resources,
         input_example={"input": [{"role": "user", "content": "Which robots carry a recalled part?"}]},
         extra_pip_requirements=["databricks-langchain>=0.8", "langchain-openai", "httpx"],
@@ -115,23 +135,27 @@ print(logged.model_uri)
 
 from mlflow.genai.scorers import Correctness, Guidelines, RelevanceToQuery
 
-eval_data = [
-    {"inputs": {"question": "Which robots have a recalled VX-40 motor, and in which arm?"},
-     "expectations": {"expected_facts": ["Only Robot 17 (R-17) is affected", "Arm 3 has the recalled Lot-552 motor",
-                                         "Arms 1 and 2 are from a different lot"]}},
-    {"inputs": {"question": "How many surgeries are booked on Robot R-17 in the next 2 weeks, and when is the first?"},
-     "expectations": {"expected_facts": ["38 surgeries are booked", "The first is in 3 days",
-                                         "Lakeshore Medical Center"]}},
-    {"inputs": {"question": "Where can we get a replacement VX-40 motor fastest?"},
-     "expectations": {"expected_facts": ["Campinas, Brazil has 6 certified spares", "Air freight takes 2 days",
-                                         "Ocean from Penang takes about 36 days"]}},
-    {"inputs": {"question": "Why is Lot-891 failing on Line 3?"},
-     "expectations": {"expected_facts": ["Resin viscosity is low (1.38 vs 1.52 minimum)", "Tensile strength 19.0 N is below 22 N",
-                                         "Resin storage humidity reached 64% after the dehumidifier tripped in a tropical storm"]}},
-    {"inputs": {"question": "What should we do about Line 3?"},
-     "expectations": {"expected_facts": ["Pause Line 3 and fix the cause", "Hold Lot-891 so it does not ship", "Costs $31K",
-                                         "A person must approve"]}},
-]
+EVAL = {
+    "supply_chain_agent": [
+        {"inputs": {"question": "Which robots have a recalled VX-40 motor, and in which arm?"},
+         "expectations": {"expected_facts": ["Only Robot 17 (R-17) is affected", "Arm 3 has the recalled Lot-552 motor",
+                                             "Arms 1 and 2 are from a different lot"]}},
+        {"inputs": {"question": "How many surgeries are booked on Robot R-17 in the next 2 weeks, and when is the first?"},
+         "expectations": {"expected_facts": ["38 surgeries are booked", "The first is in 3 days", "Lakeshore Medical Center"]}},
+        {"inputs": {"question": "Where can we get a replacement VX-40 motor fastest?"},
+         "expectations": {"expected_facts": ["Campinas, Brazil has 6 certified spares", "Air freight takes 2 days",
+                                             "Ocean from Penang takes about 36 days"]}},
+    ],
+    "quality_agent": [
+        {"inputs": {"question": "Why is Lot-891 failing on Line 3?"},
+         "expectations": {"expected_facts": ["Resin viscosity is low (1.38 vs 1.52 minimum)", "Tensile strength 19.0 N is below 22 N",
+                                             "Resin storage humidity reached 64% after the dehumidifier tripped in a tropical storm"]}},
+        {"inputs": {"question": "What should we do about Line 3?"},
+         "expectations": {"expected_facts": ["Pause Line 3 and fix the cause", "Hold Lot-891 so it does not ship", "Costs $31K",
+                                             "A person must approve"]}},
+    ],
+}
+eval_data = EVAL[MODULE]
 JUDGE = "databricks:/databricks-claude-sonnet-5-5"
 scorers = [
     Correctness(model=JUDGE),
@@ -168,9 +192,10 @@ if DEPLOY.lower() == "true":
     agents.deploy(
         model_name=UC_MODEL,
         model_version=version,
-        scale_to_zero=True,
+        scale_to_zero=False,  # the app streams these live; no cold starts mid-demo
         environment_vars={
             "MLFLOW_EXPERIMENT_ID": experiment.experiment_id,
+            "MLFLOW_TRACING_SQL_WAREHOUSE_ID": WAREHOUSE_ID,
             "TARGET_CATALOG": CATALOG,
             "TARGET_SCHEMA": SCHEMA,
             "WAREHOUSE_ID": WAREHOUSE_ID,

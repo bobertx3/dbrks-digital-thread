@@ -14,7 +14,10 @@ SCHEMA = os.environ.get("TARGET_SCHEMA", "medtech_digital_thread")
 FQ = f"{CATALOG}.{SCHEMA}"
 WAREHOUSE_ID = os.environ.get("WAREHOUSE_ID", "c7a42574bb619744")
 GENIE_SPACE_ID = os.environ.get("GENIE_SPACE_ID", "01f1f0b84af3113793eab78d4fcaff82")
-ENDPOINT = os.environ.get("AGENT_ENDPOINT", f"agents_{CATALOG}-{SCHEMA}-digital_thread_agent")
+ENDPOINTS = {
+    "supply_chain": os.environ.get("SUPPLY_CHAIN_ENDPOINT", f"agents_{CATALOG}-{SCHEMA}-supply_chain_agent"),
+    "quality": os.environ.get("QUALITY_ENDPOINT", f"agents_{CATALOG}-{SCHEMA}-quality_agent"),
+}
 
 
 @pytest.fixture(scope="session")

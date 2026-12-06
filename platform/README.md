@@ -40,6 +40,6 @@ Regenerate the Genie space or dashboard JSON after editing their builders:
 
 ## Tests
 
-`tests/` has 70 tests: offline (data generator, mock tools, dashboard definition) and workspace (narrative checks,
+`tests/` has 84 tests: offline (data generator, mock tools, dashboard definition) and workspace (narrative checks,
 UC functions, dashboard, Genie, the served agent). The setup job also ends with `validate_narrative`, which fails the run if the data stops telling
 the story. See [tests/README.md](tests/README.md).

@@ -1,9 +1,9 @@
-# Medtech Digital Thread — data, gold metric views, AI/BI dashboard, Genie space, AI Gateway model service and agent.
+# Medtech Digital Thread — data, gold metric views, AI/BI dashboard, Genie space, AI Gateway model services and two agents.
 #
 #   cd platform
 #   databricks bundle deploy  --profile DEFAULT
 #   databricks bundle run medtech_thread_setup --profile DEFAULT   # data → gold → agent tools
-#   databricks bundle run medtech_thread_agent --profile DEFAULT   # test, evaluate, register, deploy the agent
+#   databricks bundle run medtech_thread_agent --profile DEFAULT   # test, evaluate, register, deploy both agents
 #
 # Everything lands in ${var.catalog}.${var.schema}. Sample data is small and synthetic.
 bundle:
@@ -11,6 +11,11 @@ bundle:
 
 include:
   - resources/*.yml
+
+# The app's built front end (git-ignored) still has to upload with the app source.
+sync:
+  include:
+    - src/app_server/dist/**
 
 variables:
   catalog:
@@ -22,9 +27,12 @@ variables:
   warehouse_id:
     description: SQL warehouse for metric views, UC functions, the dashboard and Genie (bldemos_dev)
     default: c7a42574bb619744
-  llm_destination:
-    description: Foundation model the AI Gateway model service routes to
-    default: system.ai.databricks-claude-sonnet-5-5
+  supply_chain_llm_destination:
+    description: Supply Chain Agent model - OpenAI GPT-5.4 - fast, reliable parallel tool calling
+    default: system.ai.databricks-gpt-5-4
+  quality_llm_destination:
+    description: Quality Agent model - Google Gemini 3.8 Flash - fast, solid numeric reasoning
+    default: system.ai.databricks-gemini-3-8-flash
   llm_secret_scope:
     description: >-
       Secret scope with sp-client-id / sp-client-secret for the service principal the served agent uses to

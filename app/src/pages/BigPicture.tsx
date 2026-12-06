@@ -7,11 +7,8 @@ import { cx } from '../ui'
 import { PRODUCTS, STAGES, type ProductId } from '../medtech/data'
 import { useStore } from '../medtech/store'
 import { openModal } from '../medtech/ui'
-
-const OUTCOME: Record<ProductId, string> = {
-  threadafix: 'Smart manufacturing',
-  bottova: 'End-to-end supply chain visibility',
-}
+import { ThreadLine, nodeStyle } from '../medtech/ThreadLine'
+import { useState } from 'react'
 
 // What each stage of the thread connects, across every product.
 const STAGE_SOURCES: Record<string, string> = {
@@ -60,6 +57,9 @@ export function BigPicture() {
       ],
     },
   }
+  const [showFindings, setShowFindings] = useState(false)
+  // stages where an open finding sits (they pulse)
+  const hot = new Set(PRODUCTS.filter((p) => !approvedFor[p.id as ProductId]).map((p) => p.stages[p.knot].id))
   const single = done.length === 1 ? RESULT[done[0].id as ProductId] : null
   const walk = (p: ProductId) => {
     setProduct(p)
@@ -94,21 +94,44 @@ export function BigPicture() {
           </div>
         </div>
 
-        {/* the finale: what the two agents delivered, once both plans are approved */}
+        {/* five stages of the thread; the ones with an open finding pulse */}
+        <div data-tour="home-products" className="mt-6 grid grid-cols-5 gap-3">
+          {STAGES.map((st) => {
+            const on = hot.has(st.id)
+            return (
+              <div
+                key={st.id}
+                className={cx('relative rounded-tile border bg-surface-sunken px-3.5 py-3', on ? 'stage-hot border-accent' : 'border-line')}
+                style={{ borderTop: `3px solid ${st.color}` }}
+              >
+                {on && <span className="pulse-dot absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-accent" />}
+                <div className="text-[12px] font-bold uppercase tracking-[0.08em]" style={{ color: st.color }}>
+                  {st.name}
+                </div>
+                <div className="mt-1 text-[12.5px] leading-snug text-ink-muted">{STAGE_SOURCES[st.id]}</div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* the alert: expands to show each finding on its thread */}
+        <span data-tour="findings-open" className="hidden" onClick={() => setShowFindings(true)} />
         <div
           data-tour="home-results"
           className={cx(
-            'mt-6 rounded-card border p-5 transition-colors',
+            'mt-4 rounded-card border p-5 transition-colors',
             done.length ? 'border-good/50 bg-good-tint' : 'border-2 border-warn/70 bg-warn-tint',
           )}
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <button type="button" onClick={() => setShowFindings((v) => !v)} className="flex w-full flex-wrap items-baseline justify-between gap-2 text-left">
             <div className={cx('flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em]', done.length ? 'text-good' : 'font-semibold text-warn')}>
               {!done.length && <span className="rounded bg-warn px-1.5 py-px text-[11px] font-bold tracking-[0.12em] text-[#1f2e37]">⚠ ALERT</span>}
               {allDone ? 'This week, on one governed thread' : single ? `Resolved on one governed thread${open ? ` · ${open} finding${open === 1 ? '' : 's'} still open` : ''}` : `${open} finding${open === 1 ? '' : 's'} awaiting review`}
             </div>
-            {done.length > 0 && <div className="text-[12.5px] text-ink-muted">Two agents · one platform · a person approved every action</div>}
-          </div>
+            <span className="text-[12.5px] font-medium text-ink-muted">
+              {showFindings ? 'Hide findings ▴' : `Show ${PRODUCTS.length} findings ▾`}
+            </span>
+          </button>
           {allDone ? (
             <>
               <div className="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-ink">
@@ -159,78 +182,32 @@ export function BigPicture() {
               </div>
             </>
           ) : (
-            <div className="mt-1.5 text-[17px] font-medium text-ink">Each agent has a fix ready. A person reviews and approves it below.</div>
+            <div className="mt-1.5 text-[17px] font-medium text-ink">Each agent has a fix ready. A person reviews and approves it.</div>
           )}
-        </div>
 
-        {/* the big picture: five stages across, one thread per product */}
-        <div data-tour="home-products" className="mt-6 rounded-card border border-line bg-surface-sunken p-5">
-          <div className="grid grid-cols-[250px_repeat(5,minmax(0,1fr))] gap-x-3">
-            <div className="flex items-end pb-2">
-              <span className="lbl">One thread, every stage</span>
-            </div>
-            {STAGES.map((st) => (
-              <div key={st.id} className="rounded-tile border border-line bg-surface px-3.5 py-3" style={{ borderTop: `3px solid ${st.color}` }}>
-                <div className="text-[12px] font-bold uppercase tracking-[0.08em]" style={{ color: st.color }}>
-                  {st.name}
-                </div>
-                <div className="mt-1 text-[12.5px] leading-snug text-ink-muted">{STAGE_SOURCES[st.id]}</div>
-              </div>
-            ))}
-
-            {PRODUCTS.map((p) => {
-              const pid = p.id as ProductId
-              const ok = approvedFor[pid]
-              const flagged = p.stages[p.knot]
-              return (
-                <div key={p.id} className="contents">
-                  {/* product */}
-                  <div className="mt-4 flex items-center gap-3 border-t border-line pt-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-accent-border bg-accent-tint text-accent">
-                      <Icon name={p.id === 'bottova' ? 'activity' : 'git-branch'} size={22} />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-[19px] font-semibold leading-tight text-ink">{p.name}</div>
-                      <div className="truncate text-[12px] text-ink-muted">{OUTCOME[pid]}</div>
-                    </div>
-                  </div>
-                  {/* its thread across the five stages */}
-                  <div className="relative col-span-5 mt-4 border-t border-line pt-4">
-                    <div className="relative h-[92px]">
-                      <div className={cx('absolute inset-x-0 top-[62px] h-[3px] overflow-hidden rounded-full', ok ? 'bg-good/50' : 'thread-pulse bg-accent')}>
-                        {!ok && [0, 0.9, 1.8].map((d) => <span key={d} className="flow-x top-[-2.5px] h-2 w-2 rounded-full bg-accent" style={{ animationDelay: `${d}s` }} />)}
-                      </div>
-                      {p.stages.map((st, i) => {
-                        const hit = i === p.knot
-                        const left = `${((i + 0.5) / p.stages.length) * 100}%`
-                        return (
-                          <span key={st.id} className="absolute top-[63.5px] -translate-x-1/2 -translate-y-1/2" style={{ left }}>
-                            {hit && !ok && <span className="ping absolute inset-[-10px] rounded-full border-2 border-accent" />}
-                            <span
-                              className={cx('relative block rounded-full border-[3px] border-surface-sunken', hit ? 'h-5 w-5' : 'h-3.5 w-3.5')}
-                              style={{ background: hit ? (ok ? '#4cc38a' : '#eb4a33') : st.color }}
-                            />
-                          </span>
-                        )
-                      })}
-                      {/* the callout, above the flagged stage */}
-                      <span
-                        className={cx(
-                          'absolute top-0 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-md border px-2 py-1 text-[12.5px] font-semibold shadow-lg',
-                          ok ? 'border-good/60 bg-good-tint text-good' : 'border-warn bg-warn text-[#1f2e37]',
-                        )}
-                        style={{ left: `${Math.min(Math.max(((p.knot + 0.5) / p.stages.length) * 100, 22), 80)}%` }}
-                      >
-                        <span className={cx('rounded px-1.5 py-px font-mono text-[10.5px] font-bold tracking-[0.12em]', ok ? 'bg-good text-[#1f2e37]' : 'bg-[#1f2e37] text-warn')}>
-                          {ok ? '✓ RESOLVED' : `⚠ ${flagged.name.toUpperCase()}`}
+          {showFindings && (
+            <div className="mt-4 space-y-3">
+              {PRODUCTS.map((p) => {
+                const pid = p.id as ProductId
+                const ok = approvedFor[pid]
+                const flagged = p.stages[p.knot]
+                const H = 70
+                return (
+                  <div key={p.id} className="fade-up rounded-tile border border-line bg-surface px-4 pb-3 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-accent-border bg-accent-tint text-accent">
+                          <Icon name={p.id === 'bottova' ? 'activity' : 'git-branch'} size={18} />
                         </span>
-                        {ok ? p.resolvedKnotLabel : p.knotLabel}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-1.5 text-[12.5px] text-ink-muted">
-                        <Icon name="brain" size={13} /> <span className="font-semibold text-ink">{p.run.agent}</span> {ok ? 'resolved it' : 'found it'}
-                      </span>
+                        <div>
+                          <div className="text-[17px] font-semibold leading-tight text-ink">{p.name}</div>
+                          <div className="text-[12.5px] text-ink-muted">
+                            <span className={cx('font-semibold', ok ? 'text-good' : 'text-accent')}>{ok ? '✓ Resolved' : flagged.name}</span>
+                            {' · '}
+                            {ok ? p.resolvedKnotLabel : p.knotLabel} · {p.run.agent} {ok ? 'resolved it' : 'found it'}
+                          </div>
+                        </div>
+                      </div>
                       <button
                         type="button"
                         data-tour={`walk-${p.id}`}
@@ -240,11 +217,29 @@ export function BigPicture() {
                         {ok ? 'View resolution' : 'Review finding'} <Icon name="arrow" size={14} />
                       </button>
                     </div>
+                    <div className="mt-1">
+                      <ThreadLine key={String(ok)} n={STAGES.length} knot={p.knot} height={H} knotTone={ok ? 'good' : 'bad'}>
+                        {STAGES.map((st, i) => (
+                          <span key={st.id} className="absolute" style={nodeStyle(i, STAGES.length, H)}>
+                            <span
+                              className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface"
+                              style={{ background: i === p.knot ? (ok ? '#4cc38a' : '#eb4a33') : st.color }}
+                            />
+                            <span
+                              className={cx('absolute left-0 top-3 -translate-x-1/2 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.14em]', i === p.knot && 'font-bold')}
+                              style={{ color: i === p.knot ? (ok ? '#4cc38a' : '#eb4a33') : st.color }}
+                            >
+                              {st.name}
+                            </span>
+                          </span>
+                        ))}
+                      </ThreadLine>
+                    </div>
                   </div>
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </section>
 

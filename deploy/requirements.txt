@@ -1,6 +1,0 @@
-fastapi
-uvicorn[standard]
-psycopg[binary]
-databricks-sdk>=0.81.0
-pydantic>=2
-requests

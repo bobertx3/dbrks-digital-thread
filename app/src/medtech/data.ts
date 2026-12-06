@@ -166,7 +166,7 @@ export interface AgentStep {
   phase: 'Detect' | 'Trace' | 'Assess' | 'Decide'
   agent: string
   tool: string
-  toolType: 'custom-tool' | 'uc-function' | 'vector-search' | 'genie'
+  toolType: 'custom-tool' | 'uc-function' | 'vector-search' | 'genie' | 'mcp'
   args: Record<string, string | number>
   thought: string
   out: StepOut
@@ -180,6 +180,57 @@ export const AGENTS: { name: string; product: ProductId; focus: string }[] = [
   { name: 'Supply Chain Agent', product: 'bottova', focus: 'End-to-end supply chain · suppliers, freight news, robots' },
 ]
 export const SHARED_TOOLS = ['trace_lineage', 'simulate_options']
+
+/** Each agent is its own set of Unity Catalog assets, with a model chosen for its job. */
+export interface AgentInfo {
+  name: string
+  live: 'supply_chain' | 'quality'
+  question: string
+  model: string
+  modelTier: string
+  why: string
+  assets: { kind: string; name: string }[]
+  tools: { name: string; type: AgentStep['toolType'] }[]
+}
+export const AGENT_INFO: Record<ProductId, AgentInfo> = {
+  bottova: {
+    name: 'Supply Chain Agent',
+    live: 'supply_chain',
+    question: 'A supplier just recalled a motor lot. Which robots are affected, what is at risk, and what should we do?',
+    model: 'OpenAI GPT-5.4',
+    modelTier: 'Fast · reliable tool calling',
+    why: 'Its job is orchestration: three lookups at once, including a live web search, then a choice between options that are already costed. Fast, dependable tool calling matters most.',
+    assets: [
+      { kind: 'Model service', name: `${CATALOG}.${SCHEMA}.supply_chain_llm` },
+      { kind: 'Agent (model)', name: `${CATALOG}.${SCHEMA}.supply_chain_agent` },
+      { kind: 'UC function', name: `${CATALOG}.${SCHEMA}.recall_briefing` },
+      { kind: 'MCP service', name: 'system.ai.web_search' },
+    ],
+    tools: [
+      { name: 'recall_briefing', type: 'uc-function' },
+      { name: 'web_search', type: 'mcp' },
+      { name: 'simulate_options', type: 'custom-tool' },
+    ],
+  },
+  threadafix: {
+    name: 'Quality Agent',
+    live: 'quality',
+    question: 'Line 3 at Plant 03 flagged Lot-891. What is wrong, why, and what should we do?',
+    model: 'Google Gemini 3.8 Flash',
+    modelTier: 'Fast · solid numeric reasoning',
+    why: 'Root cause is step-by-step math: readings against spec, hours of humidity against the viscosity drop, scrap against recall cost. Flash does it in about 6 seconds, so the plant gets an answer while the line is still running.',
+    assets: [
+      { kind: 'Model service', name: `${CATALOG}.${SCHEMA}.quality_llm` },
+      { kind: 'Agent (model)', name: `${CATALOG}.${SCHEMA}.quality_agent` },
+      { kind: 'UC function', name: `${CATALOG}.${SCHEMA}.lot_briefing` },
+    ],
+    tools: [
+      { name: 'lot_briefing', type: 'uc-function' },
+      { name: 'check_weather', type: 'custom-tool' },
+      { name: 'simulate_options', type: 'custom-tool' },
+    ],
+  },
+}
 
 export interface Scenario {
   /** which of the two agents runs this scenario */
@@ -489,6 +540,9 @@ export const SEED_WORK_ORDERS: WorkOrder[] = [
 ]
 
 // ── Ask Genie (canned) ───────────────────────────────────────────────────────
+// Same questions, SQL and results as the live Genie space "Medtech Digital Thread"
+// (platform/src/genie/build_genie_space.py → DEMO). Results are copied from the
+// deployed tables; platform/tests/test_app_genie_parity.py keeps them in step.
 export interface GenieAnswer {
   match: RegExp
   q: string
@@ -500,113 +554,104 @@ export interface GenieAnswer {
 
 const GENIE_THREADAFIX: GenieAnswer[] = [
   {
-    match: /humid|storage|dehumid|viscos/i,
-    q: 'Show resin storage humidity for the last 7 days',
-    text: 'Resin storage humidity stayed under **40%** until **2 days ago**, when the dehumidifier tripped. It peaked at **64%** for **9 hours** during the storm.',
-    sql: `SELECT date_trunc('DAY', reading_ts) AS day, MAX(rh_pct) AS max_humidity_pct
-FROM ${FQ}.plant_sensor_readings
-WHERE plant = 'Plant 03' AND area = 'resin storage'
-  AND reading_ts >= current_date() - INTERVAL 7 DAYS
-GROUP BY ALL ORDER BY day`,
-    columns: ['day', 'max_humidity_pct'],
-    rows: [['5 days ago', '36'], ['4 days ago', '37'], ['3 days ago', '39'], ['2 days ago', '64'], ['Yesterday', '58'], ['Today', '36']],
-  },
-  {
-    match: /lot-?318|resin|which lots/i,
-    q: 'Which lots were made with resin Lot-318?',
-    text: 'Only **Lot-891** — 2,400 sutures, now **on hold** at Plant 03. The rest of Lot-318 is quarantined in resin storage.',
-    sql: `SELECT g.mfg_lot_id, l.units, l.status
-FROM ${FQ}.lot_genealogy g
-JOIN ${FQ}.manufacturing_lots l USING (mfg_lot_id)
-WHERE g.material_lot_id = 'Lot-318'`,
-    columns: ['mfg_lot_id', 'units', 'status'],
-    rows: [['Lot-891', '2400', 'HOLD']],
-  },
-  {
-    match: /hospital|ship|where.*going|scheduled/i,
-    q: 'Where was Lot-891 scheduled to ship?',
-    text: 'To the **Memphis distribution center** tomorrow, then **3 hospitals** with **14 surgeries** next week. It’s now on hold.',
-    sql: `SELECT s.destination, s.planned_ship_date, COUNT(p.procedure_id) AS surgeries_next_week
-FROM ${FQ}.shipments s
-LEFT JOIN ${FQ}.procedures p ON p.hospital_id = s.final_hospital_id AND p.sku = s.sku
-WHERE s.mfg_lot_id = 'Lot-891'
+    match: /humid|storage|dehumid|sensor/i,
+    q: 'How many hours was resin storage humidity above 40% in the last 3 days?',
+    text: 'Resin storage humidity was above the 40% limit for **9 hours**, peaking at **64%**.',
+    sql: `SELECT area, MEASURE(hours_out_of_spec) AS hours_above_40_pct, MEASURE(max_value) AS max_humidity_pct
+FROM ${FQ}.mf_plant_environment_metrics
+WHERE metric = 'Relative humidity' AND area = 'Resin storage'
 GROUP BY ALL`,
-    columns: ['destination', 'planned_ship_date', 'surgeries_next_week'],
-    rows: [
-      ['Lakeshore Medical Center', 'Tomorrow', '6'],
-      ['St. Brigid Health', 'Tomorrow', '5'],
-      ['Prairie View Regional', 'Tomorrow', '3'],
-    ],
+    columns: ["area", "hours_above_40_pct", "max_humidity_pct"],
+    rows: [["Resin storage", "9", "64.0"]],
   },
   {
-    match: /complaint|recall|post.?market/i,
-    q: 'Show complaints by failure mode for the last 90 days',
-    text: '**139 complaints** in the last 90 days. **None** are linked to Lot-891 — it never shipped.',
-    sql: `SELECT failure_mode, COUNT(*) AS complaints
-FROM ${FQ}.complaints
-WHERE received_date >= current_date() - INTERVAL 90 DAYS
-GROUP BY failure_mode ORDER BY complaints DESC`,
-    columns: ['failure_mode', 'complaints'],
-    rows: [['Needle detachment', '41'], ['Tissue pull-through', '33'], ['Packaging breach', '28'], ['Strand breakage', '22'], ['Other', '15']],
+    match: /out of spec|weak|resin|lot-?318|viscos|tensile/i,
+    q: 'Which suture lots are out of spec, and which resin lot were they made from?',
+    text: 'Only **Lot-891** from Line 3: **2,400 sutures** made from resin **Lot-318**. Viscosity fell from **1.61** at receipt to **1.38** (minimum 1.52), and tensile strength is **19.0 N** (minimum 22 N).',
+    sql: `SELECT lot_id, line_id, resin_lot_id, MEASURE(units_out_of_spec) AS weak_sutures, MEASURE(avg_viscosity) AS viscosity,
+       MEASURE(avg_receipt_viscosity) AS viscosity_at_receipt, MEASURE(min_tensile) AS tensile_n
+FROM ${FQ}.mf_line_quality_metrics
+WHERE is_out_of_spec
+GROUP BY ALL`,
+    columns: ["lot_id", "line_id", "resin_lot_id", "weak_sutures", "viscosity", "viscosity_at_receipt", "tensile_n"],
+    rows: [["Lot-891", "Line 3", "Lot-318", "2400", "1.38", "1.61", "19.0"]],
+  },
+  {
+    match: /ship|where|hospital|memphis|distribut/i,
+    q: 'Where is Lot-891 scheduled to ship?',
+    text: 'Shipment **SH-9001** takes Lot-891 by truck to the **Memphis distribution center (DC)**. It leaves **tomorrow**, arrives **in 4 days**, and fills orders for **3 hospitals**.',
+    sql: `SELECT shipment_id, mode, origin, destination, ship_days_from_today, arrival_days_from_today, status, note
+FROM ${FQ}.ds_shipments_silver
+WHERE lot_id = 'Lot-891'`,
+    columns: ["shipment_id", "mode", "origin", "destination", "ship_days_from_today", "arrival_days_from_today", "status", "note"],
+    rows: [["SH-9001", "Truck", "Plant 03 · San Lorenzo, PR", "Memphis DC", "1", "4", "Scheduled", "Fills 3 hospitals"]],
+  },
+  {
+    match: /event|open|quality|complaint|capa/i,
+    q: 'Which Threadafix quality events are open?',
+    text: '**2 open events**: Lot-891 failed its tensile check on Line 3 **today** (Critical), and the resin storage dehumidifier tripped **2 days ago** (Major).',
+    sql: `SELECT event_id, event_type, severity, lot_id, title, opened_days_from_today
+FROM ${FQ}.qa_quality_events_silver
+WHERE product = 'Threadafix Sutures' AND status = 'Open'
+ORDER BY severity, event_id`,
+    columns: ["event_id", "event_type", "severity", "lot_id", "title", "opened_days_from_today"],
+    rows: [["QE-2042", "Inspection failure", "Critical", "Lot-891", "Lot-891 fails tensile check on Line 3", "0"], ["QE-2043", "Equipment fault", "Major", "Lot-318", "Resin storage dehumidifier tripped", "-2"]],
   },
 ]
 
 const GENIE_BOTTOVA: GenieAnswer[] = [
   {
-    match: /lot-?552|recall|affected|which robots/i,
-    q: 'Which installed robots have a VX-40 motor from Lot-552?',
-    text: 'Just one: **Robot 17** at Lakeshore Medical Center, Chicago.',
-    sql: `SELECT r.robot_id, h.hospital_name, c.position
-FROM ${FQ}.devices r
-JOIN ${FQ}.device_components c USING (device_id)
-JOIN ${FQ}.hospitals h USING (hospital_id)
-WHERE c.part = 'VX-40' AND c.component_lot = 'Lot-552'`,
-    columns: ['robot_id', 'hospital_name', 'position'],
-    rows: [['Robot 17', 'Lakeshore Medical Center', 'Arm 3']],
+    match: /recall|lot-?552|which robots|\barm\b/i,
+    q: 'Which robots carry a recalled part, and in which arm?',
+    text: 'One robot: **R-17**. Only **arm 3** carries the recalled VX-40 motor from **Lot-552** (Voltaro Motion).',
+    sql: `SELECT robot_id, position, lot_id, supplier, MEASURE(positions_affected) AS recalled_positions
+FROM ${FQ}.sc_recall_exposure_metrics
+WHERE is_recalled
+GROUP BY ALL
+ORDER BY robot_id`,
+    columns: ["robot_id", "position", "lot_id", "supplier", "recalled_positions"],
+    rows: [["R-17", "Arm 3", "Lot-552", "Voltaro Motion", "1"]],
   },
   {
-    match: /spare|motor.*(stock|inventory)|brazil|campinas/i,
-    q: 'Where are certified VX-40 replacement motors in stock?',
-    text: '**46 motors** in 2 places. Only **Campinas, Brazil (6)** can reach Chicago this week.',
-    sql: `SELECT site_name, country, qty_certified, fastest_mode, transit_days
-FROM ${FQ}.service_inventory
-WHERE part = 'VX-40' AND qty_certified > 0
+    match: /spare|replacement|in stock|inventory|brazil|campinas/i,
+    q: 'Where are VX-40 spare motors, and how fast can each reach Chicago?',
+    text: '**2 sites** have VX-40 motors. **Campinas, Brazil** has 6 certified spares and can fly one to Chicago in **2 days** ($9,000). Penang has 40 new motors, but ocean freight takes **36 days**.',
+    sql: `SELECT site_name, city, country, qty_on_hand, condition, ship_mode, transit_days, freight_cost_usd
+FROM ${FQ}.sc_spare_inventory_silver
+WHERE part_number = 'VX-40' AND qty_on_hand > 0
 ORDER BY transit_days`,
-    columns: ['site_name', 'country', 'qty_certified', 'fastest_mode', 'transit_days'],
-    rows: [
-      ['Campinas service center', 'Brazil', '6', 'Air', '2'],
-      ['Voltaro plant · Penang', 'Malaysia', '40', 'Ocean', '36'],
-    ],
+    columns: ["site_name", "city", "country", "qty_on_hand", "condition", "ship_mode", "transit_days", "freight_cost_usd"],
+    rows: [["Bottava service center", "Campinas", "Brazil", "6", "Certified spare", "Air", "2", "9000"], ["Voltaro plant", "Penang", "Malaysia", "40", "New", "Ocean", "36", "1800"]],
   },
   {
-    match: /ocean|freight|transit|shipping|delay/i,
-    q: 'How have Asia → U.S. ocean transit times changed?',
-    text: 'Carriers are avoiding the Red Sea and going around the **Cape of Good Hope**, adding **7–15 days**. Transit is now about **36 days**.',
-    sql: `SELECT route, AVG(transit_days) AS avg_transit_days
-FROM ${FQ}.freight_lanes_external
-WHERE origin_region = 'Southeast Asia' AND dest_region = 'US East Coast'
-  AND month >= add_months(current_date(), -6)
-GROUP BY ALL`,
-    columns: ['route', 'avg_transit_days'],
-    rows: [['Suez (before)', '26'], ['Cape of Good Hope (now)', '36']],
+    match: /surger|procedure|booked|\bcases?\b/i,
+    q: 'Surgeries booked on Robot R-17 by day',
+    text: '**38 surgeries** are booked on R-17 over the next 2 weeks. The first **5** are **in 3 days**.',
+    sql: `SELECT days_from_today, MEASURE(surgeries_booked) AS surgeries
+FROM ${FQ}.cl_surgery_risk_metrics
+WHERE robot_id = 'R-17'
+GROUP BY ALL
+ORDER BY days_from_today`,
+    columns: ["days_from_today", "surgeries"],
+    rows: [["3", "5"], ["4", "4"], ["5", "6"], ["6", "4"], ["7", "5"], ["10", "4"], ["11", "3"], ["12", "4"], ["13", "3"]],
   },
   {
-    match: /case|surger|procedure|schedule/i,
-    q: 'How many surgeries are booked on Robot 17 in the next 14 days?',
-    text: '**38 surgeries** — the first one **in 3 days**.',
-    sql: `SELECT datediff(scheduled_date, current_date()) AS days_from_today, COUNT(*) AS surgeries
-FROM ${FQ}.procedures
-WHERE device_id = 'Robot 17' AND scheduled_date <= current_date() + 14
-GROUP BY ALL ORDER BY days_from_today`,
-    columns: ['days_from_today', 'surgeries'],
-    rows: [['3', '5'], ['4', '4'], ['5', '6'], ['6', '4'], ['7', '5'], ['10–13', '14']],
+    match: /ship|transit|ocean|freight|delay|arriv/i,
+    q: 'Which Bottava shipments are in transit, and when do they arrive?',
+    text: 'One: **SH-9002**, new VX-40 motors (Lot-570) by ocean from Penang. It was rerouted around the **Cape of Good Hope** and arrives **in 35 days**.',
+    sql: `SELECT shipment_id, lot_id, mode, origin, destination, arrival_days_from_today, note
+FROM ${FQ}.ds_shipments_silver
+WHERE product = 'Bottava Robot' AND status = 'In transit'
+ORDER BY arrival_days_from_today`,
+    columns: ["shipment_id", "lot_id", "mode", "origin", "destination", "arrival_days_from_today", "note"],
+    rows: [["SH-9002", "Lot-570", "Ocean", "Penang, Malaysia", "Chicago field depot", "35", "Rerouted around the Cape of Good Hope"]],
   },
 ]
 
 export const GENIE_ANSWERS: Record<ProductId, GenieAnswer[]> = { threadafix: GENIE_THREADAFIX, bottova: GENIE_BOTTOVA }
 
 export const GENIE_FALLBACK: Omit<GenieAnswer, 'match' | 'q'> = {
-  text: 'This is a **mock Genie space** — try one of the suggested questions. In the real build, this runs against the Genie space over `' + FQ + '`, on behalf of the signed-in user.',
+  text: 'Try one of the suggested questions here. The live Genie space **Medtech Digital Thread** answers any question over `' + FQ + '`, as the signed-in user.',
   sql: `-- Genie would generate SQL over ${FQ}.*`,
   columns: [],
   rows: [],

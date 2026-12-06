@@ -17,7 +17,7 @@ type Act = 'problem' | 'solution'
 // One signal per stage of the thread, in thread order (Supply → Make → Move → Use → Quality).
 const SIG_TEXT: Record<string, { icon: string; text: string; scatter: { x: number; y: number; r: number } }> = {
   supply: { icon: 'alert', text: 'Motor part recalled', scatter: { x: 1, y: 6, r: -3 } },
-  make: { icon: 'activity', text: 'Robot 17 has it', scatter: { x: 23, y: 40, r: 2 } },
+  make: { icon: 'activity', text: 'Recall impacts Robot\u00a0#17', scatter: { x: 23, y: 40, r: 2 } },
   move: { icon: 'compass', text: 'New motor ships late', scatter: { x: 44, y: 2, r: -1.5 } },
   use: { icon: 'target', text: '38 surgeries booked', scatter: { x: 63, y: 42, r: 2.5 } },
   quality: { icon: 'shield', text: 'Manual recall check', scatter: { x: 83, y: 10, r: -2 } },

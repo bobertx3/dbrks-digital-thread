@@ -2,7 +2,6 @@
 import json
 
 from custom_tools.check_weather import check_weather
-from custom_tools.search_news import search_news
 from custom_tools.simulate_options import simulate_options
 
 
@@ -19,20 +18,6 @@ def test_weather_elsewhere_is_calm_and_relative():
 
 def test_weather_is_repeatable():
     assert check_weather.invoke({"city": "San Lorenzo, PR"}) == check_weather.invoke({"city": "San Lorenzo, PR"})
-
-
-def test_news_freight_query_finds_the_cape_reroute():
-    a = json.loads(search_news.invoke({"query": "ocean freight Asia US delays"}))["articles"]
-    assert "Cape of Good Hope" in a[0]["headline"] and "36 days" in a[0]["snippet"]
-
-
-def test_news_recall_query_finds_the_voltaro_notice():
-    a = json.loads(search_news.invoke({"query": "Voltaro VX-40 recall"}))["articles"]
-    assert "Lot-552" in a[0]["headline"]
-
-
-def test_news_unrelated_query_returns_nothing():
-    assert json.loads(search_news.invoke({"query": "quarterly earnings"}))["articles"] == []
 
 
 def test_options_recommend_air_from_brazil():

@@ -1,0 +1,40 @@
+resources:
+  # One Unity AI Gateway model service per agent, registered in the same schema. Each agent's model is
+  # chosen for its job, and each service is governed, rate-limited and logged on its own.
+  model_services:
+    supply_chain_llm:
+      parent: schemas/${var.catalog}.${var.schema}
+      model_service_id: supply_chain_llm
+      comment: Supply Chain Agent LLM (OpenAI GPT-5.4). Fast, reliable parallel tool calling - three lookups, then a choice between pre-costed options. Synthetic demo.
+      config:
+        routing:
+          destinations:
+            - name: ${var.supply_chain_llm_destination}
+              destination_type: DESTINATION_TYPE_PAY_PER_TOKEN_FOUNDATION_MODEL
+              pay_per_token_config:
+                model: models/${var.supply_chain_llm_destination}
+              traffic_percentage: 100
+        inference_table:
+          parent: schemas/${var.catalog}.${var.schema}
+          table_name_prefix: supply_chain_llm
+      grants:
+        - principal: ${var.llm_sp_application_id}
+          privileges: [EXECUTE]
+    quality_llm:
+      parent: schemas/${var.catalog}.${var.schema}
+      model_service_id: quality_llm
+      comment: Quality Agent LLM (Google Gemini 3.8 Flash). Strong multi-step numeric reasoning - readings against spec, humidity against viscosity, scrap against recall cost. Synthetic demo.
+      config:
+        routing:
+          destinations:
+            - name: ${var.quality_llm_destination}
+              destination_type: DESTINATION_TYPE_PAY_PER_TOKEN_FOUNDATION_MODEL
+              pay_per_token_config:
+                model: models/${var.quality_llm_destination}
+              traffic_percentage: 100
+        inference_table:
+          parent: schemas/${var.catalog}.${var.schema}
+          table_name_prefix: quality_llm
+      grants:
+        - principal: ${var.llm_sp_application_id}
+          privileges: [EXECUTE]

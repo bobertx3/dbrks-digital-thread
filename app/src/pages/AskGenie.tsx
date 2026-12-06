@@ -1,8 +1,9 @@
 /**
  * Ask Genie — natural-language questions over the governed thread.
- * MOCK: answers are canned (medtech/data.ts GENIE_ANSWERS, keyword-matched).
- * The real build calls the backend `/api/genie/ask` + `/poll` endpoints already
- * in deploy/server.py, against a Genie space over bldemos.medtech_digital_thread.
+ * MOCK: answers are canned (medtech/data.ts GENIE_ANSWERS, keyword-matched) and
+ * appear after a fixed delay. Only the first two show as suggestions; the rest
+ * still answer when typed. The real Genie space ("Medtech Digital Thread", over
+ * bldemos.medtech_digital_thread) is deployed by platform/ but not called from here.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cx } from '../ui'
@@ -73,6 +74,7 @@ export function AskGenie() {
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState('')
   const [pending, setPending] = useState(false)
+  const [phase, setPhase] = useState(0)
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -84,11 +86,19 @@ export function AskGenie() {
     setTurns((t) => [...t, { role: 'user', text: q }])
     setDraft('')
     setPending(true)
+    setPhase(0)
     const hit = ANSWERS.find((a) => a.q === q) ?? ANSWERS.find((a) => a.match.test(q)) ?? GENIE_FALLBACK
+    // Paced like a warm Genie space: read the question, write SQL, run it (~3 s, a little jitter).
+    const jitter = () => Math.round(Math.random() * 300)
+    const t1 = 800 + jitter()
+    const t2 = t1 + 1000 + jitter()
+    const done = t2 + 900 + jitter()
+    window.setTimeout(() => setPhase(1), t1)
+    window.setTimeout(() => setPhase(2), t2)
     window.setTimeout(() => {
       setTurns((t) => [...t, { role: 'genie', text: hit.text, sql: hit.sql, columns: hit.columns, rows: hit.rows }])
       setPending(false)
-    }, 1400)
+    }, done)
   }
 
   return (
@@ -159,7 +169,8 @@ export function AskGenie() {
           )}
           {pending && (
             <div className="flex items-center gap-2 text-[13px] text-ink-muted">
-              <span className="pulse-dot h-2 w-2 rounded-full bg-[#14b8a6]" /> Genie is thinking…
+              <span className="pulse-dot h-2 w-2 rounded-full bg-[#14b8a6]" />{' '}
+              {['Reading your question…', 'Writing SQL…', 'Running the query…'][phase]}
             </div>
           )}
           <div ref={endRef} />
@@ -167,7 +178,7 @@ export function AskGenie() {
 
         {!pending && (
           <div data-tour="genie-suggestions" className={cx('grid gap-2 sm:grid-cols-2', turns.length ? 'mt-4' : 'mt-5')}>
-            {ANSWERS.map((a, qi) => (
+            {ANSWERS.slice(0, 2).map((a, qi) => (
               <button
                 key={a.q}
                 type="button"

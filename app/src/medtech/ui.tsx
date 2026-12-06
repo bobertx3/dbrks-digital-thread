@@ -64,6 +64,7 @@ export const TOOL_COLORS: Record<AgentStep['toolType'] | 'orchestrator' | 'sub-a
   'uc-function': '#a855f7',
   'vector-search': '#ec4899',
   genie: '#14b8a6',
+  mcp: '#38bdf8',
 }
 
 export const TOOL_LABEL: Record<AgentStep['toolType'], string> = {
@@ -71,6 +72,7 @@ export const TOOL_LABEL: Record<AgentStep['toolType'], string> = {
   'uc-function': 'Unity Catalog function',
   'vector-search': 'Vector Search',
   genie: 'Genie',
+  mcp: 'MCP · Unity AI Gateway',
 }
 
 export function ToolPill({ type, name }: { type: AgentStep['toolType']; name: string }) {

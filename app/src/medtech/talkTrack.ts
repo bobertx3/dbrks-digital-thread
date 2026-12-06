@@ -42,9 +42,9 @@ export interface TourStep {
 const HOME: TourStep[] = [
   { tab: 'home', modal: 'problem', target: 'problem-solution', enter: 'ps-problem', dock: true, title: 'The problem', line: 'Problems are found late, or missed, because data sits in silos.' },
   { tab: 'home', modal: 'problem', target: 'problem-solution', enter: 'ps-solution', dock: true, title: 'The solution', line: 'We connect the data into one digital thread. Agents monitor it to discover insights.' },
-  { tab: 'home', target: 'home-products', title: 'Every stage, one thread', line: 'Both products run through the same five stages. Today an agent flagged Quality on Bottava.' },
+  { tab: 'home', target: 'home-products', title: 'Every stage, one thread', line: 'Both products run through the same five stages. Today the agents flagged Manufacturing and Quality.' },
   { tab: 'home', target: 'home-foundation', title: 'Why it’s uniquely fast', line: 'Ingest, governance, agents, app — one platform. Nothing to stitch together.' },
-  { tab: 'home', target: 'walk-bottova', clickOnNext: 'walk-bottova', nextLabel: 'Review finding ›', title: 'Review the finding', line: 'The Supply Chain Agent flagged a recalled motor that puts 38 surgeries at risk.' },
+  { tab: 'home', target: 'walk-bottova', enter: 'findings-open', clickOnNext: 'walk-bottova', nextLabel: 'Review finding ›', title: 'Review the finding', line: 'The Supply Chain Agent flagged a recalled motor that puts 38 surgeries at risk.' },
 ]
 
 const BOTTOVA: TourStep[] = [
