@@ -9,7 +9,11 @@
     "       (SELECT MEASURE(robots_affected) FROM sc_recall_exposure_metric_view) AS robots_affected,\n",
     "       (SELECT MEASURE(robots_in_service) FROM sc_recall_exposure_metric_view) AS robots_in_service,\n",
     "       (SELECT MEASURE(units_out_of_spec) FROM mf_line_quality_metric_view) AS weak_sutures,\n",
-    "       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metric_view) AS critical_open_events\n"
+    "       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metric_view) AS critical_open_events,\n",
+    "       (SELECT MEASURE(open_events) FROM qa_quality_event_metric_view WHERE product = 'Bottava Robot') AS bottava_open_events,\n",
+    "       (SELECT MEASURE(open_events) FROM qa_quality_event_metric_view WHERE product = 'Threadafix Sutures') AS threadafix_open_events,\n",
+    "       (SELECT MEASURE(hours_out_of_spec) FROM mf_plant_environment_metric_view\n",
+    "        WHERE metric = 'Relative humidity' AND area = 'Resin storage') AS humidity_hours_out\n"
    ]
   },
   {
@@ -69,25 +73,25 @@
    "queryLines": [
     "SELECT severity, product, event_type, lot_id, title, opened_days_from_today\n",
     "FROM qa_quality_events_silver\n",
-    "WHERE status = 'Open'\n",
+    "WHERE status = 'Open' AND product = 'Threadafix Sutures'\n",
     "ORDER BY CASE severity WHEN 'Critical' THEN 0 WHEN 'Major' THEN 1 ELSE 2 END\n"
    ]
   }
  ],
  "pages": [
   {
-   "name": "thread",
-   "displayName": "Digital Thread",
+   "name": "bottava",
+   "displayName": "Bottava Robot",
    "pageType": "PAGE_TYPE_CANVAS",
    "layout": [
     {
      "widget": {
-      "name": "header",
+      "name": "h_bottava",
       "multilineTextboxSpec": {
        "lines": [
-        "## Medtech Digital Thread\n",
+        "## Bottava Robot · a recalled motor\n",
         "\n",
-        "Supply → Manufacturing → Distribution → Clinical → Quality, on one governed thread in Unity Catalog. Synthetic demo data; days are relative to today."
+        "Voltaro recalled VX-40 Lot-552. The thread matches it to arm 3 of Robot 17, which has 38 surgeries booked. Synthetic demo data; days are relative to today. Every number comes from the gold metric views in Unity Catalog."
        ]
       }
      },
@@ -142,6 +146,48 @@
     },
     {
      "widget": {
+      "name": "kpi_first",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "first_surgery_days",
+           "expression": "`first_surgery_days`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "first_surgery_days",
+         "displayName": "First surgery at risk"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "First surgery at risk",
+        "showDescription": true,
+        "description": "Days from today"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
       "name": "kpi_robots",
       "queries": [
        {
@@ -176,48 +222,6 @@
       }
      },
      "position": {
-      "x": 3,
-      "y": 2,
-      "width": 3,
-      "height": 3
-     }
-    },
-    {
-     "widget": {
-      "name": "kpi_sutures",
-      "queries": [
-       {
-        "name": "main_query",
-        "query": {
-         "datasetName": "kpis",
-         "fields": [
-          {
-           "name": "weak_sutures",
-           "expression": "`weak_sutures`"
-          }
-         ],
-         "disaggregated": true
-        }
-       }
-      ],
-      "spec": {
-       "version": 2,
-       "widgetType": "counter",
-       "encodings": {
-        "value": {
-         "fieldName": "weak_sutures",
-         "displayName": "Weak sutures"
-        }
-       },
-       "frame": {
-        "showTitle": true,
-        "title": "Weak sutures",
-        "showDescription": true,
-        "description": "Out-of-spec units on Line 3"
-       }
-      }
-     },
-     "position": {
       "x": 6,
       "y": 2,
       "width": 3,
@@ -226,7 +230,7 @@
     },
     {
      "widget": {
-      "name": "kpi_events",
+      "name": "kpi_b_events",
       "queries": [
        {
         "name": "main_query",
@@ -234,8 +238,8 @@
          "datasetName": "kpis",
          "fields": [
           {
-           "name": "critical_open_events",
-           "expression": "`critical_open_events`"
+           "name": "bottava_open_events",
+           "expression": "`bottava_open_events`"
           }
          ],
          "disaggregated": true
@@ -247,15 +251,15 @@
        "widgetType": "counter",
        "encodings": {
         "value": {
-         "fieldName": "critical_open_events",
-         "displayName": "Critical quality events"
+         "fieldName": "bottava_open_events",
+         "displayName": "Open quality events"
         }
        },
        "frame": {
         "showTitle": true,
-        "title": "Critical quality events",
+        "title": "Open quality events",
         "showDescription": true,
-        "description": "Open now"
+        "description": "Bottava Robot"
        }
       }
      },
@@ -264,24 +268,6 @@
       "y": 2,
       "width": 3,
       "height": 3
-     }
-    },
-    {
-     "widget": {
-      "name": "h_bottava",
-      "multilineTextboxSpec": {
-       "lines": [
-        "### Bottava Robot · a recalled motor\n",
-        "\n",
-        "Voltaro recalled VX-40 Lot-552. The thread matches it to arm 3 of Robot 17, which has 38 surgeries booked."
-       ]
-      }
-     },
-     "position": {
-      "x": 0,
-      "y": 5,
-      "width": 12,
-      "height": 2
      }
     },
     {
@@ -356,7 +342,7 @@
      },
      "position": {
       "x": 0,
-      "y": 7,
+      "y": 5,
       "width": 7,
       "height": 6
      }
@@ -414,7 +400,7 @@
      },
      "position": {
       "x": 7,
-      "y": 7,
+      "y": 5,
       "width": 5,
       "height": 6
      }
@@ -512,27 +498,202 @@
      },
      "position": {
       "x": 0,
-      "y": 13,
+      "y": 11,
       "width": 12,
       "height": 4
      }
-    },
+    }
+   ]
+  },
+  {
+   "name": "threadafix",
+   "displayName": "Threadafix Sutures",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
     {
      "widget": {
       "name": "h_threadafix",
       "multilineTextboxSpec": {
        "lines": [
-        "### Threadafix Sutures · humid resin on Line 3\n",
+        "## Threadafix Sutures · humid resin on Line 3\n",
         "\n",
-        "A storm tripped the resin storage dehumidifier 2 days ago. Humidity hit 64% for 9 hours, and Line 3 is making weak sutures."
+        "A storm tripped the resin storage dehumidifier 2 days ago. Humidity hit 64% for 9 hours, and Line 3 is making weak sutures. Synthetic demo data; days are relative to today. Every number comes from the gold metric views in Unity Catalog."
        ]
       }
      },
      "position": {
       "x": 0,
-      "y": 17,
+      "y": 0,
       "width": 12,
       "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_sutures",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "weak_sutures",
+           "expression": "`weak_sutures`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "weak_sutures",
+         "displayName": "Weak sutures"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Weak sutures",
+        "showDescription": true,
+        "description": "Out-of-spec units on Line 3"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_humidity",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "humidity_hours_out",
+           "expression": "`humidity_hours_out`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "humidity_hours_out",
+         "displayName": "Hours above 40% humidity"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Hours above 40% humidity",
+        "showDescription": true,
+        "description": "Resin storage · last 72 hours"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_events",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "critical_open_events",
+           "expression": "`critical_open_events`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "critical_open_events",
+         "displayName": "Critical quality events"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Critical quality events",
+        "showDescription": true,
+        "description": "Open now, both products"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_t_events",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "kpis",
+         "fields": [
+          {
+           "name": "threadafix_open_events",
+           "expression": "`threadafix_open_events`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "threadafix_open_events",
+         "displayName": "Open quality events"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Open quality events",
+        "showDescription": true,
+        "description": "Threadafix Sutures"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
      }
     },
     {
@@ -611,7 +772,7 @@
      },
      "position": {
       "x": 0,
-      "y": 19,
+      "y": 5,
       "width": 7,
       "height": 6
      }
@@ -628,10 +789,6 @@
           {
            "name": "severity",
            "expression": "`severity`"
-          },
-          {
-           "name": "product",
-           "expression": "`product`"
           },
           {
            "name": "event_type",
@@ -664,10 +821,6 @@
           "displayName": "Severity"
          },
          {
-          "fieldName": "product",
-          "displayName": "Product"
-         },
-         {
           "fieldName": "event_type",
           "displayName": "Type"
          },
@@ -687,13 +840,13 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "Open quality events"
+        "title": "Open quality events · Threadafix"
        }
       }
      },
      "position": {
       "x": 7,
-      "y": 19,
+      "y": 5,
       "width": 5,
       "height": 6
      }
@@ -791,7 +944,7 @@
      },
      "position": {
       "x": 0,
-      "y": 25,
+      "y": 11,
       "width": 12,
       "height": 6
      }
