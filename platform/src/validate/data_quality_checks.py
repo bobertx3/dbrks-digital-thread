@@ -1,15 +1,15 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Validate the scenario narrative
-# MAGIC Runs every check in `narrative_checks.py` on the SQL warehouse. Fails the job if the data no longer
-# MAGIC tells the story (38 surgeries, arm 3 of Robot 17, Brazil in 2 days, Lot-891 humid resin, …).
+# MAGIC # Data quality checks
+# MAGIC Runs every business rule in `quality_rules.py` against the silver tables and gold metric views on the SQL
+# MAGIC warehouse. Fails the job if any rule breaks, so bad data never reaches the agents, dashboard or Genie.
 
 # COMMAND ----------
 
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.service.sql import StatementState
 
-from narrative_checks import run_checks
+from quality_rules import run_checks
 
 for k, v in {"catalog": "bldemos", "schema": "medtech_digital_thread", "warehouse_id": ""}.items():
     dbutils.widgets.text(k, v)
@@ -28,8 +28,8 @@ def execute(sql):
 # COMMAND ----------
 
 results = run_checks(execute, f"{catalog}.{schema}")
-for cid, beat, ok, exp, act in results:
-    print(f"{'PASS' if ok else 'FAIL'}  {cid:4} {beat}" + ("" if ok else f"\n        expected {exp}\n        actual   {act}"))
+for cid, rule, ok, exp, act in results:
+    print(f"{'PASS' if ok else 'FAIL'}  {cid:4} {rule}" + ("" if ok else f"\n        expected {exp}\n        actual   {act}"))
 failed = [r for r in results if not r[2]]
-print(f"\n{len(results) - len(failed)}/{len(results)} narrative checks passed")
-assert not failed, f"Narrative checks failed: {[r[0] for r in failed]}"
+print(f"\n{len(results) - len(failed)}/{len(results)} data quality rules passed")
+assert not failed, f"Data quality rules failed: {[r[0] for r in failed]}"

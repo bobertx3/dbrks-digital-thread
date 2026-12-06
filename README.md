@@ -121,13 +121,13 @@ Bronze tables are named `<table>_bronze`. The diagram drops the suffix to save s
 ### The setup job
 
 `medtech-digital-thread-setup` runs the five domains in parallel, then builds gold, then the agent tools,
-then checks that the data still tells the story. The run takes about 2 minutes on serverless.
+then runs the data quality checks. The run takes about 2 minutes on serverless.
 
 ```mermaid
 flowchart LR
   sc[supply_chain] & mf[manufacturing] & ds[distribution] & cl[clinical] & qa[quality] --> gold[gold_metric_views]
   gold --> fn[agent_uc_functions]
-  fn --> v[validate_narrative<br/>23 story checks]
+  fn --> v[data_quality_checks<br/>23 rules]
 ```
 
 ### Two agents, each with its own model

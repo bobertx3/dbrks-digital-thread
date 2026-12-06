@@ -1,8 +1,8 @@
-"""Scenario narrative checks: the data must tell the same story as the app and the talk track.
+"""Data quality rules for the digital thread: business rules the silver tables and gold metric views must satisfy.
 
-Each check is (id, story beat, SQL returning ONE row, expected values for that row).
-`{fq}` is replaced with catalog.schema. Used by the setup job (validate_narrative task) and by
-tests/test_data_narrative.py, so a data change that breaks the story fails both.
+Each rule is (id, rule, SQL returning ONE row, expected values for that row).
+`{fq}` is replaced with catalog.schema. Used by the setup job (data_quality_checks task) and by
+tests/test_data_quality.py, so a data change that breaks a rule fails both.
 """
 
 CHECKS = [
@@ -102,8 +102,8 @@ def normalize(v):
 
 
 def run_check(execute, fq: str, check) -> tuple[str, str, bool, list, list]:
-    """execute(sql) -> first row as a list. Returns (id, beat, ok, expected, actual)."""
-    cid, beat, sql, expected = check
+    """execute(sql) -> first row as a list. Returns (id, rule, ok, expected, actual)."""
+    cid, rule, sql, expected = check
     try:
         actual = [normalize(v) for v in execute(sql.format(fq=fq))]
     except Exception as e:  # report, don't stop
@@ -111,7 +111,7 @@ def run_check(execute, fq: str, check) -> tuple[str, str, bool, list, list]:
     ok = len(actual) == len(expected) and all(
         (abs(a - e) < 1e-6 if isinstance(e, float) and isinstance(a, (int, float)) else a == e)
         for a, e in zip(actual, expected))
-    return cid, beat, ok, expected, actual
+    return cid, rule, ok, expected, actual
 
 
 def run_checks(execute, fq: str) -> list[tuple[str, str, bool, list, list]]:

@@ -46,9 +46,9 @@ resources:
             notebook_path: ../src/apply_sql.py
             base_parameters: { warehouse_id: "${var.warehouse_id}", folder: agent, pattern: uc_functions.sql }
         # ── fail the run if the data no longer tells the scenario story ──
-        - task_key: validate_narrative
+        - task_key: data_quality_checks
           depends_on: [{ task_key: agent_uc_functions }]
           environment_key: default
           notebook_task:
-            notebook_path: ../src/validate/validate_narrative.py
+            notebook_path: ../src/validate/data_quality_checks.py
             base_parameters: { warehouse_id: "${var.warehouse_id}" }
