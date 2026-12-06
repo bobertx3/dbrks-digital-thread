@@ -1,6 +1,6 @@
 -- Gold · manufacturing: Plant 03 environment, hourly.
 -- Lineage: mf_plant_sensors_silver → this view.
-CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.mf_plant_environment_metrics
+CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.mf_plant_environment_metric_view
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 comment: >-

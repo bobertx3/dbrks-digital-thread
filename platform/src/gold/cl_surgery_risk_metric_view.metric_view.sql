@@ -1,6 +1,6 @@
 -- Gold · clinical: surgeries booked on robots that carry a recalled part.
 -- Lineage: cl_procedures_silver + mf_robot_builds_silver + sc_component_lots_silver → this view.
-CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.cl_surgery_risk_metrics
+CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.cl_surgery_risk_metric_view
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 comment: >-

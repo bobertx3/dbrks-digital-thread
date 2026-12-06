@@ -14,26 +14,26 @@ def ds(name, display, sql):
 
 datasets = [
     ds("kpis", "Headline KPIs", """
-SELECT (SELECT MEASURE(surgeries_at_risk) FROM cl_surgery_risk_metrics) AS surgeries_at_risk,
-       (SELECT MEASURE(first_surgery_at_risk_days) FROM cl_surgery_risk_metrics) AS first_surgery_days,
-       (SELECT MEASURE(robots_affected) FROM sc_recall_exposure_metrics) AS robots_affected,
-       (SELECT MEASURE(robots_in_service) FROM sc_recall_exposure_metrics) AS robots_in_service,
-       (SELECT MEASURE(units_out_of_spec) FROM mf_line_quality_metrics) AS weak_sutures,
-       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metrics) AS critical_open_events"""),
+SELECT (SELECT MEASURE(surgeries_at_risk) FROM cl_surgery_risk_metric_view) AS surgeries_at_risk,
+       (SELECT MEASURE(first_surgery_at_risk_days) FROM cl_surgery_risk_metric_view) AS first_surgery_days,
+       (SELECT MEASURE(robots_affected) FROM sc_recall_exposure_metric_view) AS robots_affected,
+       (SELECT MEASURE(robots_in_service) FROM sc_recall_exposure_metric_view) AS robots_in_service,
+       (SELECT MEASURE(units_out_of_spec) FROM mf_line_quality_metric_view) AS weak_sutures,
+       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metric_view) AS critical_open_events"""),
     ds("surgeries", "Surgeries booked, next 14 days", """
 SELECT scheduled_date,
        CASE WHEN has_recalled_part THEN 'Robot 17 · recalled motor' ELSE 'Other robots' END AS robot_group,
        MEASURE(surgeries_booked) AS surgeries
-FROM cl_surgery_risk_metrics
+FROM cl_surgery_risk_metric_view
 GROUP BY ALL"""),
     ds("humidity", "Plant 03 humidity, last 72 hours", """
 SELECT reading_hour, area AS series, MEASURE(avg_value) AS humidity_pct
-FROM mf_plant_environment_metrics
+FROM mf_plant_environment_metric_view
 WHERE metric = 'Relative humidity' AND area <> 'Outdoor'
 GROUP BY ALL
 UNION ALL
 SELECT DISTINCT reading_hour, 'Limit (40%)', 40.0
-FROM mf_plant_environment_metrics"""),
+FROM mf_plant_environment_metric_view"""),
     ds("thread", "Recalled lot, traced", "SELECT stage, node, detail FROM trace_lineage('Lot-552')"),
     ds("spares", "VX-40 spares", """
 SELECT site_name, city, country, qty_on_hand, condition, ship_mode, transit_days, freight_cost_usd

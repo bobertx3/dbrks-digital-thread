@@ -357,10 +357,8 @@ export const THREADAFIX_RUN: Scenario = {
     title: 'Approve: pause Line 3 and fix the cause ($31K)?',
     body: 'The agent never acts without a named approver.',
     effects: [
-      { t: 'Pauses Line 3 and holds Lot-891', s: 'No more sutures made from the humid resin, and Lot-891 can’t ship', sys: 'Manufacturing execution system (MES)' },
-      { t: 'Opens 3 work orders', s: 'WO-471 pause line · WO-472 quarantine resin · WO-473 repair dehumidifier', sys: 'Lakebase → ERP & maintenance' },
-      { t: 'Notifies the owners', s: 'Plant 03 Quality Lead, Materials and Maintenance — with the root cause and evidence', sys: 'Email + Microsoft Teams' },
-      { t: 'Cancels tomorrow’s shipment', s: 'Memphis DC is told to fill the 3 hospitals from good lots', sys: 'Warehouse management system' },
+      { t: 'Stop the line and hold the lot', s: 'Line 3 pauses, Lot-891 can’t ship, resin Lot-318 is quarantined and the dehumidifier repair is booked', sys: 'MES + work orders in Lakebase' },
+      { t: 'Email the plant manager and the repair technician', s: 'The Plant 03 manager gets the root cause and the hold; the technician gets the dehumidifier repair; Memphis DC fills the 3 hospitals from good lots', sys: 'Email + Teams · warehouse system' },
     ],
   },
   exec: [
@@ -487,10 +485,8 @@ export const BOTTOVA_RUN: Scenario = {
     title: 'Approve Option C — fly a motor from Brazil ($9K)?',
     body: 'The agent never acts without a named approver.',
     effects: [
-      { t: 'Books the air shipment', s: '1 certified VX-40 motor · Campinas, Brazil → Chicago · arrives in 2 days', sys: 'Lakebase → ERP · air waybill' },
-      { t: 'Schedules the swap', s: 'Field engineer replaces the arm 3 motor on Robot 17 in 2 days, overnight', sys: 'Field service system' },
-      { t: 'Notifies the owners', s: 'Service Logistics, Field Service and Lakeshore’s operating room (OR) scheduler', sys: 'Email + Microsoft Teams' },
-      { t: 'Updates the recall record', s: 'Robot 17 marked “remediation scheduled” for the VX-40 recall', sys: 'Quality management system (QMS)' },
+      { t: 'Fly the motor and swap it', s: '1 certified VX-40 motor, Campinas → Chicago in 2 days; a field engineer replaces arm 3 on Robot 17 that night', sys: 'ERP air waybill + field service system' },
+      { t: 'Email the field engineer and Lakeshore’s surgery scheduler', s: 'The engineer gets the swap job for arm 3; the operating room (OR) scheduler hears that all 38 surgeries stay on; the recall record shows “remediation scheduled”', sys: 'Email + Teams · quality system' },
     ],
   },
   exec: [
@@ -558,7 +554,7 @@ const GENIE_THREADAFIX: GenieAnswer[] = [
     q: 'How many hours was resin storage humidity above 40% in the last 3 days?',
     text: 'Resin storage humidity was above the 40% limit for **9 hours**, peaking at **64%**.',
     sql: `SELECT area, MEASURE(hours_out_of_spec) AS hours_above_40_pct, MEASURE(max_value) AS max_humidity_pct
-FROM ${FQ}.mf_plant_environment_metrics
+FROM ${FQ}.mf_plant_environment_metric_view
 WHERE metric = 'Relative humidity' AND area = 'Resin storage'
 GROUP BY ALL`,
     columns: ["area", "hours_above_40_pct", "max_humidity_pct"],
@@ -570,7 +566,7 @@ GROUP BY ALL`,
     text: 'Only **Lot-891** from Line 3: **2,400 sutures** made from resin **Lot-318**. Viscosity fell from **1.61** at receipt to **1.38** (minimum 1.52), and tensile strength is **19.0 N** (minimum 22 N).',
     sql: `SELECT lot_id, line_id, resin_lot_id, MEASURE(units_out_of_spec) AS weak_sutures, MEASURE(avg_viscosity) AS viscosity,
        MEASURE(avg_receipt_viscosity) AS viscosity_at_receipt, MEASURE(min_tensile) AS tensile_n
-FROM ${FQ}.mf_line_quality_metrics
+FROM ${FQ}.mf_line_quality_metric_view
 WHERE is_out_of_spec
 GROUP BY ALL`,
     columns: ["lot_id", "line_id", "resin_lot_id", "weak_sutures", "viscosity", "viscosity_at_receipt", "tensile_n"],
@@ -605,7 +601,7 @@ const GENIE_BOTTOVA: GenieAnswer[] = [
     q: 'Which robots carry a recalled part, and in which arm?',
     text: 'One robot: **R-17**. Only **arm 3** carries the recalled VX-40 motor from **Lot-552** (Voltaro Motion).',
     sql: `SELECT robot_id, position, lot_id, supplier, MEASURE(positions_affected) AS recalled_positions
-FROM ${FQ}.sc_recall_exposure_metrics
+FROM ${FQ}.sc_recall_exposure_metric_view
 WHERE is_recalled
 GROUP BY ALL
 ORDER BY robot_id`,
@@ -628,7 +624,7 @@ ORDER BY transit_days`,
     q: 'Surgeries booked on Robot R-17 by day',
     text: '**38 surgeries** are booked on R-17 over the next 2 weeks. The first **5** are **in 3 days**.',
     sql: `SELECT days_from_today, MEASURE(surgeries_booked) AS surgeries
-FROM ${FQ}.cl_surgery_risk_metrics
+FROM ${FQ}.cl_surgery_risk_metric_view
 WHERE robot_id = 'R-17'
 GROUP BY ALL
 ORDER BY days_from_today`,

@@ -1,6 +1,6 @@
 -- Gold · quality: quality events by product, type and severity.
 -- Lineage: qa_quality_events_silver → this view.
-CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.qa_quality_event_metrics
+CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.qa_quality_event_metric_view
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 comment: >-

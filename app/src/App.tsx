@@ -170,7 +170,6 @@ function Shell() {
                 <Icon name={b.icon} size={13} /> {b.label}
               </button>
             ))}
-            <span className="ml-auto font-mono text-[10.5px] text-ink-muted">mock data · press T for the walkthrough</span>
             <button
               type="button"
               onClick={() => {
@@ -179,7 +178,7 @@ function Shell() {
                 resetDemo()
               }}
               title="Clear approvals and work orders and return to the Command Center"
-              className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-0.5 text-[12px] text-ink-muted transition-colors hover:border-accent-border hover:text-ink"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-0.5 text-[12px] text-ink-muted transition-colors hover:border-accent-border hover:text-ink"
             >
               ↺ Reset demo
             </button>

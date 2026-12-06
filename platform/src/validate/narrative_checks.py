@@ -14,7 +14,7 @@ CHECKS = [
      "SELECT count(DISTINCT robot_id), count_if(part_number = 'VX-40') FROM {fq}.mf_robot_builds_silver",
      [31, 93]),
     ("B3", "Only one robot is affected: arm 3 of Robot 17",
-     "SELECT MEASURE(robots_affected), MEASURE(positions_affected) FROM {fq}.sc_recall_exposure_metrics",
+     "SELECT MEASURE(robots_affected), MEASURE(positions_affected) FROM {fq}.sc_recall_exposure_metric_view",
      [1, 1]),
     ("B4", "The recalled position is R-17 · Arm 3; arms 1–2 use another lot",
      "SELECT max_by(concat(robot_id, ' · ', position), lot_id = 'Lot-552'), "
@@ -24,7 +24,7 @@ CHECKS = [
      "SELECT first(hospital_name), first(city) FROM {fq}.cl_procedures_silver WHERE robot_id = 'R-17'",
      ["Lakeshore Medical Center", "Chicago"]),
     ("B6", "38 surgeries at risk over the next 14 days; the first in 3 days",
-     "SELECT MEASURE(surgeries_at_risk), MEASURE(first_surgery_at_risk_days), MEASURE(hospitals_at_risk) FROM {fq}.cl_surgery_risk_metrics",
+     "SELECT MEASURE(surgeries_at_risk), MEASURE(first_surgery_at_risk_days), MEASURE(hospitals_at_risk) FROM {fq}.cl_surgery_risk_metric_view",
      [38, 3, 1]),
     ("B7", "All surgeries fall inside the 2-week window",
      "SELECT min(scheduled_days_from_today) >= 0 AND max(scheduled_days_from_today) <= 13 FROM {fq}.cl_procedures_silver",
@@ -43,7 +43,7 @@ CHECKS = [
      ["Critical", "Open", "Supplier recall"]),
     # ── Threadafix Sutures · humid resin on Line 3 ──────────────────────────────────
     ("T1", "Only Lot-891 is out of spec: Line 3, 2,400 sutures",
-     "SELECT MEASURE(lots_made) , MEASURE(units_out_of_spec) FROM {fq}.mf_line_quality_metrics WHERE is_out_of_spec",
+     "SELECT MEASURE(lots_made) , MEASURE(units_out_of_spec) FROM {fq}.mf_line_quality_metric_view WHERE is_out_of_spec",
      [1, 2400]),
     ("T2", "Lot-891 fails viscosity 1.38, barb 0.24 mm, tensile 19.0 N; made today on Line 3",
      "SELECT line_id, resin_viscosity_dl_g, barb_depth_mm, tensile_strength_n, made_days_from_today FROM {fq}.mf_suture_lots_silver WHERE lot_id = 'Lot-891'",
@@ -67,7 +67,7 @@ CHECKS = [
      "SELECT destination, ship_days_from_today, status, note FROM {fq}.ds_shipments_silver WHERE lot_id = 'Lot-891'",
      ["Memphis DC", 1, "Scheduled", "Fills 3 hospitals"]),
     ("T9", "Two critical open quality events in total (the recall and Lot-891)",
-     "SELECT MEASURE(critical_open_events) FROM {fq}.qa_quality_event_metrics",
+     "SELECT MEASURE(critical_open_events) FROM {fq}.qa_quality_event_metric_view",
      [2]),
     # ── Thread integrity: every silver key joins ─────────────────────────────────────
     ("L1", "Every built-in lot exists in supply",

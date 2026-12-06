@@ -108,12 +108,12 @@ flowchart LR
     h1[qa_quality_events] --> h2[qa_quality_events_silver]
   end
 
-  a2 & c2 --> M1[[sc_recall_exposure_metrics]]
-  g2 & c2 & a2 --> M2[[cl_surgery_risk_metrics]]
-  d2 & a2 --> M3[[mf_line_quality_metrics]]
-  e2 --> M4[[mf_plant_environment_metrics]]
-  f2 --> M5[[ds_shipment_metrics]]
-  h2 --> M6[[qa_quality_event_metrics]]
+  a2 & c2 --> M1[[sc_recall_exposure_metric_view]]
+  g2 & c2 & a2 --> M2[[cl_surgery_risk_metric_view]]
+  d2 & a2 --> M3[[mf_line_quality_metric_view]]
+  e2 --> M4[[mf_plant_environment_metric_view]]
+  f2 --> M5[[ds_shipment_metric_view]]
+  h2 --> M6[[qa_quality_event_metric_view]]
 ```
 
 Bronze tables are named `<table>_bronze`. The diagram drops the suffix to save space.

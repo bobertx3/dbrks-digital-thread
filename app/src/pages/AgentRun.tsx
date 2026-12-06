@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../shell/Icon'
 import { cx } from '../ui'
-import { AGENTS, AGENT_INFO, SHARED_TOOLS, STAGES, type AgentInfo, type AgentStep, type StepOut, type Tone3 } from '../medtech/data'
+import { AGENT_INFO, STAGES, type AgentInfo, type AgentStep, type StepOut, type Tone3 } from '../medtech/data'
 import { parseToolOutput, streamAgent, type LiveCall, type LiveEvent } from '../medtech/live'
 import { useStore } from '../medtech/store'
 import { MockBadge, Panel, TOOL_LABEL, ToolPill } from '../medtech/ui'
@@ -564,7 +564,6 @@ export function AgentRun() {
               <div className="flex items-center gap-2">
                 <h1 className="text-[20px] font-semibold tracking-tight text-ink">{run.agent}</h1>
                 <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-muted">{product.name}</span>
-                <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-muted">{info.model}</span>
                 {mode === 'replay' && <MockBadge />}
               </div>
               <p className="mt-1 text-[13.5px] text-ink-muted">
@@ -590,41 +589,8 @@ export function AgentRun() {
             </div>
           </div>
 
-          {/* two agents, one governed thread */}
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
-            <span className="lbl">Two agents · one thread</span>
-            {AGENTS.map((a) => {
-              const on = a.product === product.id
-              return (
-                <span
-                  key={a.name}
-                  title={a.focus}
-                  className={cx(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] font-semibold',
-                    on ? 'border-accent-border bg-accent-tint text-accent' : 'border-line text-ink-muted',
-                  )}
-                >
-                  <Icon name="brain" size={13} /> {a.name}
-                  {on && <span className="font-normal text-ink-muted">· running</span>}
-                </span>
-              )
-            })}
-            <Icon name="arrow" size={14} />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-info/45 bg-info/[0.08] px-3 py-1 text-[12.5px] font-semibold text-info">
-              <Icon name="database" size={13} /> Same Unity Catalog data &amp; permissions
-            </span>
-            <span className="font-mono text-[11.5px] text-ink-muted">shared tools: {SHARED_TOOLS.join(' · ')} · via Unity AI Gateway</span>
-          </div>
         </Panel>
 
-        {phase === 'idle' && (
-          <div className="rounded-card border border-dashed border-line bg-surface p-10 text-center">
-            <div className="mx-auto max-w-xl">
-              <div className="text-[16px] font-semibold text-ink">{run.idleTitle}</div>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">{run.idleBody}</p>
-            </div>
-          </div>
-        )}
 
         <div className="relative space-y-4 before:absolute before:bottom-4 before:left-[13px] before:top-2 before:w-[2px] before:bg-line">
           {mode === 'live' &&
@@ -754,6 +720,17 @@ export function AgentRun() {
               ))}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-tour="see-map"
+                onClick={() => {
+                  go('overview')
+                  window.setTimeout(() => window.dispatchEvent(new CustomEvent('open-stage', { detail: 'move' })), 80)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-[13px] font-semibold text-white hover:opacity-90"
+              >
+                <Icon name="compass" size={13} /> {product.id === 'bottova' ? 'See the motor’s route on the map' : 'See the rerouted shipments on the map'} · Move
+              </button>
               <button type="button" onClick={() => go('work-orders')} className="inline-flex items-center gap-1 rounded-full border border-accent-border px-4 py-1.5 text-[13px] font-medium text-accent hover:bg-accent-tint">
                 View work orders in Lakebase <Icon name="arrow" size={13} />
               </button>

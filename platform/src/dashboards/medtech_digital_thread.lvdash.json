@@ -4,12 +4,12 @@
    "name": "kpis",
    "displayName": "Headline KPIs",
    "queryLines": [
-    "SELECT (SELECT MEASURE(surgeries_at_risk) FROM cl_surgery_risk_metrics) AS surgeries_at_risk,\n",
-    "       (SELECT MEASURE(first_surgery_at_risk_days) FROM cl_surgery_risk_metrics) AS first_surgery_days,\n",
-    "       (SELECT MEASURE(robots_affected) FROM sc_recall_exposure_metrics) AS robots_affected,\n",
-    "       (SELECT MEASURE(robots_in_service) FROM sc_recall_exposure_metrics) AS robots_in_service,\n",
-    "       (SELECT MEASURE(units_out_of_spec) FROM mf_line_quality_metrics) AS weak_sutures,\n",
-    "       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metrics) AS critical_open_events\n"
+    "SELECT (SELECT MEASURE(surgeries_at_risk) FROM cl_surgery_risk_metric_view) AS surgeries_at_risk,\n",
+    "       (SELECT MEASURE(first_surgery_at_risk_days) FROM cl_surgery_risk_metric_view) AS first_surgery_days,\n",
+    "       (SELECT MEASURE(robots_affected) FROM sc_recall_exposure_metric_view) AS robots_affected,\n",
+    "       (SELECT MEASURE(robots_in_service) FROM sc_recall_exposure_metric_view) AS robots_in_service,\n",
+    "       (SELECT MEASURE(units_out_of_spec) FROM mf_line_quality_metric_view) AS weak_sutures,\n",
+    "       (SELECT MEASURE(critical_open_events) FROM qa_quality_event_metric_view) AS critical_open_events\n"
    ]
   },
   {
@@ -19,7 +19,7 @@
     "SELECT scheduled_date,\n",
     "       CASE WHEN has_recalled_part THEN 'Robot 17 · recalled motor' ELSE 'Other robots' END AS robot_group,\n",
     "       MEASURE(surgeries_booked) AS surgeries\n",
-    "FROM cl_surgery_risk_metrics\n",
+    "FROM cl_surgery_risk_metric_view\n",
     "GROUP BY ALL\n"
    ]
   },
@@ -28,12 +28,12 @@
    "displayName": "Plant 03 humidity, last 72 hours",
    "queryLines": [
     "SELECT reading_hour, area AS series, MEASURE(avg_value) AS humidity_pct\n",
-    "FROM mf_plant_environment_metrics\n",
+    "FROM mf_plant_environment_metric_view\n",
     "WHERE metric = 'Relative humidity' AND area <> 'Outdoor'\n",
     "GROUP BY ALL\n",
     "UNION ALL\n",
     "SELECT DISTINCT reading_hour, 'Limit (40%)', 40.0\n",
-    "FROM mf_plant_environment_metrics\n"
+    "FROM mf_plant_environment_metric_view\n"
    ]
   },
   {

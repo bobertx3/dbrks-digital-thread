@@ -30,6 +30,12 @@ export function Overview() {
   const flaggedStage = product.stages[product.knot].id
   const [sel, setSel] = useState<StageId>(flaggedStage)
   useEffect(() => setSel(flaggedStage), [flaggedStage])
+  // other pages can open a stage, e.g. the Agent tab's "See it on the map" → Move
+  useEffect(() => {
+    const on = (e: Event) => setSel((e as CustomEvent<typeof sel>).detail)
+    window.addEventListener('open-stage', on)
+    return () => window.removeEventListener('open-stage', on)
+  }, [])
   // follow one lot (or robot) along the thread — the flagged one by default
   const units = product.units
   const [unitIdx, setUnitIdx] = useState(0)
