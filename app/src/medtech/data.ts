@@ -13,7 +13,7 @@
 export const CATALOG = 'bldemos'
 export const SCHEMA = 'medtech_digital_thread'
 export const FQ = `${CATALOG}.${SCHEMA}`
-export const LAKEBASE = 'threadafix-medtech · public'
+export const LAKEBASE = 'medtech-digital-thread · medtech'
 
 // ── The thread: five stages, raw material → post-market ─────────────────────
 export type StageId = 'supply' | 'make' | 'move' | 'use' | 'quality'
@@ -362,9 +362,9 @@ export const THREADAFIX_RUN: Scenario = {
     ],
   },
   exec: [
-    'INSERT INTO public.work_orders → WO-471 (Line pause)',
+    'INSERT INTO medtech.work_orders → WO-471 (Line pause)',
     'manufacturing execution system → Line 3: PAUSED · Lot-891: HOLD',
-    'INSERT INTO public.work_orders → WO-472, WO-473',
+    'INSERT INTO medtech.work_orders → WO-472, WO-473',
     'warehouse management system → cancel shipment to Memphis DC',
     'notify → Plant 03 Quality Lead, Materials, Maintenance (email + Teams)',
   ],
@@ -490,9 +490,9 @@ export const BOTTOVA_RUN: Scenario = {
     ],
   },
   exec: [
-    'INSERT INTO public.work_orders → WO-481 (Air shipment)',
+    'INSERT INTO medtech.work_orders → WO-481 (Air shipment)',
     'air waybill → 1 × VX-40 · Campinas → Chicago',
-    'INSERT INTO public.work_orders → WO-482, WO-483',
+    'INSERT INTO medtech.work_orders → WO-482, WO-483',
     'notify → Service Logistics, Field Service, Lakeshore OR scheduler (email + Teams)',
   ],
   plan: BTV_PLAN,

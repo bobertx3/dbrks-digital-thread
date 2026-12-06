@@ -1,0 +1,8 @@
+resources:
+  # Lakebase (serverless Postgres) for the app's work orders: the system of record an approval writes to.
+  # Creates the project with a `production` branch, a read-write endpoint (scales to zero) and the default database.
+  postgres_projects:
+    medtech_thread_db:
+      project_id: medtech-digital-thread
+      display_name: Medtech Digital Thread
+      pg_version: 17

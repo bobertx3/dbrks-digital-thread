@@ -11,6 +11,13 @@ Serves the built React app (dist/) and streams the two real agents from Model Se
       {"type": "done",   "ms"} | {"type": "error", "message"}
   GET  /api/agents                                         which endpoint and model each agent uses
 
+Work orders live in Lakebase (Postgres), schema `medtech`, table `work_orders`:
+  GET  /api/work-orders                    all rows (503 if Lakebase isn't configured, so the UI falls back to memory)
+  POST /api/work-orders        {orders}    upsert (an approval writes the agent's plan)
+  POST /api/work-orders/delete {ids}       remove rows (replaying a run)
+  POST /api/work-orders/{wo}/status {status}
+  POST /api/work-orders/reset  {seed}      Reset demo: empty the table and load the seed rows
+
 Auth: the app's service principal (CAN_QUERY on both endpoints, granted by the bundle). Locally, set
 DATABRICKS_CONFIG_PROFILE and run `uvicorn app:app --port 8000`; Vite proxies /api to it.
 """
@@ -42,6 +49,128 @@ app = FastAPI()
 
 class Ask(BaseModel):
     question: str
+
+
+# ── Lakebase ────────────────────────────────────────────────────────────────────────
+def _lakebase_endpoint() -> str:
+    ep = os.environ.get("LAKEBASE_ENDPOINT") or "projects/medtech-digital-thread/branches/production/endpoints/primary"
+    if "/endpoints/" not in ep:  # a branch or database path: use the branch's primary read-write endpoint
+        ep = ep.split("/databases/")[0] + "/endpoints/primary"
+    return ep
+
+
+_token: dict = {"value": None, "at": 0.0}
+
+
+def _pg():
+    """A new connection with a fresh-enough OAuth token (tokens last an hour; refresh every 45 minutes)."""
+    import psycopg
+
+    if not os.environ.get("PGHOST"):
+        raise HTTPException(503, "Lakebase is not configured (no PGHOST)")
+    if not _token["value"] or time.time() - _token["at"] > 45 * 60:
+        _token["value"] = w.postgres.generate_database_credential(endpoint=_lakebase_endpoint()).token
+        _token["at"] = time.time()
+    user = os.environ.get("PGUSER") or w.current_user.me().user_name
+    return psycopg.connect(host=os.environ["PGHOST"], port=int(os.environ.get("PGPORT", "5432")),
+                           dbname=os.environ.get("PGDATABASE", "databricks_postgres"), user=user,
+                           password=_token["value"], sslmode=os.environ.get("PGSSLMODE", "require"), autocommit=True)
+
+
+COLS = ("wo", "type", "title", "owner", "status", "source", "insight", "created", "product")
+DDL = """
+CREATE SCHEMA IF NOT EXISTS medtech;
+CREATE TABLE IF NOT EXISTS medtech.work_orders (
+  wo text PRIMARY KEY, type text NOT NULL, title text NOT NULL, owner text NOT NULL, status text NOT NULL,
+  source text NOT NULL, insight text, created text NOT NULL, product text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);"""
+_ready = {"done": False}
+
+
+def _db():
+    conn = _pg()
+    if not _ready["done"]:
+        conn.execute(DDL)
+        _ready["done"] = True
+    return conn
+
+
+class Orders(BaseModel):
+    orders: list[dict]
+
+
+class Ids(BaseModel):
+    ids: list[str]
+
+
+class Status(BaseModel):
+    status: str
+
+
+class Seed(BaseModel):
+    seed: list[dict]
+
+
+def _rows(conn):
+    cur = conn.execute(f"SELECT {', '.join(COLS)} FROM medtech.work_orders ORDER BY updated_at DESC, wo DESC")
+    return [dict(zip(COLS, r)) for r in cur.fetchall()]
+
+
+def _upsert(conn, orders: list[dict]):
+    sql = (f"INSERT INTO medtech.work_orders ({', '.join(COLS)}) VALUES ({', '.join(['%s'] * len(COLS))}) "
+           f"ON CONFLICT (wo) DO UPDATE SET {', '.join(f'{c} = EXCLUDED.{c}' for c in COLS[1:])}, updated_at = now()")
+    with conn.cursor() as cur:
+        cur.executemany(sql, [tuple(o.get(c) for c in COLS) for o in orders])
+
+
+@app.on_event("startup")
+def _create_schema():
+    """Create medtech.work_orders as the app's service principal at startup, so the app owns the schema."""
+    if not os.environ.get("PGHOST"):
+        return
+    try:
+        _db().close()
+        print("Lakebase ready: medtech.work_orders")
+    except Exception as e:  # don't block the app; the API will retry
+        print("Lakebase not ready yet:", e)
+
+
+@app.get("/api/work-orders")
+def list_work_orders():
+    with _db() as conn:
+        return {"store": "lakebase", "table": "medtech.work_orders", "orders": _rows(conn)}
+
+
+@app.post("/api/work-orders")
+def add_work_orders(body: Orders):
+    with _db() as conn:
+        _upsert(conn, body.orders)
+        return {"orders": _rows(conn)}
+
+
+@app.post("/api/work-orders/delete")
+def delete_work_orders(body: Ids):
+    with _db() as conn:
+        conn.execute("DELETE FROM medtech.work_orders WHERE wo = ANY(%s)", (body.ids,))
+        return {"orders": _rows(conn)}
+
+
+@app.post("/api/work-orders/{wo}/status")
+def set_status(wo: str, body: Status):
+    with _db() as conn:
+        conn.execute("UPDATE medtech.work_orders SET status = %s, updated_at = now() WHERE wo = %s", (body.status, wo))
+        return {"orders": _rows(conn)}
+
+
+@app.post("/api/work-orders/reset")
+def reset_work_orders(body: Seed):
+    """Reset demo: empty the table, then load the seed rows (oldest first so the newest sort on top)."""
+    with _db() as conn:
+        conn.execute("TRUNCATE medtech.work_orders")
+        for o in reversed(body.seed):
+            _upsert(conn, [o])
+        return {"orders": _rows(conn)}
 
 
 def _headers() -> dict:

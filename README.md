@@ -26,7 +26,7 @@ The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-
 | `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents; if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
 | `platform/` | The Databricks build, deployed as one Databricks Asset Bundle (DAB): data, gold metric views, agent tools, two Unity AI Gateway model services, two LangChain agents, the Databricks App backend (`src/app_server`), an AI/BI dashboard, a Genie space and the tests. |
 | `images/` | Screenshots used here and in the solution brief |
-| `inputs/`, `estimates/` | Discovery notes and the cost estimate the demo was shaped from |
+| `inputs/` | Discovery notes the demo was shaped from |
 
 ---
 

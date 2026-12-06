@@ -1,6 +1,8 @@
 /**
- * App-wide mock state: the current tab and product, the work-order table
- * (stands in for Lakebase), and each product's agent-run approval. Lifting it
+ * App-wide state: the current tab and product, the work orders, and each product's agent-run approval.
+ * Work orders live in Lakebase (medtech.work_orders) through the app backend; if the backend can't be
+ * reached (plain `npm run dev`), they stay in memory. Approvals are derived from the rows, so a reload
+ * keeps them. Lifting it
  * here lets an approval on the Agent tab show up at once on Work Orders, the
  * map and the Overview.
  */
@@ -26,7 +28,15 @@ interface Store {
   advance: (wo: string) => void
   /** back to a clean demo: no approvals, seed work orders, Command Center */
   resetDemo: () => void
+  /** where work orders are stored right now */
+  woStore: 'lakebase' | 'memory'
 }
+
+const post = (url: string, body: unknown) =>
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => {
+    if (!r.ok) throw new Error(String(r.status))
+    return r.json() as Promise<{ orders: WorkOrder[] }>
+  })
 
 const Ctx = createContext<Store | null>(null)
 
@@ -49,6 +59,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [approvedBy, setApprovedBy] = useState<Record<ProductId, boolean>>({ threadafix: false, bottova: false })
   const [focusLot, setFocusLot] = useState<string | null>(null)
   const [productId, setProductId] = useState<ProductId>('bottova')
+  const [woStore, setWoStore] = useState<'lakebase' | 'memory'>('memory')
+
+  // Load work orders from Lakebase; seed the table the first time; approvals follow the rows.
+  const applyRows = (rows: WorkOrder[]) => {
+    setWorkOrders(rows)
+    setApprovedBy(
+      Object.fromEntries(
+        PRODUCTS.map((p) => [p.id, p.run.plan.length > 0 && p.run.plan.every((x) => rows.some((r) => r.wo === x.wo))]),
+      ) as Record<ProductId, boolean>,
+    )
+  }
+  useEffect(() => {
+    fetch('/api/work-orders')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(async (d: { orders: WorkOrder[] }) => {
+        setWoStore('lakebase')
+        applyRows(d.orders.length ? d.orders : (await post('/api/work-orders/reset', { seed: SEED_WORK_ORDERS })).orders)
+      })
+      .catch(() => setWoStore('memory'))
+  }, [])
+  // Write-through to Lakebase; on failure keep the in-memory change and drop to memory mode.
+  const sync = (p: Promise<{ orders: WorkOrder[] }>) =>
+    p.then((d) => setWorkOrders(d.orders)).catch(() => setWoStore('memory'))
 
   // Keep the tab in sync with browser back/forward.
   useEffect(() => {
@@ -104,25 +137,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           product: productId,
         }))
         setWorkOrders((w) => [...created, ...w])
+        if (woStore === 'lakebase') sync(post('/api/work-orders', { orders: created }))
       },
       resetRun: () => {
         setApprovedBy((a) => ({ ...a, [productId]: false }))
         const ids = new Set(product.run.plan.map((p) => p.wo))
         setWorkOrders((w) => w.filter((o) => !ids.has(o.wo)))
+        if (woStore === 'lakebase') sync(post('/api/work-orders/delete', { ids: [...ids] }))
       },
       resetDemo: () => {
         setApprovedBy({ threadafix: false, bottova: false })
         setWorkOrders(SEED_WORK_ORDERS)
+        if (woStore === 'lakebase') sync(post('/api/work-orders/reset', { seed: SEED_WORK_ORDERS }))
         setFocusLot(null)
         setProductId('bottova')
         window.location.hash = 'home'
         setTab('home')
         window.scrollTo({ top: 0 })
       },
-      advance: (wo) =>
-        setWorkOrders((w) => w.map((o) => (o.wo === wo ? { ...o, status: NEXT[o.status] } : o))),
+      advance: (wo) => {
+        const cur = workOrders.find((o) => o.wo === wo)
+        setWorkOrders((w) => w.map((o) => (o.wo === wo ? { ...o, status: NEXT[o.status] } : o)))
+        if (cur && woStore === 'lakebase') sync(post(`/api/work-orders/${encodeURIComponent(wo)}/status`, { status: NEXT[cur.status] }))
+      },
+      woStore,
     }
-  }, [tab, workOrders, approvedBy, focusLot, productId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, workOrders, approvedBy, focusLot, productId, woStore])
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }

@@ -1,4 +1,5 @@
 fastapi
 uvicorn
 httpx
-databricks-sdk
+databricks-sdk>=0.81
+psycopg[binary]
