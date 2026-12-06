@@ -7,7 +7,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../shell/Icon'
 import { Modal } from './Modal'
 import { cx } from '../ui'
-import { FQ, STAGES } from '../medtech/data'
+import { AGENT_INFO, FQ, STAGES } from '../medtech/data'
+import { ToolPill } from '../medtech/ui'
 
 // ── Problem & Solution ───────────────────────────────────────────────────────
 // Two acts for a meeting room: the same five signals start scattered (problem),
@@ -257,6 +258,12 @@ export function OutcomeMapModal({ onClose }: { onClose: () => void }) {
 }
 
 // ── Data Flow ────────────────────────────────────────────────────────────────
+const DF_AGENTS = [
+  { name: 'Supply Chain Agent', model: 'GPT-5.4', does: 'Bottava Robot · recalls, spares, freight, surgeries at risk',
+    tools: AGENT_INFO.bottova.tools },
+  { name: 'Quality Agent', model: 'Gemini 3.8 Flash', does: 'Threadafix Sutures · line checks, plant sensors, weather',
+    tools: AGENT_INFO.threadafix.tools },
+]
 type Tone = 'src' | 'stream' | 'ext' | 'uc' | 'agent' | 'gw' | 'app'
 const TONE: Record<Tone, string> = {
   src: 'border-line bg-surface',
@@ -311,7 +318,7 @@ export function DataFlowModal({ onClose }: { onClose: () => void }) {
           <Box t="Suppliers" s="material lots · Certificates of Analysis (CoA)" />
           <Box tone="stream" t="Plant & device sensors" s="line telemetry · resin storage humidity · robot telemetry → Zerobus Ingest" />
           <Box tone="ext" t="Hospital partners" s="inventory · operating room (OR) schedules via Delta Sharing" />
-          <Box tone="ext" t="Outside world" s="news (search_news) · weather (check_weather · Open-Meteo)" />
+          <Box tone="ext" t="Outside world" s="freight news (system.ai.web_search) · weather (check_weather)" />
         </Col>
         <Arrow label="Lakeflow" />
         <Col title="Unity Catalog · one governed thread" className="flex-1">
@@ -338,19 +345,36 @@ export function DataFlowModal({ onClose }: { onClose: () => void }) {
           </div>
         </Col>
         <Arrow label="governed tools" />
-        <Col title="Agents" className="lg:w-[230px]">
-          <Box tone="agent" t="Quality Agent" s="smart manufacturing · line, plant sensors, weather · every 15 min" />
-          <Box tone="agent" t="Supply Chain Agent" s="end-to-end supply chain · suppliers, freight news, robots · every 15 min" />
-          <Box tone="gw" t="Built with LangChain · served on Model Serving" s="both agents use open-source frameworks, deployed as Databricks Model Serving endpoints" />
-          <Box tone="ext" t="Genie Agent" s="answers plain-English data questions over the Genie Ontology · both agents call it (e.g. “which lots used resin Lot-318?”) and so does the Ask Genie tab" />
-          <Box tone="uc" t="Shared by both agents" s="same Unity Catalog tables and permissions · trace_lineage · simulate_options · ask_genie" />
-          <Box tone="gw" t="Unity AI Gateway" s="large language model (LLM) + tool calls · guardrails · rate limits · inference tables" />
-          <Box tone="gw" t="MLflow" s="traces every run · evaluation" />
+        <Col title="Agents" className="lg:w-[260px]">
+          <div className="rounded-card border border-[#a855f7]/45 bg-[#a855f7]/[0.05] p-2.5">
+            <div className="flex items-baseline justify-between gap-2 px-1">
+              <span className="text-[12.5px] font-semibold text-ink">Model Serving</span>
+              <span className="text-[10.5px] text-ink-muted">built with LangChain</span>
+            </div>
+            <div className="mt-2 space-y-2">
+              {DF_AGENTS.map((a) => (
+                <div key={a.name} className="rounded-tile border border-accent-border bg-accent-tint px-3 py-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-ink">{a.name}</span>
+                    <span className="text-[10.5px] text-ink-muted">{a.model}</span>
+                  </div>
+                  <div className="mt-0.5 text-[11.5px] leading-snug text-ink-muted">{a.does}</div>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {a.tools.map((t) => (
+                      <ToolPill key={t.name} type={t.type} name={t.name} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Box tone="gw" t="Unity AI Gateway" s="one governed model service per agent · rate limits · fallbacks · inference tables" />
+          <Box tone="gw" t="MLflow" s="traces every run to Unity Catalog · evaluation" />
         </Col>
         <Arrow label="approve" />
         <Col title="People & actions" className="lg:w-[200px]">
-          <Box tone="app" t="Databricks App" s="this app: thread · network · agent run · calls Lakebase directly for work orders" />
-          <Box tone="app" t="Ask Genie tab" s="people ask the same Genie Agent in plain English" />
+          <Box tone="app" t="Databricks App" s="this app: thread · network · streams both agents live" />
+          <Box tone="app" t="Ask Genie" s="people ask the Genie space in plain English, over the same tables" />
           <Box t="Supply chain & quality leads" s="review · approve · own the fix" />
         </Col>
       </div>
