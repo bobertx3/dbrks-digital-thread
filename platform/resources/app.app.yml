@@ -1,0 +1,15 @@
+resources:
+  apps:
+    medtech_thread_app:
+      name: medtech-digital-thread
+      description: Medtech Digital Thread Intelligence - the presenter app; its Agent tab streams the two real agents.
+      source_code_path: ../src/app_server
+      resources:
+        - name: supply-chain-agent
+          serving_endpoint:
+            name: agents_${var.catalog}-${var.schema}-supply_chain_agent
+            permission: CAN_QUERY
+        - name: quality-agent
+          serving_endpoint:
+            name: agents_${var.catalog}-${var.schema}-quality_agent
+            permission: CAN_QUERY

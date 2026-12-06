@@ -1,0 +1,20 @@
+lot_id,line_id,plant,resin_lot_id,units,made_day_offset,resin_viscosity_dl_g,barb_depth_mm,tensile_strength_n,status
+Lot-873,Line 1,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-6,1.61,0.18,24.7,Shipped
+Lot-874,Line 2,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-6,1.61,0.17,24.4,Shipped
+Lot-875,Line 3,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-6,1.56,0.19,23.6,Shipped
+Lot-876,Line 1,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-5,1.62,0.18,25.0,Shipped
+Lot-877,Line 2,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-5,1.6,0.18,23.5,Shipped
+Lot-878,Line 3,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-5,1.61,0.17,24.1,Shipped
+Lot-879,Line 1,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-4,1.59,0.19,24.6,Shipped
+Lot-880,Line 2,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-4,1.6,0.18,24.1,Shipped
+Lot-881,Line 3,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-4,1.59,0.18,24.2,Shipped
+Lot-882,Line 1,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-3,1.6,0.19,24.8,Shipped
+Lot-883,Line 2,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-3,1.55,0.18,24.5,Shipped
+Lot-884,Line 3,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-3,1.55,0.18,23.5,Shipped
+Lot-885,Line 1,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-2,1.57,0.17,25.3,Shipped
+Lot-886,Line 2,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-2,1.55,0.17,23.8,Shipped
+Lot-887,Line 3,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-2,1.61,0.19,24.4,Shipped
+Lot-888,Line 1,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-1,1.62,0.18,23.9,Released
+Lot-889,Line 2,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-1,1.58,0.17,23.4,Released
+Lot-890,Line 3,"Plant 03 · San Lorenzo, PR",Lot-309,2400,-1,1.6,0.19,23.9,Released
+Lot-891,Line 3,"Plant 03 · San Lorenzo, PR",Lot-318,2400,0,1.38,0.24,19.0,Weak sutures

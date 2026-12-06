@@ -1,0 +1,187 @@
+robot_id,serial_number,position,part_number,lot_id,build_plant,built_day_offset,installed_hospital_id,robot_status
+R-01,BTV-0001,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-492,H-09,In service
+R-01,BTV-0001,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-492,H-09,In service
+R-01,BTV-0001,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-492,H-09,In service
+R-01,BTV-0001,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-492,H-09,In service
+R-01,BTV-0001,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-492,H-09,In service
+R-01,BTV-0001,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-492,H-09,In service
+R-02,BTV-0002,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-484,H-16,In service
+R-02,BTV-0002,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-484,H-16,In service
+R-02,BTV-0002,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-484,H-16,In service
+R-02,BTV-0002,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-484,H-16,In service
+R-02,BTV-0002,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-484,H-16,In service
+R-02,BTV-0002,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-484,H-16,In service
+R-03,BTV-0003,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-476,H-04,In service
+R-03,BTV-0003,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-476,H-04,In service
+R-03,BTV-0003,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-476,H-04,In service
+R-03,BTV-0003,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-476,H-04,In service
+R-03,BTV-0003,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-476,H-04,In service
+R-03,BTV-0003,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-476,H-04,In service
+R-04,BTV-0004,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-468,H-11,In service
+R-04,BTV-0004,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-468,H-11,In service
+R-04,BTV-0004,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-468,H-11,In service
+R-04,BTV-0004,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-468,H-11,In service
+R-04,BTV-0004,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-468,H-11,In service
+R-04,BTV-0004,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-468,H-11,In service
+R-05,BTV-0005,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-460,H-18,In service
+R-05,BTV-0005,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-460,H-18,In service
+R-05,BTV-0005,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-460,H-18,In service
+R-05,BTV-0005,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-460,H-18,In service
+R-05,BTV-0005,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-460,H-18,In service
+R-05,BTV-0005,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-460,H-18,In service
+R-06,BTV-0006,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-452,H-06,In service
+R-06,BTV-0006,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-452,H-06,In service
+R-06,BTV-0006,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-452,H-06,In service
+R-06,BTV-0006,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-452,H-06,In service
+R-06,BTV-0006,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-452,H-06,In service
+R-06,BTV-0006,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-452,H-06,In service
+R-07,BTV-0007,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-444,H-13,In service
+R-07,BTV-0007,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-444,H-13,In service
+R-07,BTV-0007,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-444,H-13,In service
+R-07,BTV-0007,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-444,H-13,In service
+R-07,BTV-0007,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-444,H-13,In service
+R-07,BTV-0007,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-444,H-13,In service
+R-08,BTV-0008,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-436,H-20,In service
+R-08,BTV-0008,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-436,H-20,In service
+R-08,BTV-0008,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-436,H-20,In service
+R-08,BTV-0008,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-436,H-20,In service
+R-08,BTV-0008,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-436,H-20,In service
+R-08,BTV-0008,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-436,H-20,In service
+R-09,BTV-0009,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-428,H-08,In service
+R-09,BTV-0009,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-428,H-08,In service
+R-09,BTV-0009,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-428,H-08,In service
+R-09,BTV-0009,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-428,H-08,In service
+R-09,BTV-0009,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-428,H-08,In service
+R-09,BTV-0009,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-428,H-08,In service
+R-10,BTV-0010,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-420,H-15,In service
+R-10,BTV-0010,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-420,H-15,In service
+R-10,BTV-0010,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-420,H-15,In service
+R-10,BTV-0010,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-420,H-15,In service
+R-10,BTV-0010,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-420,H-15,In service
+R-10,BTV-0010,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-420,H-15,In service
+R-11,BTV-0011,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-412,H-03,In service
+R-11,BTV-0011,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-412,H-03,In service
+R-11,BTV-0011,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-412,H-03,In service
+R-11,BTV-0011,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-412,H-03,In service
+R-11,BTV-0011,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-412,H-03,In service
+R-11,BTV-0011,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-412,H-03,In service
+R-12,BTV-0012,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-404,H-10,In service
+R-12,BTV-0012,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-404,H-10,In service
+R-12,BTV-0012,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-404,H-10,In service
+R-12,BTV-0012,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-404,H-10,In service
+R-12,BTV-0012,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-404,H-10,In service
+R-12,BTV-0012,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-404,H-10,In service
+R-13,BTV-0013,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-396,H-17,In service
+R-13,BTV-0013,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-396,H-17,In service
+R-13,BTV-0013,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-396,H-17,In service
+R-13,BTV-0013,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-396,H-17,In service
+R-13,BTV-0013,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-396,H-17,In service
+R-13,BTV-0013,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-396,H-17,In service
+R-14,BTV-0014,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-388,H-05,In service
+R-14,BTV-0014,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-388,H-05,In service
+R-14,BTV-0014,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-388,H-05,In service
+R-14,BTV-0014,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-388,H-05,In service
+R-14,BTV-0014,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-388,H-05,In service
+R-14,BTV-0014,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-388,H-05,In service
+R-15,BTV-0015,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-380,H-12,In service
+R-15,BTV-0015,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-380,H-12,In service
+R-15,BTV-0015,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-380,H-12,In service
+R-15,BTV-0015,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-380,H-12,In service
+R-15,BTV-0015,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-380,H-12,In service
+R-15,BTV-0015,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-380,H-12,In service
+R-16,BTV-0016,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-372,H-19,In service
+R-16,BTV-0016,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-372,H-19,In service
+R-16,BTV-0016,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-372,H-19,In service
+R-16,BTV-0016,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-372,H-19,In service
+R-16,BTV-0016,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-372,H-19,In service
+R-16,BTV-0016,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-372,H-19,In service
+R-17,BTV-0017,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-364,H-01,In service
+R-17,BTV-0017,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-364,H-01,In service
+R-17,BTV-0017,Arm 3,VX-40,Lot-552,Plant 07 · Cork,-364,H-01,In service
+R-17,BTV-0017,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-364,H-01,In service
+R-17,BTV-0017,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-364,H-01,In service
+R-17,BTV-0017,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-364,H-01,In service
+R-18,BTV-0018,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-356,H-14,In service
+R-18,BTV-0018,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-356,H-14,In service
+R-18,BTV-0018,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-356,H-14,In service
+R-18,BTV-0018,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-356,H-14,In service
+R-18,BTV-0018,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-356,H-14,In service
+R-18,BTV-0018,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-356,H-14,In service
+R-19,BTV-0019,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-348,H-02,In service
+R-19,BTV-0019,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-348,H-02,In service
+R-19,BTV-0019,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-348,H-02,In service
+R-19,BTV-0019,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-348,H-02,In service
+R-19,BTV-0019,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-348,H-02,In service
+R-19,BTV-0019,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-348,H-02,In service
+R-20,BTV-0020,Arm 1,VX-40,Lot-548,Plant 07 · Cork,-340,H-09,In service
+R-20,BTV-0020,Arm 2,VX-40,Lot-548,Plant 07 · Cork,-340,H-09,In service
+R-20,BTV-0020,Arm 3,VX-40,Lot-548,Plant 07 · Cork,-340,H-09,In service
+R-20,BTV-0020,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-340,H-09,In service
+R-20,BTV-0020,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-340,H-09,In service
+R-20,BTV-0020,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-340,H-09,In service
+R-21,BTV-0021,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-332,H-16,In service
+R-21,BTV-0021,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-332,H-16,In service
+R-21,BTV-0021,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-332,H-16,In service
+R-21,BTV-0021,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-332,H-16,In service
+R-21,BTV-0021,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-332,H-16,In service
+R-21,BTV-0021,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-332,H-16,In service
+R-22,BTV-0022,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-324,H-04,In service
+R-22,BTV-0022,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-324,H-04,In service
+R-22,BTV-0022,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-324,H-04,In service
+R-22,BTV-0022,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-324,H-04,In service
+R-22,BTV-0022,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-324,H-04,In service
+R-22,BTV-0022,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-324,H-04,In service
+R-23,BTV-0023,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-316,H-11,In service
+R-23,BTV-0023,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-316,H-11,In service
+R-23,BTV-0023,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-316,H-11,In service
+R-23,BTV-0023,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-316,H-11,In service
+R-23,BTV-0023,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-316,H-11,In service
+R-23,BTV-0023,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-316,H-11,In service
+R-24,BTV-0024,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-308,H-18,In service
+R-24,BTV-0024,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-308,H-18,In service
+R-24,BTV-0024,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-308,H-18,In service
+R-24,BTV-0024,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-308,H-18,In service
+R-24,BTV-0024,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-308,H-18,In service
+R-24,BTV-0024,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-308,H-18,In service
+R-25,BTV-0025,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-300,H-06,In service
+R-25,BTV-0025,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-300,H-06,In service
+R-25,BTV-0025,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-300,H-06,In service
+R-25,BTV-0025,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-300,H-06,In service
+R-25,BTV-0025,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-300,H-06,In service
+R-25,BTV-0025,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-300,H-06,In service
+R-26,BTV-0026,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-292,H-13,In service
+R-26,BTV-0026,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-292,H-13,In service
+R-26,BTV-0026,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-292,H-13,In service
+R-26,BTV-0026,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-292,H-13,In service
+R-26,BTV-0026,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-292,H-13,In service
+R-26,BTV-0026,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-292,H-13,In service
+R-27,BTV-0027,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-284,H-20,In service
+R-27,BTV-0027,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-284,H-20,In service
+R-27,BTV-0027,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-284,H-20,In service
+R-27,BTV-0027,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-284,H-20,In service
+R-27,BTV-0027,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-284,H-20,In service
+R-27,BTV-0027,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-284,H-20,In service
+R-28,BTV-0028,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-276,H-08,In service
+R-28,BTV-0028,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-276,H-08,In service
+R-28,BTV-0028,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-276,H-08,In service
+R-28,BTV-0028,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-276,H-08,In service
+R-28,BTV-0028,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-276,H-08,In service
+R-28,BTV-0028,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-276,H-08,In service
+R-29,BTV-0029,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-268,H-15,In service
+R-29,BTV-0029,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-268,H-15,In service
+R-29,BTV-0029,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-268,H-15,In service
+R-29,BTV-0029,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-268,H-15,In service
+R-29,BTV-0029,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-268,H-15,In service
+R-29,BTV-0029,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-268,H-15,In service
+R-30,BTV-0030,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-260,H-03,In service
+R-30,BTV-0030,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-260,H-03,In service
+R-30,BTV-0030,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-260,H-03,In service
+R-30,BTV-0030,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-260,H-03,In service
+R-30,BTV-0030,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-260,H-03,In service
+R-30,BTV-0030,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-260,H-03,In service
+R-31,BTV-0031,Arm 1,VX-40,Lot-561,Plant 07 · Cork,-252,H-10,In service
+R-31,BTV-0031,Arm 2,VX-40,Lot-561,Plant 07 · Cork,-252,H-10,In service
+R-31,BTV-0031,Arm 3,VX-40,Lot-561,Plant 07 · Cork,-252,H-10,In service
+R-31,BTV-0031,Camera,CAM-4K,Lot-C12,Plant 07 · Cork,-252,H-10,In service
+R-31,BTV-0031,Drive,DRV-2,Lot-D07,Plant 07 · Cork,-252,H-10,In service
+R-31,BTV-0031,Energy,ENG-1,Lot-E03,Plant 07 · Cork,-252,H-10,In service

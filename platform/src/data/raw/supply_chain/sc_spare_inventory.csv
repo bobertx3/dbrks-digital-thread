@@ -1,0 +1,9 @@
+site_id,site_name,city,country,latitude,longitude,part_number,qty_on_hand,condition,ship_mode,route,transit_days,freight_cost_usd
+S-PEN,Voltaro plant,Penang,Malaysia,5.4141,100.3288,VX-40,40,New,Ocean,Penang → Cape of Good Hope → Chicago,36,1800
+S-CAM,Bottava service center,Campinas,Brazil,-22.9099,-47.0626,VX-40,6,Certified spare,Air,Campinas → Chicago (air),2,9000
+S-CHI,Chicago field depot,Chicago,USA,41.8781,-87.6298,VX-40,0,Certified spare,Ground,Local,0,0
+S-MEM,Memphis DC,Memphis,USA,35.1495,-90.049,VX-40,0,Certified spare,Ground,Memphis → Chicago (truck),1,600
+S-COR,Plant 07,Cork,Ireland,51.8985,-8.4756,VX-40,0,New,Air,Cork → Chicago (air),3,7000
+S-CAM,Bottava service center,Campinas,Brazil,-22.9099,-47.0626,CAM-4K,2,Certified spare,Air,Campinas → Chicago (air),2,9000
+S-P03,Plant 03 resin storage,San Lorenzo,Puerto Rico,18.1897,-65.961,PDO-R,300,Quarantined,Ground,On site,0,0
+S-KES,Kestrel Polymers,Wilmington,USA,39.7391,-75.5398,PDO-R,1600,New,Air,Wilmington → San Juan (air),2,4000

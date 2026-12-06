@@ -1,0 +1,54 @@
+resources:
+  jobs:
+    medtech_thread_setup:
+      name: medtech-digital-thread-setup
+      description: >-
+        Lands the sample data by domain (bronze → silver), builds the gold metric views, and creates the
+        agent's Unity Catalog function tools. Small and repeatable: dates are relative to today.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        # ── bronze → silver, one task per data domain (run in parallel) ──
+        - task_key: supply_chain
+          environment_key: default
+          notebook_task: { notebook_path: ../src/domains/supply_chain.py }
+        - task_key: manufacturing
+          environment_key: default
+          notebook_task: { notebook_path: ../src/domains/manufacturing.py }
+        - task_key: distribution
+          environment_key: default
+          notebook_task: { notebook_path: ../src/domains/distribution.py }
+        - task_key: clinical
+          environment_key: default
+          notebook_task: { notebook_path: ../src/domains/clinical.py }
+        - task_key: quality
+          environment_key: default
+          notebook_task: { notebook_path: ../src/domains/quality.py }
+        # ── gold: one metric view per domain ──
+        - task_key: gold_metric_views
+          depends_on: [{ task_key: supply_chain }, { task_key: manufacturing }, { task_key: distribution }, { task_key: clinical }, { task_key: quality }]
+          environment_key: default
+          notebook_task:
+            notebook_path: ../src/apply_sql.py
+            base_parameters: { warehouse_id: "${var.warehouse_id}", folder: gold, pattern: "*.metric_view.sql" }
+        # ── the agent's governed tools ──
+        - task_key: agent_uc_functions
+          depends_on: [{ task_key: gold_metric_views }]
+          environment_key: default
+          notebook_task:
+            notebook_path: ../src/apply_sql.py
+            base_parameters: { warehouse_id: "${var.warehouse_id}", folder: agent, pattern: uc_functions.sql }
+        # ── fail the run if the data no longer tells the scenario story ──
+        - task_key: validate_narrative
+          depends_on: [{ task_key: agent_uc_functions }]
+          environment_key: default
+          notebook_task:
+            notebook_path: ../src/validate/validate_narrative.py
+            base_parameters: { warehouse_id: "${var.warehouse_id}" }

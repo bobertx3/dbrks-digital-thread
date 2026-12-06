@@ -1,0 +1,21 @@
+shipment_id,lot_id,product,mode,origin,destination,ship_day_offset,transit_days,status,note
+SH-9001,Lot-891,Threadafix Sutures,Truck,"Plant 03 · San Lorenzo, PR",Memphis DC,1,3,Scheduled,Fills 3 hospitals
+SH-9002,Lot-570,Bottava Robot,Ocean,"Penang, Malaysia",Chicago field depot,-1,36,In transit,Rerouted around the Cape of Good Hope
+SH-9003,Lot-873,Threadafix Sutures,Truck,Memphis DC,Memphis Community Hospital 32,-5,2,Delivered,
+SH-9004,Lot-874,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 36,-5,2,Delivered,
+SH-9005,Lot-875,Threadafix Sutures,Truck,Memphis DC,Memphis Community Hospital 33,-5,2,Delivered,
+SH-9006,Lot-876,Threadafix Sutures,Truck,Memphis DC,Jackson Community Hospital 34,-4,2,Delivered,
+SH-9007,Lot-877,Threadafix Sutures,Truck,Memphis DC,Louisville Community Hospital 29,-4,2,Delivered,
+SH-9008,Lot-878,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 30,-4,2,Delivered,
+SH-9009,Lot-879,Threadafix Sutures,Truck,Memphis DC,Birmingham Community Hospital 35,-3,2,Delivered,
+SH-9010,Lot-880,Threadafix Sutures,Truck,Memphis DC,Jackson Community Hospital 26,-3,2,Delivered,
+SH-9011,Lot-881,Threadafix Sutures,Truck,Memphis DC,Jackson Community Hospital 34,-3,2,Delivered,
+SH-9012,Lot-882,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 27,-2,2,In transit,
+SH-9013,Lot-883,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 27,-2,2,In transit,
+SH-9014,Lot-884,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 27,-2,2,In transit,
+SH-9015,Lot-885,Threadafix Sutures,Truck,Memphis DC,Memphis Community Hospital 32,-1,2,In transit,
+SH-9016,Lot-886,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 27,-1,2,In transit,
+SH-9017,Lot-887,Threadafix Sutures,Truck,Memphis DC,Dallas Community Hospital 28,-1,2,In transit,
+SH-9018,Lot-C12,Bottava Robot,Air,"Campinas, Brazil",Chicago field depot,-33,2,Delivered,Camera spare
+SH-9019,Lot-C12,Bottava Robot,Air,"Campinas, Brazil",Chicago field depot,-39,2,Delivered,Camera spare
+SH-9020,Lot-C12,Bottava Robot,Air,"Campinas, Brazil",Chicago field depot,-52,2,Delivered,Camera spare

@@ -1,239 +1,281 @@
-# Threadafix — Digital Thread Manufacturing Intelligence
+# Medtech Digital Thread Intelligence
 
-![Threadafix Intelligence - Digital Thread ](docs/threadafix-app-ui.png)
+![Command Center](images/01-command-center.png)
 
+A demo of one governed digital thread on Databricks that connects five stages for every product:
+**Supply → Manufacturing → Distribution → Clinical → Quality**. Two agents watch the thread, find a
+problem early, and propose a fix. A named person approves every action.
 
-**A Digital Thread Agentic Application by Jackson & Jackson**, built on Databricks.
+| Product | What goes wrong | What the agent recommends |
+|---|---|---|
+| **Bottava Robot** (surgical robot) | A supplier recalls VX-40 motor Lot-552. Only Robot 17, arm 3, at Lakeshore Medical Center in Chicago carries it, and 38 surgeries are booked in the next 2 weeks. The first is in 3 days. Ocean freight from Penang takes about 36 days because ships are going around the Cape of Good Hope. | **Supply Chain Agent:** fly a certified spare from Campinas, Brazil (2 days, $9K, no surgery cancelled). Needs approval from the Service Logistics Lead. |
+| **Threadafix Sutures** (barbed sutures, Plant 03, Puerto Rico) | A tropical storm tripped the dehumidifier 2 days ago. Resin storage humidity hit 64%, and resin Lot-318 lost viscosity. Line 3's Lot-891 has deep barbs and fails tensile strength. It is due to ship to the Memphis distribution center (DC) tomorrow. | **Quality Agent:** pause Line 3, hold Lot-891 and fix the dehumidifier ($31K, no weak sutures shipped). Needs approval from the Plant 03 Quality Lead. |
 
-Threadafix is a manufacturing cockpit for barbed-suture production. It stitches every stage of a
-lot's life — resin receipt → extrusion → barbing → welding → inspection → packaging → disposition —
-into one connected, traceable record (the *digital thread*), then layers an ML risk model and a
-governed natural-language interface on top so anyone can trace a defect back to what caused it.
+> **Demo only. All data is synthetic.** The weather and the options simulator are hard-coded, so the story
+> plays the same way every time; freight news comes from a live web search. All times are relative
+> ("in 3 days", "2 days ago").
 
-> **The throughline:** Threadafix scrap runs $4.0M/yr. Two failure modes are driven by one variable
-> pulling in opposite directions — so it's invisible in aggregate. Modeled per-mode, $1.9M of it is
-> preventable with a spec change and a scheduling rule, no capital equipment.
-
-> ⚠️ **Demo application — all data is synthetic.** No real product, patient, or manufacturing data.
-> Every capability shown maps to a shipping Databricks feature.
-
----
-
-## What it does
-
-A single-screen cockpit organized as three layers — **Twin → Thread → Agent**:
-
-| Layer | What you see |
-|-------|--------------|
-| **① Digital Twin** | The live production line: six process stages with real-time sensor readings vs. spec, alarm/watch/running states, and a telemetry view. |
-| **② Digital Thread** | Pick any lot and its full genealogy unfolds — spec-vs-actual at every stage, an **interactive Sankey lineage** (resin + equipment → process stages → product lot → disposition, with shared-resin / shared-equipment "blast radius" branches), a **"Run RCA"** replay, and **compare-to-good-lot**. |
-| **③ Agent** | Per-lot ML risk scoring (SHAP), recommended preventive actions with human-in-the-loop lot actions (write-back to Lakebase), and **Ask Genie** — governed natural-language Q&A over the gold tables. |
-
-Explainer modals cover **The Value of Digital Thread**, **SHAP analysis**, the **data flow**, and the
-**Databricks Data + AI stack** the app is built on.
+The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-thread-solution-brief.pdf).
 
 ---
 
-## Use case walkthrough
+## What is in the repo
 
-The use case is **manufacturing root-cause analysis**: turning a lot-level digital thread into a
-finding the plant can act on, then applying that insight forward to lots that haven't run yet. The
-main talking points, in order:
-
-### 1. The cost problem
-
-Threadafix scrap and yield loss run **$4.0M/year**. The long-standing assumption is that it's an
-equipment problem — the barbing and loop-weld stations fail, so the fix is capital. The ROI bridge
-frames the opposite: two levers — a resin spec change and a weld-dwell rule — recover **$1.9M** of it
-with **no capital equipment**. Every figure carries its own basis; it's a simulation over 536
-historical lots, not a round number.
-
-### 2. The finding (the heart of it)
-
-- **Low** resin intrinsic viscosity → **barbing** failures (resin too soft, the barb tears).
-- **High** viscosity → **loop-weld** failures (resin too stiff, the weld doesn't fuse).
-
-Plotted against *total* failures, viscosity shows a correlation of roughly **zero** — it ranks 31st of
-47 features and gets dropped, correctly, on that evidence. Split by failure mode, the two effects run
-in opposite directions and cross inside the acceptance window, so **they cancel in aggregate** — which
-is why years of correlation heatmaps saw nothing. Modeled per mode with SHAP, viscosity ranks **#1**
-(the top two features carry ~63% of the model's explanatory power). Narrowing the incoming window to
-the bottom of the combined U-curve takes nonconformance from **10.7% to 5.5%**. This requires
-per-failure-mode models and SHAP — the difference between a data platform and an AI platform, not
-something a single dashboard could have surfaced.
-
-### 3. The agent acts (forward-looking)
-
-The same insight, applied to lots that haven't run yet. Selecting an at-risk lot shows the process
-twin: resin is accepted at station 1, but the failure surfaces at station 4–5 — weeks later, in a
-different department — which is why a station-by-station review never connected them. **Run RCA**
-streams a fixed, fully-logged tool sequence (pull the lot's features → check the incoming CoA → score
-→ attribute the risk → find comparable historical lots) and lands a recommendation: cut weld dwell
-into the **lower validated range** — so no change control is needed — dropping the predicted risk.
-Then it **stops** and routes to a named process engineer. **The agent recommends; a human
-dispositions.** In a regulated plant, that distinction is the whole point.
-
-Guardrails are visible in the queue: a lot missing a CoA moisture value is **refused** rather than
-scored on an imputed number, and a lot with out-of-spec resin is escalated to material review / change
-control rather than handed a parameter workaround.
-
-### 4. Anyone can ask (governed Q&A)
-
-**Ask Genie** answers plain-English questions over the governed gold tables, shows the SQL it wrote so
-it's checkable, and runs as the signed-in user so Unity Catalog permissions still apply. Genie is for
-open-ended exploration; the agent is a fixed, auditable workflow — a regulated line wants both, not
-free-form natural language deciding a preventive action.
-
-### 5. Why the digital thread is the point
-
-The finding required joining a supplier CoA attribute to a failure recorded weeks later at a specific
-station — **no single source system holds both.** One wide, lot-level feature table is what makes it
-possible, and it is the reusable asset: the next product family starts from the same table and the
-same playbook, not from scratch.
-
-### Common questions
-
-| Question | Answer |
-|----------|--------|
-| Is the $1.9M real? | Modeled over 536 historical lots and labeled as a projection throughout; the $4M is the customer-stated figure. Confirming the actual failure-mode split would let it be rebuilt on plant numbers. |
-| Why hasn't this been found before? | Nothing was done wrong — correlation genuinely cannot see a symmetric U-shape. The tooling had to change, not the people. |
-| Does the agent make decisions? | No. It recommends inside the validated range and routes to a named human; everything is written to an audit table. RCA stays a retrospective CAPA activity. |
-| What about existing PLM (PTC / Siemens)? | They remain sources. Governing the thread one layer down avoids locking the program into a single PLM vendor. |
-| How long does the analysis take? | Weeks, not years, once the wide lot-level table exists — building that table is the real investment. |
-
-Two details are deliberately **not over-claimed** and remain open questions (see `PLAN.md`): the
-viscosity unit (assumed intrinsic viscosity, dL/g) and what the *automated blast* station does.
+| Folder | What it is |
+|---|---|
+| `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents; if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
+| `platform/` | The Databricks build, deployed as one Databricks Asset Bundle (DAB): data, gold metric views, agent tools, two Unity AI Gateway model services, two LangChain agents, the Databricks App backend (`src/app_server`), an AI/BI dashboard, a Genie space and the tests. |
+| `images/` | Screenshots used here and in the solution brief |
+| `inputs/`, `estimates/` | Discovery notes and the cost estimate the demo was shaped from |
 
 ---
 
 ## Architecture
 
-![Threadafix data-flow architecture: ingest → governed lakehouse → agents act on the Gold data & call the model → this app](docs/architecture.png)
+### The whole solution
 
+```mermaid
+flowchart LR
+  subgraph SRC["Source systems (synthetic CSVs)"]
+    S1["Supplier and recall data (SAP)"]
+    S2["Build records and line sensors (MES)"]
+    S3["Shipments"]
+    S4["Surgery schedules"]
+    S5["Quality events (QMS)"]
+  end
 
-*Ingest → governed lakehouse (Unity Catalog medallion + MLOps) → agents act on the Gold data & call the
-registered RCA model → this app. Everything converges at **Gold — one row per lot**, so every deviation
-is computable across the whole lot population.*
+  subgraph UC["Unity Catalog · bldemos.medtech_digital_thread"]
+    B["Bronze<br/>*_bronze"] --> SV["Silver<br/>*_silver<br/>primary keys"]
+    SV --> G["Gold<br/>6 metric views"]
+    SV --> F["UC functions<br/>(agent tools)"]
+    TR["Trace tables<br/>*_traces"]
+  end
 
+  subgraph AI["AI · each agent is its own set of governed assets"]
+    SA["Supply Chain Agent<br/>Model Serving"] --> GS["supply_chain_llm<br/>→ OpenAI GPT-5.4"]
+    QA["Quality Agent<br/>Model Serving"] --> GQ["quality_llm<br/>→ Gemini 3.8 Flash"]
+    WS["system.ai.web_search<br/>(MCP)"]
+    MK["Python tools<br/>check_weather · simulate_options"]
+  end
+
+  APP["Databricks App<br/>streams both agents"]
+
+  subgraph BI["AI/BI"]
+    D["Dashboard"]
+    GN["Genie space"]
+  end
+
+  SRC --> B
+  G --> D
+  G --> GN
+  SV --> GN
+  SA --> F
+  QA --> F
+  SA --> WS
+  SA --> MK
+  QA --> MK
+  SA -. MLflow .-> TR
+  QA -. MLflow .-> TR
+  APP --> SA
+  APP --> QA
+  APP --> P(["Recommendation<br/>+ named approver"])
 ```
-scripts/generate_*.py ──► mock/*.json ──► scripts/load_uc.py ──► bldemos.digital_thread (Delta gold)
-  (deterministic, checked in)               (bronze→silver→gold, UC lineage)          │
-                                                                                       ▼
-                       Databricks App (FastAPI + React/Vite)  ◄── Lakebase synced tables
-                         ├─ /api/*  ── Lakebase Postgres (public.lots, public.lot_thread)
-                         ├─ Ask Genie ── Genie space "Threadafix Digital Thread" (on-behalf-of user)
-                         └─ serves the built SPA (deploy/dist)
+
+### Bronze → silver → gold, by data domain
+
+Tables are prefixed by domain: `sc_` supply chain, `mf_` manufacturing, `ds_` distribution, `cl_` clinical
+and `qa_` quality. The gold metric views join across domains, so Unity Catalog lineage shows the thread
+end to end.
+
+```mermaid
+flowchart LR
+  subgraph Supply
+    a1[sc_component_lots] --> a2[sc_component_lots_silver]
+    b1[sc_spare_inventory] --> b2[sc_spare_inventory_silver]
+  end
+  subgraph Manufacturing
+    c1[mf_robot_builds] --> c2[mf_robot_builds_silver]
+    d1[mf_suture_lots] --> d2[mf_suture_lots_silver]
+    e1[mf_plant_sensors] --> e2[mf_plant_sensors_silver]
+  end
+  subgraph Distribution
+    f1[ds_shipments] --> f2[ds_shipments_silver]
+  end
+  subgraph Clinical
+    g1[cl_procedures] --> g2[cl_procedures_silver]
+  end
+  subgraph Quality
+    h1[qa_quality_events] --> h2[qa_quality_events_silver]
+  end
+
+  a2 & c2 --> M1[[sc_recall_exposure_metrics]]
+  g2 & c2 & a2 --> M2[[cl_surgery_risk_metrics]]
+  d2 & a2 --> M3[[mf_line_quality_metrics]]
+  e2 --> M4[[mf_plant_environment_metrics]]
+  f2 --> M5[[ds_shipment_metrics]]
+  h2 --> M6[[qa_quality_event_metrics]]
 ```
 
-- **Data** is 100% synthetic and **in this repo** (`mock/*.json`, git-tracked), generated
-  deterministically by `scripts/generate_mock.py` / `generate_thread.py`.
-- **`scripts/load_uc.py`** builds a bronze→silver→gold medallion in `bldemos.digital_thread` so Unity
-  Catalog captures full table/column lineage.
-- The **gold tables** are synced into **Lakebase Postgres** as `public.lots` / `public.lot_thread`
-  (the app's low-latency read path); the app's write-backs (lot actions) go to a Lakebase table.
-- **Ask Genie** runs against a Genie space over the gold tables, on-behalf-of the signed-in user.
-- The app itself is a **FastAPI backend** (`deploy/server.py`) serving a **React/Vite SPA**.
+Bronze tables are named `<table>_bronze`. The diagram drops the suffix to save space.
+
+### The setup job
+
+`medtech-digital-thread-setup` runs the five domains in parallel, then builds gold, then the agent tools,
+then checks that the data still tells the story. The run takes about 2 minutes on serverless.
+
+```mermaid
+flowchart LR
+  sc[supply_chain] & mf[manufacturing] & ds[distribution] & cl[clinical] & qa[quality] --> gold[gold_metric_views]
+  gold --> fn[agent_uc_functions]
+  fn --> v[validate_narrative<br/>23 story checks]
+```
+
+### Two agents, each with its own model
+
+Each agent is its own set of Unity Catalog assets: an AI Gateway model service, a registered model, a
+serving endpoint and an MLflow experiment whose traces land in its own tables.
+
+| | Supply Chain Agent (Bottava) | Quality Agent (Threadafix) |
+|---|---|---|
+| Model | **OpenAI GPT-5.4** via `supply_chain_llm` | **Google Gemini 3.8 Flash** via `quality_llm` |
+| Why | Orchestration: three lookups at once (one a live web search), then a choice between options that are already costed. Fast, reliable tool calling matters most. | Step-by-step math: readings against spec, hours of humidity against the viscosity drop, scrap against recall cost, answered while the line is still running. |
+| Tools | `recall_briefing` (UC) · `web_search` (MCP) · `simulate_options` · follow-ups: `get_surgeries`, `get_spare_inventory` | `lot_briefing` (UC) · `check_weather` · `simulate_options` · follow-ups: `check_line_spec`, `plant_sensors` |
+| Endpoint | `agents_bldemos-medtech_digital_thread-supply_chain_agent` | `agents_bldemos-medtech_digital_thread-quality_agent` |
+| Traces | `supply_chain_agent_traces` | `quality_agent_traces` |
+| Typical run | ~11 s (the live web search is ~8 s of it) | ~6 s |
+
+### How an agent answers: two rounds
+
+A **round** is one model call plus the tools it asks for. The one-call briefing functions let each story
+finish in two rounds: the model asks for all three tools at once, they run in parallel, and the model writes
+the answer.
+
+```mermaid
+sequenceDiagram
+  actor U as Presenter
+  participant APP as Databricks App
+  participant A as Supply Chain Agent<br/>(Model Serving)
+  participant G as supply_chain_llm<br/>(GPT-5.4)
+  participant T as Tools
+  Note over APP,A: the run starts when the Agent tab opens
+  APP->>A: "A supplier recalled a motor lot. What is at risk?"
+  A->>G: round 1: plan
+  G-->>A: call 3 tools
+  par in parallel
+    A->>T: recall_briefing() (UC function, ~1 s)
+    A->>T: web_search("Asia to US ocean freight…") (MCP, ~8 s)
+    A->>T: simulate_options("robot_recall") (~1 s)
+  end
+  T-->>A: results
+  A->>G: round 2: write the answer
+  G-->>APP: answer, streamed word by word
+  APP-->>U: tool cards, then the finding and the approval
+```
+
+The app backend relays every tool call, result and answer word to the browser as Server-Sent Events, with
+real timings. The served agents call the gateway as a service principal (credentials from a secret scope),
+because Model Serving auth passthrough does not cover model services.
 
 ---
 
-## Install & deploy
+## Install
 
 ### Prerequisites
 
-- **Databricks CLI ≥ 0.294.0** and an authenticated profile: `databricks auth profiles`
-  (the workspace needs Lakebase, Databricks Apps, and Genie enabled).
-- **Node ≥ 20** and **Python 3.11+** with **`psycopg`** (`pip install psycopg`) — the deploy grants
-  the app's service principal access to the synced tables over a Postgres connection.
+- Databricks CLI v1.23 or later, logged in to the target workspace: `databricks auth login --profile DEFAULT`
+- A workspace with Unity Catalog, serverless jobs, a SQL warehouse, Model Serving, Unity AI Gateway model
+  services, Genie and AI/BI dashboards
+- A service principal with a secret scope that holds `sp-client-id` and `sp-client-secret`. The agents use
+  it to call the gateway.
+- Access to `system.ai.web_search` (the managed web-search MCP service; needs Enhanced Unity Gateway).
+- Node 20 or later (for the app), and [uv](https://docs.astral.sh/uv/) (for the tests)
 
-### Deploy the whole stack (one command, idempotent)
+### 1 · Configure
 
-```bash
-DATABRICKS_CONFIG_PROFILE=<your-profile> ./deploy.sh
-```
+Set the variables in [`platform/databricks.yml`](platform/databricks.yml):
 
-Every step is **create-or-reuse**, so it's safe to re-run and converges to the desired state in any
-workspace. It provisions, in order:
+| Variable | Default |
+|---|---|
+| `catalog` / `schema` | `bldemos` / `medtech_digital_thread` |
+| `warehouse_id` | the SQL warehouse used by the functions, the dashboard and Genie |
+| `supply_chain_llm_destination` | `system.ai.databricks-gpt-5-4` |
+| `quality_llm_destination` | `system.ai.databricks-gemini-3-8-flash` |
+| `llm_secret_scope` / `llm_sp_application_id` | the service principal the served agent uses |
 
-| Step | What it ensures |
-|------|-----------------|
-| 1. Build | Frontend built and copied into `deploy/dist` |
-| 2. Warehouse | Serverless SQL warehouse `threadafix-dt` (create-or-reuse by name) |
-| 3. Data | UC medallion in `bldemos.digital_thread` from the checked-in `mock/*.json` |
-| 4. Genie | Genie space "Threadafix Digital Thread" from `provision/genie_space.json` |
-| 5. Lakebase | Project `threadafix-dt` + UC catalog registration + synced tables `public.lots` / `public.lot_thread` |
-| 6. App | DAB deploy of the app with the Lakebase + Genie resources attached, then SP grants + status check |
+Set the workspace URL under `targets.dev.workspace.host`.
 
-All names/ids live in **`provision/config.py`**; each step is also runnable standalone
-(e.g. `python3 -m provision.ensure_genie`). See **[provision/README.md](provision/README.md)** for
-details. When it finishes it prints the app URL and `state: RUNNING`.
-
-### Run locally (no Databricks backend)
+### 2 · Deploy and load the data
 
 ```bash
-cd app && npm install && npm run dev      # → http://localhost:5273
+cd platform
+databricks bundle validate --profile DEFAULT
+databricks bundle deploy   --profile DEFAULT   # jobs, model services, app, dashboard, Genie space
+databricks bundle run medtech_thread_setup --profile DEFAULT   # ~2 min: bronze → silver → gold → tools → checks
 ```
 
-A dev-only middleware in `app/vite.config.ts` serves the `/api/*` endpoints from the same `mock/*.json`
-fixtures, so the full UI — including the lot list, Digital Thread panel, and Sankey lineage — works
-offline. **Ask Genie** is the one feature that needs the deployed backend (it calls Databricks).
+### 3 · Check the agents locally, then deploy them
 
-### Regenerate the synthetic data (optional)
+Run each agent from your laptop against the real gateway, UC functions and web search. It prints every tool
+call with timings and checks the answer, in seconds instead of a 20-minute deploy:
 
 ```bash
-python3 scripts/generate_mock.py     # emits mock/*.json AND asserts the narrative holds (exits non-zero if not)
-python3 scripts/generate_thread.py
+DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements src/agent/requirements-local.txt \
+    python src/agent/local_check.py            # or: supply_chain_agent | quality_agent
+databricks bundle run medtech_thread_agent --profile DEFAULT
 ```
 
-`load_uc.py` consumes the committed JSON directly, so regeneration is not part of the deploy path.
+The job runs once per agent, in parallel: it tests the gateway, runs the story, logs the agent with its Unity
+Catalog resources, evaluates it with LLM judges, registers it and deploys it to Model Serving (kept warm).
+It also creates the agent's trace experiment and its `<agent>_traces` view.
 
-### Tear down (destructive, one-time)
+### 4 · Run the presenter app
+
+Deployed: build the front end into the app source, then deploy and start the app.
 
 ```bash
-python3 -m provision.teardown_legacy          # dry run — reports only
-python3 -m provision.teardown_legacy --yes    # delete the legacy stratafix-* app + Lakebase project
+(cd ../app && npm install && npm run build) && rm -rf src/app_server/dist && cp -r ../app/dist src/app_server/dist
+databricks bundle deploy --profile DEFAULT && databricks bundle run medtech_thread_app --profile DEFAULT
 ```
+
+Locally: run the backend, then the front end (Vite proxies `/api` to it).
+
+```bash
+(cd src/app_server && DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements requirements.txt uvicorn app:app --port 8000)
+cd ../app && npm run dev        # http://localhost:5273
+```
+
+Press **T** for the walkthrough and **Reset demo** to start over.
+
+### 5 · Test
+
+```bash
+cd platform
+# offline: data generator, mock tools, dashboard definition
+uv run --no-project --with-requirements tests/requirements.txt pytest tests/test_generated_data.py tests/test_mock_tools.py
+# everything, against the workspace
+DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements tests/requirements.txt pytest tests
+```
+
+There are 81 tests. They cover the data, every story beat, the UC functions, Genie's query results, the
+dashboard, the app/Genie parity and both served agents (answers, tool calls, latency). See [platform/tests/README.md](platform/tests/README.md).
+
+### Change the data or the AI/BI assets
+
+```bash
+python platform/src/data/generate_data.py          # deterministic; about 700 rows into src/data/raw/
+python platform/src/genie/build_genie_space.py     # writes the .geniespace.json
+python platform/src/dashboards/build_dashboard.py  # writes the .lvdash.json
+```
+
+Then redeploy the bundle and rerun the setup job.
 
 ---
 
-## Repo structure
+## Screenshots
 
-```
-app/                    React + TS + Tailwind + ECharts SPA (Vite)
-  src/elevation/        The cockpit: LineStrip, Thread, LineageView (Sankey), GenieDrawer, RcaRail
-  src/modals/           Value of Digital Thread · SHAP · Data Flow · Data & AI Stack
-  src/data/loader.ts    The data seam (fetches /api/* ; dev falls back to mock/)
-  vite.config.ts        Dev-only /api mock for offline local runs
-deploy/
-  server.py             FastAPI backend (Lakebase + Genie + serves dist/)
-  app.yaml              App manifest (env valueFrom the attached resources)
-  databricks.yml        DAB: app + Lakebase/Genie resources + user_api_scopes
-provision/              Idempotent provisioning (warehouse, data, Genie, Lakebase, grants, teardown)
-  genie_space.json      Serialized Genie space definition (tables + instructions)
-mock/                   Synthetic data fixtures — generated, git-tracked, never hand-edited
-scripts/
-  generate_mock.py      Generates fixtures AND asserts every demo claim holds
-  generate_thread.py    Generates the per-lot digital-thread fixtures
-  load_uc.py            Builds the bldemos.digital_thread medallion (portable warehouse/profile)
-deploy.sh               One-command idempotent end-to-end deploy
-```
-
----
-
-## Honesty rules (baked into the app)
-
-- **Synthetic-data disclaimer** on modal footers and the provenance surface.
-- **Projections are labeled as projections.** The $1.9M is modeled; the $4.0M is customer-stated.
-- **SHAP identifies predicted risk drivers, not root cause.** RCA is a retrospective activity under a
-  nonconformance investigation / CAPA (21 CFR 820.100); the app keeps the two separate.
-- **The agent recommends; a named human dispositions.** It never releases, holds, or rejects a lot.
-- **Ask Genie** shows the generated SQL, execution identity, and an "AI-generated — verify" note.
-
----
-
-## More documentation
-
-| File | What it is |
-|------|------------|
-| **[provision/README.md](provision/README.md)** | The deploy/provisioning automation in detail |
-| **[PLAN.md](PLAN.md)** | Functional + technical plan, terminology, design rationale |
-| **[STYLE_GUIDE.md](STYLE_GUIDE.md)** | The design system |
+| | |
+|---|---|
+| ![Bottava thread](images/02-bottava-thread.png) | ![Supply Chain Agent](images/03-supply-chain-agent.png) |
+| Bottava Robot: one recalled motor puts 38 surgeries at risk | Supply Chain Agent: compares three options and recommends flying a motor from Brazil |
+| ![Threadafix thread](images/04-threadafix-thread.png) | ![Command Center](images/01-command-center.png) |
+| Threadafix Sutures: humid resin is making weak sutures on Line 3 | Command Center: two findings waiting for a person to approve |

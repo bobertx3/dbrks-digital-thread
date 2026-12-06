@@ -3,38 +3,23 @@
 @tailwind utilities;
 
 /* Design tokens — see STYLE_GUIDE.md. Values are `R G B` for Tailwind alpha support. */
+/* Palette — "thread" deck: deep slate, coral thread, oat-white type. */
 :root {
-  --accent: 200 50 43;
-  --accent-tint: 252 239 238;
-  --accent-border: 242 210 208;
-  --good: 19 124 85;
-  --good-tint: 232 246 240;
-  --info: 47 85 200;
-  --warn: 180 105 14;
-  --warn-tint: 253 246 236;
-  --warn-border: 240 219 190;
-  --ink: 17 19 24;
-  --ink-muted: 107 114 128;
-  --surface: 255 255 255;
-  --surface-sunken: 246 247 248;
-  --border: 229 231 235;
-}
-
-.dark {
-  --accent: 240 110 102;
-  --accent-tint: 46 24 23;
-  --accent-border: 92 44 41;
-  --good: 52 178 130;
-  --good-tint: 18 40 32;
-  --info: 122 152 244;
-  --warn: 214 152 62;
-  --warn-tint: 45 34 18;
-  --warn-border: 88 66 32;
-  --ink: 237 239 243;
-  --ink-muted: 148 156 170;
-  --surface: 21 23 28;
-  --surface-sunken: 27 30 36;
-  --border: 47 51 60;
+  --accent: 235 74 51;        /* coral thread  #EB4A33 */
+  --accent-tint: 58 42 42;
+  --accent-border: 120 58 50;
+  --good: 76 195 138;
+  --good-tint: 30 58 52;
+  --info: 122 170 230;
+  --warn: 240 182 82;
+  --warn-tint: 60 52 38;
+  --warn-border: 112 90 52;
+  --ink: 247 245 240;         /* oat white #F7F5F0 */
+  --ink-muted: 152 168 176;
+  --surface: 39 55 64;        /* raised slate #273740 */
+  --surface-sunken: 31 46 55; /* page slate   #1F2E37 */
+  --border: 58 76 86;
+  color-scheme: dark;
 }
 
 html, body, #root { height: 100%; }
@@ -64,6 +49,9 @@ body {
   50% { opacity: 0.35; }
 }
 .pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+/* a flagged thread on the Command Center: glows on and off */
+@keyframes thread-pulse { 0%, 100% { opacity: 0.45; box-shadow: none; } 50% { opacity: 1; box-shadow: 0 0 10px 2px rgba(235, 74, 51, 0.6); } }
+.thread-pulse { animation: thread-pulse 1.8s ease-in-out infinite; }
 
 /* Data packets flowing along the sensor-ingest rail into Databricks. */
 @keyframes flow-x {
@@ -96,3 +84,47 @@ body {
   100% { top: 100%; opacity: 0; }
 }
 .flow-y { position: absolute; animation: flow-y 2.6s linear infinite; }
+
+/* The coral thread draws itself in. */
+@keyframes thread-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to   { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.thread-draw { animation: thread-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) both; }
+
+/* The knot breathes. */
+@keyframes knot-ping {
+  0%   { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.knot-ping { animation: knot-ping 2.2s ease-out 1.4s infinite; }
+
+/* Mono kicker in an outlined box (deck style). */
+.kicker {
+  @apply inline-block border border-line px-3 py-1.5 font-mono text-[13px] tracking-wide text-accent;
+}
+
+/* ── Leaflet, themed to the slate palette ── */
+.leaflet-container { font-family: 'DM Sans', system-ui, sans-serif; }
+.leaflet-tooltip.map-tip, .leaflet-tooltip.map-label {
+  background: rgb(var(--surface) / 0.96); color: rgb(var(--ink)); border: 1px solid rgb(var(--border));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font-size: 12px; border-radius: 6px;
+}
+.leaflet-tooltip.map-label { font-weight: 600; font-size: 11.5px; padding: 2px 7px; }
+.leaflet-tooltip.map-label.storm { color: #a9c6ee; border-color: #7aaae6; }
+.leaflet-tooltip-top.map-label::before, .leaflet-tooltip-top.map-tip::before { border-top-color: rgb(var(--border)); }
+.leaflet-tooltip-top.map-label.storm::before { border-top-color: #7aaae6; }
+.leaflet-bar a { background: rgb(var(--surface)); color: rgb(var(--ink)); border-color: rgb(var(--border)); }
+.leaflet-control-attribution { background: rgba(26, 40, 48, 0.75) !important; color: rgb(var(--ink-muted)) !important; }
+.leaflet-control-attribution a { color: rgb(var(--ink-muted)) !important; }
+
+/* agent reroute: packets flowing along the line */
+@keyframes route-flow { to { stroke-dashoffset: -28; } }
+.route-flow { stroke-dasharray: 10 4; animation: route-flow 1.2s linear infinite; }
+/* hospitals about to stock out */
+@keyframes marker-pulse { 0%, 100% { stroke-width: 1.5; stroke-opacity: 1; } 50% { stroke-width: 9; stroke-opacity: 0.25; } }
+.marker-pulse { animation: marker-pulse 1.8s ease-in-out infinite; }
+
+/* a stage card with an open finding */
+@keyframes stage-hot { 0%,100% { box-shadow: 0 0 0 0 rgba(235,74,51,0.45); } 50% { box-shadow: 0 0 0 6px rgba(235,74,51,0); } }
+.stage-hot { animation: stage-hot 1.8s ease-in-out infinite; }

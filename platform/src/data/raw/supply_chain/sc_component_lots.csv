@@ -1,0 +1,12 @@
+lot_id,part_number,part_name,product,supplier,supplier_site,received_day_offset,quantity,receipt_viscosity_dl_g,supplier_status
+Lot-548,VX-40,VX-40 servo motor,Bottava Robot,Voltaro Motion,"Penang, Malaysia",-420,120,,Released
+Lot-552,VX-40,VX-40 servo motor,Bottava Robot,Voltaro Motion,"Penang, Malaysia",-390,40,,Recalled
+Lot-561,VX-40,VX-40 servo motor,Bottava Robot,Voltaro Motion,"Penang, Malaysia",-300,60,,Released
+Lot-570,VX-40,VX-40 servo motor,Bottava Robot,Voltaro Motion,"Penang, Malaysia",36,40,,In transit
+Lot-C12,CAM-4K,4K stereo camera,Bottava Robot,Lumen Optics,"Rochester, NY",-410,40,,Released
+Lot-D07,DRV-2,Arm drive controller,Bottava Robot,Kinetiq Controls,"Austin, TX",-405,40,,Released
+Lot-E03,ENG-1,Energy module,Bottava Robot,Arcwell Medical,"Galway, Ireland",-400,40,,Released
+Lot-309,PDO-R,Absorbable PDO resin,Threadafix Sutures,Kestrel Polymers,"Wilmington, DE",-12,800,1.6,Released
+Lot-318,PDO-R,Absorbable PDO resin,Threadafix Sutures,Kestrel Polymers,"Wilmington, DE",-5,800,1.61,Released
+Lot-322,PDO-R,Absorbable PDO resin,Threadafix Sutures,Kestrel Polymers,"Wilmington, DE",4,800,1.59,Ordered
+Lot-N41,NDL-26,Swaged needle 26 mm,Threadafix Sutures,Sharpline Steel,"Juncos, PR",-20,20000,,Released

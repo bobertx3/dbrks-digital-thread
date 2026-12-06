@@ -319,16 +319,3 @@ export function PageHeader({
     </header>
   )
 }
-
-// ── Synthetic-data disclaimer — required on modals ────────────────────────────
-export function DemoFooter({ client = 'J&J MedTech · One Digital Thread' }: { client?: string }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-3 text-[12px] text-ink-muted">
-      <em>
-        Demo data — synthetic. No real product, patient, or manufacturing data. Every capability
-        shown maps to a shipping Databricks feature.
-      </em>
-      <span>{client}</span>
-    </div>
-  )
-}
