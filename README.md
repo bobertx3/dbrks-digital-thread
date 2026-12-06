@@ -173,7 +173,7 @@ sequenceDiagram
 ```
 
 The app backend relays every tool call, result and answer word to the browser as Server-Sent Events, with
-real timings. The served agents call the gateway as a service principal (credentials from a secret scope),
+real timings. The served agents call the gateway as their own service principal (credentials from a secret scope),
 because Model Serving auth passthrough does not cover model services.
 
 ---
@@ -185,8 +185,9 @@ because Model Serving auth passthrough does not cover model services.
 - Databricks CLI v1.23 or later, logged in to the target workspace: `databricks auth login --profile DEFAULT`
 - A workspace with Unity Catalog, serverless jobs, a SQL warehouse, Model Serving, Unity AI Gateway model
   services, Genie and AI/BI dashboards
-- A service principal with a secret scope that holds `sp-client-id` and `sp-client-secret`. The agents use
-  it to call the gateway.
+- One service principal per agent (`supply-chain-agent-sp`, `quality-agent-sp`), each with a secret scope
+  (`supply-chain-agent`, `quality-agent`) that holds `sp-client-id` and `sp-client-secret`. Each agent calls only
+  its own model service as its own identity.
 - Access to `system.ai.web_search` (the managed web-search MCP service; needs Enhanced Unity Gateway).
 - Node 20 or later (for the app), and [uv](https://docs.astral.sh/uv/) (for the tests)
 
@@ -200,7 +201,8 @@ Set the variables in [`platform/databricks.yml`](platform/databricks.yml):
 | `warehouse_id` | the SQL warehouse used by the functions, the dashboard and Genie |
 | `supply_chain_llm_destination` | `system.ai.databricks-gpt-5-4` |
 | `quality_llm_destination` | `system.ai.databricks-gemini-3-8-flash` |
-| `llm_secret_scope` / `llm_sp_application_id` | the service principal the served agent uses |
+| `supply_chain_secret_scope` / `supply_chain_sp_application_id` | `supply-chain-agent` / supply-chain-agent-sp |
+| `quality_secret_scope` / `quality_sp_application_id` | `quality-agent` / quality-agent-sp |
 
 Set the workspace URL under `targets.dev.workspace.host`.
 

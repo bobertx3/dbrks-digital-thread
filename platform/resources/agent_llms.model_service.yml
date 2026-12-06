@@ -18,7 +18,7 @@ resources:
           parent: schemas/${var.catalog}.${var.schema}
           table_name_prefix: supply_chain_llm
       grants:
-        - principal: ${var.llm_sp_application_id}
+        - principal: ${var.supply_chain_sp_application_id}
           privileges: [EXECUTE]
     quality_llm:
       parent: schemas/${var.catalog}.${var.schema}
@@ -36,5 +36,5 @@ resources:
           parent: schemas/${var.catalog}.${var.schema}
           table_name_prefix: quality_llm
       grants:
-        - principal: ${var.llm_sp_application_id}
+        - principal: ${var.quality_sp_application_id}
           privileges: [EXECUTE]

@@ -34,9 +34,10 @@ About 700 rows, generated deterministically by `src/data/generate_data.py` into 
 
 ## Configuration
 
-`databricks.yml` variables: `catalog`, `schema`, `warehouse_id`, `supply_chain_llm_destination`, `quality_llm_destination`, and the service principal the
-served agent uses for gateway calls (`llm_secret_scope`, `llm_sp_application_id`, reusing the WeatherWise demo's
-`weatherwise-agent-llm-sp`; Model Serving auth passthrough does not cover model services).
+`databricks.yml` variables: `catalog`, `schema`, `warehouse_id`, `supply_chain_llm_destination`, `quality_llm_destination`, and each agent's own
+service principal for gateway calls: `supply_chain_secret_scope` / `supply_chain_sp_application_id` (supply-chain-agent-sp)
+and `quality_secret_scope` / `quality_sp_application_id` (quality-agent-sp). Model Serving auth passthrough does not cover
+model services, so each SP gets EXECUTE on its own model service only.
 
 Regenerate the Genie space or dashboard JSON after editing their builders:
 `python src/genie/build_genie_space.py`, `python src/dashboards/build_dashboard.py`.

@@ -33,15 +33,20 @@ variables:
   quality_llm_destination:
     description: Quality Agent model - Google Gemini 3.8 Flash - fast, solid numeric reasoning
     default: system.ai.databricks-gemini-3-8-flash
-  llm_secret_scope:
+  supply_chain_secret_scope:
     description: >-
-      Secret scope with sp-client-id / sp-client-secret for the service principal the served agent uses to
-      call the AI Gateway (Model Serving auth passthrough does not cover model services). Reuses the
-      WeatherWise demo's LLM service principal.
-    default: weatherwise-agent
-  llm_sp_application_id:
-    description: Application ID of that service principal (weatherwise-agent-llm-sp)
-    default: 7b3e8045-e73f-4fdb-8deb-fa651667e654
+      Secret scope with sp-client-id / sp-client-secret for supply-chain-agent-sp, the identity the Supply Chain
+      Agent uses to call its model service (Model Serving auth passthrough does not cover model services).
+    default: supply-chain-agent
+  supply_chain_sp_application_id:
+    description: Application ID of supply-chain-agent-sp
+    default: 2334430c-a5cd-4aae-a497-6de1bb43c2bd
+  quality_secret_scope:
+    description: Secret scope with sp-client-id / sp-client-secret for quality-agent-sp, the Quality Agent's identity
+    default: quality-agent
+  quality_sp_application_id:
+    description: Application ID of quality-agent-sp
+    default: 2118c98b-c983-4409-8fe1-bcca4ec90213
 
 targets:
   dev:

@@ -440,6 +440,7 @@ export function AgentRun() {
   const [shown, setShown] = useState(0)
   const [stream, setStream] = useState<'idle' | 'streaming' | 'done' | 'failed'>('idle')
   const abort = useRef<AbortController | null>(null)
+  const runEnd = useRef<HTMLDivElement | null>(null)
 
   const begin = () => {
     abort.current?.abort()
@@ -518,7 +519,12 @@ export function AgentRun() {
   }, [phase, approvePlan])
 
   useEffect(() => {
-    if (phase === 'running' || phase === 'executing') window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+    // follow the newest step, not the page bottom (the sidebar makes the page taller than the run)
+    if (phase !== 'running' && phase !== 'executing') return
+    const el = runEnd.current
+    if (!el) return
+    const bottom = el.getBoundingClientRect().bottom
+    if (bottom > window.innerHeight - 24) window.scrollBy({ top: bottom - window.innerHeight + 24, behavior: 'smooth' })
   }, [revealed, phase, calls.length, answer])
 
   // reveal buffered events: tool calls and results at a readable pace, answer words quickly
@@ -740,6 +746,7 @@ export function AgentRun() {
             </div>
           </div>
         )}
+        <div ref={runEnd} />
       </div>
 
       <aside className="space-y-3 xl:sticky xl:top-[120px] xl:self-start">

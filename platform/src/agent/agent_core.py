@@ -3,7 +3,7 @@ Shared core for the two Digital Thread agents (LangChain tool-calling loop, serv
 
 Each agent (supply_chain_agent.py, quality_agent.py) brings its own Unity AI Gateway model service, system
 prompt and tool list. The LLM is called through the OpenAI-compatible /ai-gateway/mlflow/v1 endpoint; UC
-functions run on the SQL warehouse. Pattern follows the WeatherWise agent demo (no LangGraph).
+functions run on the SQL warehouse. No LangGraph.
 """
 from __future__ import annotations
 

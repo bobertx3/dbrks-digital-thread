@@ -23,7 +23,7 @@ import os
 
 for k, v in {"catalog": "bldemos", "schema": "medtech_digital_thread", "warehouse_id": "",
              "agent_module": "supply_chain_agent", "agent_name": "supply_chain_agent", "llm_service": "supply_chain_llm",
-             "llm_secret_scope": "weatherwise-agent", "experiment_name": "",
+             "llm_secret_scope": "supply-chain-agent", "experiment_name": "",
              "deploy": "true"}.items():
     dbutils.widgets.text(k, v)
 CATALOG, SCHEMA, WAREHOUSE_ID, MODULE, AGENT_NAME, LLM_SERVICE, SCOPE, EXPERIMENT, DEPLOY = (
