@@ -1,11 +1,13 @@
 /**
  * Network (Threadafix) — where Lot-891 was headed. The tropical storm sits over
  * the plant in Puerto Rico; Lot-891's planned shipments (plant → Memphis → 3
- * hospitals) show in coral until the lot is held, then turn grey.
+ * hospitals) show in coral until the lot is held; then the plant → Memphis leg shows a red ✕ (shipment cancelled)
+ * and the legs past Memphis fade out, so the map says it never shipped.
  * Map pattern (Leaflet + keyless Esri dark-gray tiles) from the WeatherWise demo.
  * MOCK data: medtech/data.ts NET_NODES / NET_ROUTES / STORM.
  */
-import { Circle, CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, ZoomControl } from 'react-leaflet'
+import { Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, ZoomControl } from 'react-leaflet'
+import L from 'leaflet'
 import type { LatLngBoundsExpression, LatLngTuple } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Icon } from '../shell/Icon'
@@ -20,6 +22,8 @@ const BOUNDS: LatLngBoundsExpression = [
   [48.5, -65.5],
 ]
 const byId = Object.fromEntries(NET_NODES.map((n) => [n.id, n]))
+// the ✕ drawn on a cancelled shipment
+const STOP = L.divIcon({ className: 'ship-stop', html: '<span>✕</span>', iconSize: [26, 26], iconAnchor: [13, 13] })
 
 /** A gentle arc between two points (for legibility, not geodesy). */
 function arc(a: NetNode, b: NetNode, bend = 0.14): LatLngTuple[] {
@@ -80,15 +84,18 @@ export function Network({ embedded = false }: { embedded?: boolean }) {
           {NET_ROUTES.map((r) => {
             const hot = r.lot891 && !approved
             const held = r.lot891 && approved
+            // the leg out of the plant is the shipment the hold cancelled; the legs past Memphis never happen
+            const stopped = held && byId[r.from].kind === 'plant'
+            const path = arc(byId[r.from], byId[r.to])
             return (
               <Polyline
                 key={r.id}
-                positions={arc(byId[r.from], byId[r.to])}
+                positions={path}
                 pathOptions={{
-                  color: hot ? C.coral : C.dim,
-                  weight: hot ? 3 : 1.4,
-                  dashArray: held ? '3 7' : hot ? undefined : '2 6',
-                  opacity: held ? 0.5 : 0.9,
+                  color: hot || stopped ? C.coral : C.dim,
+                  weight: hot ? 3 : stopped ? 2.5 : 1.4,
+                  dashArray: stopped ? '6 7' : held ? '2 9' : hot ? undefined : '2 6',
+                  opacity: stopped ? 0.9 : held ? 0.25 : 0.9,
                   className: hot ? 'route-flow' : undefined,
                 }}
               >
@@ -103,6 +110,15 @@ export function Network({ embedded = false }: { embedded?: boolean }) {
             )
           })}
 
+          {approved &&
+            NET_ROUTES.filter((r) => r.lot891 && byId[r.from].kind === 'plant').map((r) => (
+              <Marker key={`${r.id}-stop`} position={arc(byId[r.from], byId[r.to])[21]} icon={STOP} interactive={false}>
+                <Tooltip permanent direction="left" offset={[-14, 0]} className="map-label stopped">
+                  Shipment cancelled · Lot-891
+                </Tooltip>
+              </Marker>
+            ))}
+
           {NET_NODES.map((n) => {
             const color = n.kind === 'plant' ? (approved ? C.green : C.coral) : n.kind === 'dc' ? C.blue : n.target && !approved ? C.coral : C.green
             const label = n.kind === 'plant' || n.id === 'DC-MEM'
@@ -114,7 +130,7 @@ export function Network({ embedded = false }: { embedded?: boolean }) {
                 pathOptions={{ color: '#1a2830', weight: 2, fillColor: color, fillOpacity: 0.95, className: n.kind === 'plant' && !approved ? 'marker-pulse' : undefined }}
               >
                 <Tooltip permanent={label} direction="top" offset={[0, -8]} className={label ? 'map-label' : 'map-tip'}>
-                  {label ? n.name.split(' · ')[0] : <b>{n.name}</b>}
+                  {label ? (n.kind === 'plant' && approved ? `${n.name.split(' · ')[0]} · Lot-891 on hold` : n.name.split(' · ')[0]) : <b>{n.name}</b>}
                 </Tooltip>
               </CircleMarker>
             )

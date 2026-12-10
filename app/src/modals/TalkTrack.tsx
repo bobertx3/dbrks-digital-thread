@@ -3,9 +3,10 @@
  * being discussed, and shows one short point beside it. Moves across tabs.
  * Next/Back (or → ←), Esc or "End tour" to dismiss. The page stays clickable.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useStore } from '../medtech/store'
-import { CHAPTER, TOUR, tourStart, type TourModal } from '../medtech/talkTrack'
+import { CHAPTER, buildTour, type TourModal } from '../medtech/talkTrack'
+import type { ProductId } from '../medtech/data'
 
 interface Box {
   top: number
@@ -19,18 +20,21 @@ const POP_W = 340
 
 export function TalkTrack({
   open,
+  scenario,
   onClose: close,
   modal,
   setModal,
 }: {
   open: boolean
+  /** which scenario's walkthrough (picked when it starts) */
+  scenario: ProductId
   onClose: () => void
   /** The demo-bar modal currently open, if any. */
   modal: string | null
   setModal: (m: TourModal | null) => void
 }) {
   const { tab, go, product, setProduct, resetDemo } = useStore()
-  const steps = TOUR
+  const steps = useMemo(() => buildTour(scenario), [scenario])
   const [i, setI] = useState(0)
   const [box, setBox] = useState<Box | null>(null)
   const clicked = useRef<number | null>(null)
@@ -41,18 +45,14 @@ export function TalkTrack({
   // Hide while the presenter has some other modal open; show on the tour's own modals.
   const visible = open && !!step && (!modal || modal === step.modal)
 
-  // On open: start at the top from Home, or at the current product's scenario.
-  // Starting from the top also resets the demo, so a past run never gets in the way.
-  const startRef = useRef(() => tourStart(tab, product.id))
-  startRef.current = () => tourStart(tab, product.id)
+  // On open: start at the top with a clean demo, so a past run never gets in the way.
   const resetRef = useRef(resetDemo)
   resetRef.current = resetDemo
   useEffect(() => {
     if (!open) return
-    const start = startRef.current()
-    if (start === 0) resetRef.current()
-    setI(start)
-  }, [open])
+    resetRef.current()
+    setI(0)
+  }, [open, scenario])
 
   // Switch product when the tour moves into a scenario.
   const productRef = useRef({ id: product.id, setProduct })
