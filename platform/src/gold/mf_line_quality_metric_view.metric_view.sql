@@ -1,6 +1,6 @@
 -- Gold · manufacturing: suture lot quality by line, joined to the resin lot.
 -- Lineage: mf_suture_lots_silver + sc_component_lots_silver → this view.
-CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.mf_line_quality_metrics
+CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.mf_line_quality_metric_view
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 comment: >-

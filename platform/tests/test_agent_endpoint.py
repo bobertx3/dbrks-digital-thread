@@ -48,3 +48,29 @@ def test_agent_answer(ask, agent, question, must, must_not, max_s, max_tools):
     assert not TOOL_NAMES.search(answer), "mentions a tool name"
     assert len(tools) <= max_tools, f"{len(tools)} tool calls: {tools}"
     assert secs <= max_s, f"took {secs:.0f}s (limit {max_s}s)"
+
+
+# Explain-only follow-ups: asked after the recommendation, with the run sent back as history (as the app does).
+FOLLOW_UPS = [
+    ("supply_chain", CASES[0][1], "Why not wait for a new motor?"),
+    ("quality", CASES[1][1], "Are Lines 1 and 2 at risk too?"),
+]
+
+
+@pytest.mark.parametrize("agent,question,follow_up", FOLLOW_UPS, ids=["supply-chain-follow-up", "quality-follow-up"])
+def test_follow_up(ws, agent, question, follow_up):
+    url = f"/serving-endpoints/{ENDPOINTS[agent]}/invocations"
+    first = {"role": "user", "content": question}
+    history = [first, *ws.api_client.do("POST", url, body={"input": [first]})["output"]]
+    t0 = time.time()
+    out = ws.api_client.do("POST", url, body={"input": [*history, {"role": "user", "content": follow_up}]})["output"]
+    secs = time.time() - t0
+    msgs = ["".join(c.get("text", "") for c in o["content"]) for o in out if o["type"] == "message"]
+    tools = [o["name"].split("__")[-1] for o in out if o["type"] == "function_call"]
+    assert msgs, "no answer to the follow-up"
+    answer = msgs[-1]
+    assert "recommended:" not in answer.lower(), f"restated the recommendation:\n{answer}"
+    assert len(answer.split()) <= 80, f"{len(answer.split())} words — a follow-up should be short"
+    assert not TOOL_NAMES.search(answer), "mentions a tool name"
+    assert len(tools) <= 1, f"re-ran tools the conversation already had: {tools}"
+    assert secs <= 30, f"took {secs:.0f}s (limit 30s)"

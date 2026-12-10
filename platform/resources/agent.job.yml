@@ -14,7 +14,7 @@ resources:
               agent_module: supply_chain_agent
               agent_name: supply_chain_agent
               llm_service: ${resources.model_services.supply_chain_llm.model_service_id}
-              llm_secret_scope: ${var.llm_secret_scope}
+              llm_secret_scope: ${var.supply_chain_secret_scope}
               deploy: "true"
         - task_key: quality_agent
           notebook_task:
@@ -26,5 +26,5 @@ resources:
               agent_module: quality_agent
               agent_name: quality_agent
               llm_service: ${resources.model_services.quality_llm.model_service_id}
-              llm_secret_scope: ${var.llm_secret_scope}
+              llm_secret_scope: ${var.quality_secret_scope}
               deploy: "true"

@@ -4,3 +4,11 @@ env:
     valueFrom: supply-chain-agent
   - name: QUALITY_ENDPOINT
     valueFrom: quality-agent
+  # PGHOST / PGPORT / PGDATABASE / PGUSER / PGSSLMODE are injected by the `lakebase` resource;
+  # LAKEBASE_ENDPOINT is the endpoint path the backend mints OAuth credentials for.
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: lakebase
+  # Conversation history: the Agent Memory session store the setup job creates (session_store task) and grants
+  # this app WRITE on. Keep in step with the bundle variable session_store.
+  - name: SESSION_STORE
+    value: medtech-thread-sessions

@@ -15,7 +15,11 @@ WIDGET_VERSIONS = {"counter": 2, "table": 2, "bar": 3, "line": 3}
 
 
 def widgets():
-    return [w["widget"] for w in LOCAL["pages"][0]["layout"]]
+    return [w["widget"] for page in LOCAL["pages"] for w in page["layout"]]
+
+
+def test_one_page_per_product():
+    assert [p["displayName"] for p in LOCAL["pages"]] == ["Bottava Robot", "Threadafix Sutures"]
 
 
 def test_every_widget_binds_to_its_dataset_fields():
@@ -41,9 +45,10 @@ def test_queries_use_bare_table_names():
         assert f"{CATALOG}." not in "".join(d["queryLines"]), d["name"]
 
 
-def test_layout_has_no_overlaps_and_fits_12_columns():
+@pytest.mark.parametrize("page", [p["name"] for p in LOCAL["pages"]])
+def test_layout_has_no_overlaps_and_fits_12_columns(page):
     cells = set()
-    for item in LOCAL["pages"][0]["layout"]:
+    for item in next(p for p in LOCAL["pages"] if p["name"] == page)["layout"]:
         p = item["position"]
         assert p["x"] + p["width"] <= 12, item["widget"]["name"]
         for x in range(p["x"], p["x"] + p["width"]):
@@ -80,7 +85,8 @@ def test_dataset_query_returns_rows(ds, query):
 def test_kpi_counters_tell_the_story(query):
     kpi = next(d for d in LOCAL["datasets"] if d["name"] == "kpis")
     row = query(_sql(kpi))[0]
-    assert row == ["38", "3", "1", "31", "2400", "2"]  # surgeries, first in days, robots, fleet, weak sutures, criticals
+    # surgeries, first in days, robots, fleet, weak sutures, criticals, open events (Bottava, Threadafix), humidity hours
+    assert row == ["38", "3", "1", "31", "2400", "2", "1", "2", "9"]
 
 
 def test_surgery_chart_shows_38_on_robot_17(query):

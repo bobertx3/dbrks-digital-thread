@@ -57,7 +57,8 @@ export function BigPicture() {
       ],
     },
   }
-  const [showFindings, setShowFindings] = useState(false)
+  // with one finding resolved and one open, start expanded so the open one is in view
+  const [showFindings, setShowFindings] = useState(done.length === 1)
   // stages where an open finding sits (they pulse)
   const hot = new Set(PRODUCTS.filter((p) => !approvedFor[p.id as ProductId]).map((p) => p.stages[p.knot].id))
   const single = done.length === 1 ? RESULT[done[0].id as ProductId] : null
@@ -120,13 +121,15 @@ export function BigPicture() {
           data-tour="home-results"
           className={cx(
             'mt-4 rounded-card border p-5 transition-colors',
-            done.length ? 'border-good/50 bg-good-tint' : 'border-2 border-warn/70 bg-warn-tint',
+            allDone ? 'border-good/50 bg-good-tint' : 'border-2 border-warn/70 bg-warn-tint',
           )}
         >
           <button type="button" onClick={() => setShowFindings((v) => !v)} className="flex w-full flex-wrap items-baseline justify-between gap-2 text-left">
-            <div className={cx('flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em]', done.length ? 'text-good' : 'font-semibold text-warn')}>
-              {!done.length && <span className="rounded bg-warn px-1.5 py-px text-[11px] font-bold tracking-[0.12em] text-[#1f2e37]">⚠ ALERT</span>}
-              {allDone ? 'This week, on one governed thread' : single ? `Resolved on one governed thread${open ? ` · ${open} finding${open === 1 ? '' : 's'} still open` : ''}` : `${open} finding${open === 1 ? '' : 's'} awaiting review`}
+            <div className={cx('flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em]', allDone ? 'text-good' : 'font-semibold text-warn')}>
+              {!allDone && <span className="rounded bg-warn px-1.5 py-px text-[11px] font-bold tracking-[0.12em] text-[#1f2e37]">⚠ ALERT</span>}
+              {allDone
+                ? 'This week, on one governed thread'
+                : `${open} finding${open === 1 ? '' : 's'} awaiting review${done.length ? ` · ${done.length} resolved` : ''}`}
             </div>
             <span className="text-[12.5px] font-medium text-ink-muted">
               {showFindings ? 'Hide findings ▴' : `Show ${PRODUCTS.length} findings ▾`}
@@ -161,7 +164,8 @@ export function BigPicture() {
             </>
           ) : single ? (
             <>
-              <div className="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-ink">
+              <div className="mt-2 text-[24px] font-semibold leading-tight tracking-tight text-ink">
+                <span className="mr-2 align-middle font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-good">✓ Resolved</span>
                 {single.head}
                 <span className="text-good">{single.value}</span>
               </div>
@@ -212,13 +216,16 @@ export function BigPicture() {
                         type="button"
                         data-tour={`walk-${p.id}`}
                         onClick={() => walk(pid)}
-                        className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-[13.5px] font-semibold text-white hover:opacity-90"
+                        className={cx(
+                          'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13.5px] font-semibold hover:opacity-90',
+                          ok ? 'border border-good/50 text-good' : 'bg-accent text-white',
+                        )}
                       >
                         {ok ? 'View resolution' : 'Review finding'} <Icon name="arrow" size={14} />
                       </button>
                     </div>
                     <div className="mt-1">
-                      <ThreadLine key={String(ok)} n={STAGES.length} knot={p.knot} height={H} knotTone={ok ? 'good' : 'bad'}>
+                      <ThreadLine key={String(ok)} n={STAGES.length} knot={ok ? null : p.knot} height={H} knotTone={ok ? 'good' : 'bad'}>
                         {STAGES.map((st, i) => (
                           <span key={st.id} className="absolute" style={nodeStyle(i, STAGES.length, H)}>
                             <span

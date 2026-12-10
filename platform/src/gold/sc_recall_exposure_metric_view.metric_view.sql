@@ -1,6 +1,6 @@
 -- Gold · supply chain: which robots carry a recalled component lot.
 -- Lineage: sc_component_lots_silver + mf_robot_builds_silver → this view.
-CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.sc_recall_exposure_metrics
+CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.sc_recall_exposure_metric_view
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 comment: >-

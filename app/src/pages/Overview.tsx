@@ -25,11 +25,17 @@ const SHORT: Record<string, string> = { supply: 'Supply', make: 'Make', move: 'M
 const FACT_TONE = { bad: 'text-accent', warn: 'text-warn', good: 'text-good' }
 
 export function Overview() {
-  const { go, focusLot, approved, product } = useStore()
+  const { go, watchRun, focusLot, approved, ran, product } = useStore()
   // open on the stage where the agent found the problem (Quality for Bottava, Make for Threadafix)
   const flaggedStage = product.stages[product.knot].id
   const [sel, setSel] = useState<StageId>(flaggedStage)
   useEffect(() => setSel(flaggedStage), [flaggedStage])
+  // other pages can open a stage, e.g. the Agent tab's "See it on the map" → Move
+  useEffect(() => {
+    const on = (e: Event) => setSel((e as CustomEvent<typeof sel>).detail)
+    window.addEventListener('open-stage', on)
+    return () => window.removeEventListener('open-stage', on)
+  }, [])
   // follow one lot (or robot) along the thread — the flagged one by default
   const units = product.units
   const [unitIdx, setUnitIdx] = useState(0)
@@ -278,6 +284,8 @@ export function Overview() {
 
               {/* what the agent found / did */}
               <div className={cx(showTwin ? 'grid gap-6 lg:grid-cols-[1fr_1fr_auto] lg:items-start' : 'space-y-4')}>
+                {ran ? (
+                <>
                 <div>
                   <div className="flex items-center gap-2 font-mono text-[11.5px] tracking-wide text-info">
                     <Icon name="sparkles" size={14} /> What the agent found · {story.foundBy}
@@ -300,6 +308,15 @@ export function Overview() {
                   </p>
                   <div className="mt-1.5 font-mono text-[11.5px] text-ink-muted">Work order · {story.wo.join(' · ')}</div>
                 </div>
+                </>
+                ) : (
+                  <div data-tour="run-callout" className="rounded-tile border border-dashed border-info/50 bg-info/[0.05] px-4 py-3">
+                    <div className="flex items-center gap-2 font-mono text-[11.5px] tracking-wide text-info">
+                      <Icon name="sparkles" size={14} /> {story.foundBy}
+                    </div>
+                    <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink">Run the agent to see what it finds and what it recommends.</p>
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2 pt-1">
                   {story.links.map((l, i) => (
                       <button
@@ -311,7 +328,7 @@ export function Overview() {
                             setSel(l.stage)
                             return document.querySelector('[data-tour="thread"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                           }
-                          if (!l.lot) return go(l.tab)
+                          if (!l.lot) return l.tab === 'agent' ? watchRun() : go(l.tab)
                           // already on the Overview: switch the thread to that lot and scroll up to it
                           setUnitIdx(Math.max(0, units.findIndex((u) => u.lot === l.lot)))
                           document.querySelector('[data-tour="thread"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })

@@ -7,7 +7,7 @@
  *   Work Orders   Lakebase write-back (MOCK)
  *   Ask Genie     NL → SQL over the thread (MOCK)
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Icon } from './shell/Icon'
 import { cx } from './ui'
@@ -19,6 +19,7 @@ import { WorkOrders } from './pages/WorkOrders'
 import { AskGenie } from './pages/AskGenie'
 import { DataFlowModal, OutcomeMapModal, ProblemSolutionModal } from './modals/StoryModals'
 import { TalkTrack } from './modals/TalkTrack'
+import { TOUR_CHOICES } from './medtech/talkTrack'
 import { KnowledgeGraphModal } from './modals/KnowledgeGraphModal'
 import { BigPicture } from './pages/BigPicture'
 
@@ -42,14 +43,30 @@ function Shell() {
   const { tab, go, approved, workOrders, product, setProduct, resetDemo } = useStore()
   const [modal, setModal] = useState<ModalId>(null)
   const [talk, setTalk] = useState(false)
-  const toggleTalk = (on: boolean) => setTalk(on)
+  // the walkthrough starts with a choice of scenario
+  const [picking, setPicking] = useState(false)
+  const [scenario, setScenario] = useState<ProductId>('bottova')
+  const toggleTalk = (on: boolean) => {
+    setPicking(false)
+    setTalk(on)
+  }
+  /** Walkthrough button / T: end a running tour, or ask which scenario to walk through. */
+  const walkthrough = () => (talk ? toggleTalk(false) : setPicking((v) => !v))
+  const startTour = (p: ProductId) => {
+    setScenario(p)
+    setPicking(false)
+    setTalk(true)
+  }
+  const walkRef = useRef(walkthrough)
+  walkRef.current = walkthrough
 
-  // "T" toggles the talk track (ignored while typing).
+  // "T" starts or ends the walkthrough (ignored while typing); Escape closes the scenario picker.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (el.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 't' || e.key === 'T') setTalk((v) => !v)
+      if (e.key === 't' || e.key === 'T') walkRef.current()
+      if (e.key === 'Escape') setPicking(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -148,17 +165,43 @@ function Shell() {
         {/* demo bar — presenter aids */}
         <div className="border-t border-line/70">
           <div className="mx-auto flex h-9 max-w-[1480px] items-center gap-1.5 px-6">
-            <button
+<div className="relative">
+                        <button
               type="button"
-              onClick={() => toggleTalk(!talk)}
+              onClick={walkthrough}
+              aria-expanded={picking}
               title="Show or hide the walkthrough (T)"
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[12px] font-medium transition-colors',
-                talk ? 'border-accent bg-accent text-white' : 'border-accent-border text-accent hover:bg-accent-tint',
+                talk || picking ? 'border-accent bg-accent text-white' : 'border-accent-border text-accent hover:bg-accent-tint',
               )}
             >
               <Icon name="book" size={13} /> Walkthrough
             </button>
+            {picking && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setPicking(false)} aria-hidden />
+                <div data-tour="tour-picker" className="fade-up absolute left-0 top-8 z-50 w-[300px] rounded-card border border-line bg-surface p-2 shadow-2xl">
+                  <div className="px-2.5 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted">Which scenario?</div>
+                  {TOUR_CHOICES.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      data-tour={`tour-${c.id}`}
+                      onClick={() => startTour(c.id)}
+                      className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-surface-sunken"
+                    >
+                      <Icon name={c.id === 'bottova' ? 'activity' : 'git-branch'} size={16} className="mt-0.5 shrink-0 text-accent" />
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-semibold text-ink">{c.name}</span>
+                        <span className="block text-[12px] leading-snug text-ink-muted">{c.line}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            </div>
             <span className="mx-1 h-4 w-px bg-line" />
             {DEMO_BUTTONS.map((b) => (
               <button
@@ -170,7 +213,6 @@ function Shell() {
                 <Icon name={b.icon} size={13} /> {b.label}
               </button>
             ))}
-            <span className="ml-auto font-mono text-[10.5px] text-ink-muted">mock data · press T for the walkthrough</span>
             <button
               type="button"
               onClick={() => {
@@ -179,7 +221,7 @@ function Shell() {
                 resetDemo()
               }}
               title="Clear approvals and work orders and return to the Command Center"
-              className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-0.5 text-[12px] text-ink-muted transition-colors hover:border-accent-border hover:text-ink"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-0.5 text-[12px] text-ink-muted transition-colors hover:border-accent-border hover:text-ink"
             >
               ↺ Reset demo
             </button>
@@ -194,17 +236,13 @@ function Shell() {
         {tab === 'work-orders' && <WorkOrders />}
         {tab === 'genie' && <AskGenie />}
 
-        <p className="mt-6 text-[11px] leading-relaxed text-ink-muted">
-          Demo data — synthetic. No real product, patient, or manufacturing data. The agent recommends and drafts; a
-          named human approves every action.
-        </p>
       </main>
 
       {modal === 'problem' && <ProblemSolutionModal onClose={() => setModal(null)} />}
       {modal === 'outcome' && <OutcomeMapModal onClose={() => setModal(null)} />}
       {modal === 'data-flow' && <DataFlowModal onClose={() => setModal(null)} />}
       {modal === 'graph' && <KnowledgeGraphModal initial={product.id} onClose={() => setModal(null)} />}
-      <TalkTrack open={talk} onClose={() => toggleTalk(false)} modal={modal} setModal={setModal} />
+      <TalkTrack open={talk} scenario={scenario} onClose={() => toggleTalk(false)} modal={modal} setModal={setModal} />
     </div>
   )
 }

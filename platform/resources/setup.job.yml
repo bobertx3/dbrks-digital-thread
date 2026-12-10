@@ -46,9 +46,17 @@ resources:
             notebook_path: ../src/apply_sql.py
             base_parameters: { warehouse_id: "${var.warehouse_id}", folder: agent, pattern: uc_functions.sql }
         # ── fail the run if the data no longer tells the scenario story ──
-        - task_key: validate_narrative
+        - task_key: data_quality_checks
           depends_on: [{ task_key: agent_uc_functions }]
           environment_key: default
           notebook_task:
-            notebook_path: ../src/validate/validate_narrative.py
+            notebook_path: ../src/validate/data_quality_checks.py
             base_parameters: { warehouse_id: "${var.warehouse_id}" }
+        # ── Agent Memory session store (Beta): the agents' conversation history; the app gets WRITE ──
+        - task_key: session_store
+          environment_key: default
+          notebook_task:
+            notebook_path: ../src/agent_sessions/setup_stores.py
+            base_parameters:
+              session_store: ${var.session_store}
+              app_name: ${resources.apps.medtech_thread_app.name}

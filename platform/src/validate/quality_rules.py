@@ -1,8 +1,8 @@
-"""Scenario narrative checks: the data must tell the same story as the app and the talk track.
+"""Data quality rules for the digital thread: business rules the silver tables and gold metric views must satisfy.
 
-Each check is (id, story beat, SQL returning ONE row, expected values for that row).
-`{fq}` is replaced with catalog.schema. Used by the setup job (validate_narrative task) and by
-tests/test_data_narrative.py, so a data change that breaks the story fails both.
+Each rule is (id, rule, SQL returning ONE row, expected values for that row).
+`{fq}` is replaced with catalog.schema. Used by the setup job (data_quality_checks task) and by
+tests/test_data_quality.py, so a data change that breaks a rule fails both.
 """
 
 CHECKS = [
@@ -14,7 +14,7 @@ CHECKS = [
      "SELECT count(DISTINCT robot_id), count_if(part_number = 'VX-40') FROM {fq}.mf_robot_builds_silver",
      [31, 93]),
     ("B3", "Only one robot is affected: arm 3 of Robot 17",
-     "SELECT MEASURE(robots_affected), MEASURE(positions_affected) FROM {fq}.sc_recall_exposure_metrics",
+     "SELECT MEASURE(robots_affected), MEASURE(positions_affected) FROM {fq}.sc_recall_exposure_metric_view",
      [1, 1]),
     ("B4", "The recalled position is R-17 · Arm 3; arms 1–2 use another lot",
      "SELECT max_by(concat(robot_id, ' · ', position), lot_id = 'Lot-552'), "
@@ -24,7 +24,7 @@ CHECKS = [
      "SELECT first(hospital_name), first(city) FROM {fq}.cl_procedures_silver WHERE robot_id = 'R-17'",
      ["Lakeshore Medical Center", "Chicago"]),
     ("B6", "38 surgeries at risk over the next 14 days; the first in 3 days",
-     "SELECT MEASURE(surgeries_at_risk), MEASURE(first_surgery_at_risk_days), MEASURE(hospitals_at_risk) FROM {fq}.cl_surgery_risk_metrics",
+     "SELECT MEASURE(surgeries_at_risk), MEASURE(first_surgery_at_risk_days), MEASURE(hospitals_at_risk) FROM {fq}.cl_surgery_risk_metric_view",
      [38, 3, 1]),
     ("B7", "All surgeries fall inside the 2-week window",
      "SELECT min(scheduled_days_from_today) >= 0 AND max(scheduled_days_from_today) <= 13 FROM {fq}.cl_procedures_silver",
@@ -43,7 +43,7 @@ CHECKS = [
      ["Critical", "Open", "Supplier recall"]),
     # ── Threadafix Sutures · humid resin on Line 3 ──────────────────────────────────
     ("T1", "Only Lot-891 is out of spec: Line 3, 2,400 sutures",
-     "SELECT MEASURE(lots_made) , MEASURE(units_out_of_spec) FROM {fq}.mf_line_quality_metrics WHERE is_out_of_spec",
+     "SELECT MEASURE(lots_made) , MEASURE(units_out_of_spec) FROM {fq}.mf_line_quality_metric_view WHERE is_out_of_spec",
      [1, 2400]),
     ("T2", "Lot-891 fails viscosity 1.38, barb 0.24 mm, tensile 19.0 N; made today on Line 3",
      "SELECT line_id, resin_viscosity_dl_g, barb_depth_mm, tensile_strength_n, made_days_from_today FROM {fq}.mf_suture_lots_silver WHERE lot_id = 'Lot-891'",
@@ -67,7 +67,7 @@ CHECKS = [
      "SELECT destination, ship_days_from_today, status, note FROM {fq}.ds_shipments_silver WHERE lot_id = 'Lot-891'",
      ["Memphis DC", 1, "Scheduled", "Fills 3 hospitals"]),
     ("T9", "Two critical open quality events in total (the recall and Lot-891)",
-     "SELECT MEASURE(critical_open_events) FROM {fq}.qa_quality_event_metrics",
+     "SELECT MEASURE(critical_open_events) FROM {fq}.qa_quality_event_metric_view",
      [2]),
     # ── Thread integrity: every silver key joins ─────────────────────────────────────
     ("L1", "Every built-in lot exists in supply",
@@ -102,8 +102,8 @@ def normalize(v):
 
 
 def run_check(execute, fq: str, check) -> tuple[str, str, bool, list, list]:
-    """execute(sql) -> first row as a list. Returns (id, beat, ok, expected, actual)."""
-    cid, beat, sql, expected = check
+    """execute(sql) -> first row as a list. Returns (id, rule, ok, expected, actual)."""
+    cid, rule, sql, expected = check
     try:
         actual = [normalize(v) for v in execute(sql.format(fq=fq))]
     except Exception as e:  # report, don't stop
@@ -111,7 +111,7 @@ def run_check(execute, fq: str, check) -> tuple[str, str, bool, list, list]:
     ok = len(actual) == len(expected) and all(
         (abs(a - e) < 1e-6 if isinstance(e, float) and isinstance(a, (int, float)) else a == e)
         for a, e in zip(actual, expected))
-    return cid, beat, ok, expected, actual
+    return cid, rule, ok, expected, actual
 
 
 def run_checks(execute, fq: str) -> list[tuple[str, str, bool, list, list]]:

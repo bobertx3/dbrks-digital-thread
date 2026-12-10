@@ -1,7 +1,6 @@
 /**
- * Work Orders — the agent's write-back surface, backed by Lakebase Postgres.
- * MOCK: rows live in app state (medtech/store.tsx). The real build reads and
- * writes `public.work_orders` in the Lakebase project over psycopg.
+ * Work Orders — the agent's write-back surface: rows live in Lakebase Postgres (medtech.work_orders in the
+ * medtech-digital-thread project), read and written through the app backend. Falls back to memory without it.
  */
 import { Icon } from '../shell/Icon'
 import { cx } from '../ui'
@@ -17,7 +16,7 @@ const STATUS: Record<WoStatus, string> = {
 }
 
 export function WorkOrders() {
-  const { workOrders: all, advance, approved, go, product } = useStore()
+  const { workOrders: all, advance, approved, go, product, woStore } = useStore()
   const workOrders = all.filter((w) => w.product === product.id)
   const counts = (['Proposed', 'Approved', 'In progress', 'Done'] as WoStatus[]).map((s) => ({
     s,
@@ -38,7 +37,12 @@ export function WorkOrders() {
       <Panel
         title={
           <span className="flex items-center gap-2">
-            Work orders <MockBadge />
+            Work orders{' '}
+            {woStore === 'lakebase' ? (
+              <span className="rounded-full border border-good/50 bg-good-tint px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-good">live · Lakebase</span>
+            ) : (
+              <MockBadge />
+            )}
           </span>
         }
         right={

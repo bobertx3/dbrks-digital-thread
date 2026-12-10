@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cx } from '../ui'
 import { FQ, GENIE_ANSWERS, GENIE_FALLBACK } from '../medtech/data'
-import { MockBadge, Panel } from '../medtech/ui'
+import { Panel } from '../medtech/ui'
 import { useStore } from '../medtech/store'
 
 interface Turn {
@@ -106,7 +106,7 @@ export function AskGenie() {
       <Panel
         title={
           <span className="flex items-center gap-2">
-            <span className="text-[#14b8a6]">✦</span> Ask Genie <MockBadge />
+            <span className="text-[#14b8a6]">✦</span> Ask Genie
           </span>
         }
         right={<span className="font-mono text-[12px] text-ink-muted">Genie space · {FQ}</span>}

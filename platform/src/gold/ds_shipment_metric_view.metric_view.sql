@@ -1,6 +1,6 @@
 -- Gold · distribution: shipments by mode and lane.
 -- Lineage: ds_shipments_silver → this view.
-CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.ds_shipment_metrics
+CREATE OR REPLACE VIEW __CATALOG__.__SCHEMA__.ds_shipment_metric_view
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
 comment: >-
