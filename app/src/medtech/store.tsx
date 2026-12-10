@@ -176,8 +176,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setRanBy({ threadafix: false, bottova: false })
         setWorkOrders(SEED_WORK_ORDERS)
         if (woStore === 'lakebase') sync(post('/api/work-orders/reset', { seed: SEED_WORK_ORDERS }))
-        // conversation history (Agent Memory session store): both products' conversations (best effort)
-        fetch('/api/conversations/reset', { method: 'POST' }).catch(() => {})
+        // conversation history (Agent Memory session store) is kept: past runs stay in the sidebar across demos
         setFocusLot(null)
         setProductId('bottova')
         window.location.hash = 'home'

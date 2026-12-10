@@ -5,8 +5,8 @@ Each agent run is one session: the question, every tool call and result, the ans
 answer, and the approver's decision as the last line. Follow-ups reload the session; the Conversations view
 lists and replays them, like a chat sidebar. Nothing is carried from one run into the next.
 
-Sessions are labeled by product (actor_id), so every presenter sees the same history and Reset demo knows
-exactly what to clear. The app's service principal has WRITE on the store (setup job).
+Sessions are labeled by product (actor_id), so every presenter sees the same history. Reset demo keeps it;
+reset() clears both products' sessions on request. The app's service principal has WRITE on the store (setup job).
 
 Calls the documented REST API (/api/2.0/agents/session-stores/...) through the Databricks SDK, so no extra
 package. Every function raises on failure; callers treat history as optional and carry on without it.
@@ -68,7 +68,7 @@ class Sessions:
                            {"filter": f'actor_id = "{ACTOR[agent]}"', "page_size": 50}, limit)
 
     def reset(self) -> dict:
-        """Reset demo: delete both products' sessions."""
+        """Delete both products' sessions (on request; Reset demo keeps them)."""
         n = 0
         for agent in ACTOR:
             for s in self.list(agent, limit=500):

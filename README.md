@@ -198,7 +198,7 @@ agent conversation history.
 | Created by | The setup job's `session_store` task ([`setup_stores.py`](platform/src/agent_sessions/setup_stores.py)): creates the store if it's missing and grants the app's service principal `WRITE` |
 | Used by | The app backend ([`agent_sessions.py`](platform/src/app_server/agent_sessions.py)). The agents themselves are stateless: the backend sends them the history |
 | Library | The Databricks SDK for Python (`databricks-sdk`), calling the documented REST API `/api/2.0/agents/session-stores/...`. No extra package |
-| Reset demo | Deletes both products' conversations |
+| Reset demo | Keeps them: past runs stay in the sidebar across demos. To clear them, call `POST /api/conversations/reset` |
 | If it's unavailable | Runs and follow-ups still work (the browser keeps the run's history); the sidebar says history isn't set up |
 
 ```mermaid

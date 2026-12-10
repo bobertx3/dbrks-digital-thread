@@ -19,7 +19,7 @@ reachable, runs work as before, without history.
   GET  /api/conversations/{agent}          the product's conversations, newest first (503 if not set up)
   GET  /api/conversations/{agent}/{id}     one conversation's items, oldest first
   POST /api/conversations/{agent}/{id}/decision   {approved, summary}  Approve / Reject → the conversation's last line
-  POST /api/conversations/reset            Reset demo: delete both products' conversations
+  POST /api/conversations/reset            delete both products' conversations (Reset demo keeps them; call this to clear)
 
 Work orders live in Lakebase (Postgres), schema `medtech`, table `work_orders`:
   GET  /api/work-orders                    all rows (503 if Lakebase isn't configured, so the UI falls back to memory)
@@ -348,7 +348,7 @@ def save_decision(agent: str, sid: str, body: Decision):
 
 @app.post("/api/conversations/reset")
 def reset_conversations():
-    """Reset demo: delete both products' conversations."""
+    """Delete both products' conversations. Reset demo doesn't call this: history is kept across demos."""
     try:
         return sessions.reset()
     except Exception as e:  # noqa: BLE001
