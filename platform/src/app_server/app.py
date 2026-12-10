@@ -241,6 +241,8 @@ def stream(agent: str, body: Ask):
             yield _sse({"type": "session", "id": sid})
         payload = {"input": [*history, question], "stream": True}
         turn: list[dict] = [question]  # this turn's items: saved to the session and sent back as history
+        # save the question now, so the conversation lists while the agent is still working
+        saved_question = bool(sid) and _history_call("save question", lambda: (sessions.append(sid, [question]), True)[1], False)
         try:
             with httpx.stream("POST", url, json=payload, headers=_headers(), timeout=httpx.Timeout(300, connect=20)) as r:
                 if r.status_code != 200:
@@ -275,7 +277,7 @@ def stream(agent: str, body: Ask):
                         if text:
                             yield stamp({"type": "text", "text": text})
             if sid:
-                _history_call("save turn", lambda: sessions.append(sid, turn))
+                _history_call("save turn", lambda: sessions.append(sid, turn[1:] if saved_question else turn))
             yield _sse({"type": "items", "items": turn})
             yield _sse({"type": "done", "ms": int((time.time() - t0) * 1000)})
         except Exception as e:  # surface to the UI; it falls back to the replay
