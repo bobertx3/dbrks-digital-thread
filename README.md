@@ -23,7 +23,7 @@ The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-
 
 | Folder | What it is |
 |---|---|
-| `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents; if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
+| `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents, takes follow-up questions before approval and keeps every run as a conversation (Agent Memory); if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
 | `platform/` | The Databricks build, deployed as one Databricks Asset Bundle (DAB): data, gold metric views, agent tools, two Unity AI Gateway model services, two LangChain agents, the Databricks App backend (`src/app_server`), an AI/BI dashboard, a Genie space and the tests. |
 | `images/` | Screenshots used here and in the solution brief |
 | `inputs/` | Discovery notes the demo was shaped from |
@@ -121,13 +121,15 @@ Bronze tables are named `<table>_bronze`. The diagram drops the suffix to save s
 ### The setup job
 
 `medtech-digital-thread-setup` runs the five domains in parallel, then builds gold, then the agent tools,
-then runs the data quality checks. The run takes about 2 minutes on serverless.
+then runs the data quality checks. Alongside, `session_store` sets up the agents' conversation history
+(see [Agent Memory](#follow-ups-and-conversation-history-agent-memory)). The run takes about 2 minutes on serverless.
 
 ```mermaid
 flowchart LR
   sc[supply_chain] & mf[manufacturing] & ds[distribution] & cl[clinical] & qa[quality] --> gold[gold_metric_views]
   gold --> fn[agent_uc_functions]
   fn --> v[data_quality_checks<br/>23 rules]
+  ss[session_store<br/>Agent Memory]
 ```
 
 ### Two agents, each with its own model
@@ -176,6 +178,54 @@ The app backend relays every tool call, result and answer word to the browser as
 real timings. The served agents call the gateway as their own service principal (credentials from a secret scope),
 because Model Serving auth passthrough does not cover model services.
 
+### Follow-ups and conversation history (Agent Memory)
+
+When a run finishes, the presenter can **ask before you approve**: suggested or typed follow-up questions,
+answered in the same conversation. The agent explains its plan; it can't change it (to change the plan, reject
+it and run the agent again). Every run is kept as a **conversation**, which the Agent tab lists in a chat-style
+sidebar (the ☰ button).
+
+The conversations live in an **Agent Memory session store** (Beta): a managed store on Lakebase, built for
+agent conversation history.
+
+| | |
+|---|---|
+| What is kept | One session per run: the question, every tool call and result, the answer, each follow-up and its answer, and the approve/reject decision as the last line |
+| What is not kept | Nothing carries into the next run. Each run starts fresh; only follow-ups reuse their own run's history |
+| Whose it is | Labeled by product (`actor_id` = `bottova` or `threadafix`), so every presenter sees the same history |
+| Store | `medtech-thread-sessions` (bundle variable `session_store`) |
+| Where it lives | Databricks provisions it in a managed Lakebase project, `databricks-internal-custom-agents`, database `session-medtech-thread-sessions`. You can browse it in the Lakebase UI, but read it through the API: the table layout isn't documented |
+| Created by | The setup job's `session_store` task ([`setup_stores.py`](platform/src/agent_sessions/setup_stores.py)): creates the store if it's missing and grants the app's service principal `WRITE` |
+| Used by | The app backend ([`agent_sessions.py`](platform/src/app_server/agent_sessions.py)). The agents themselves are stateless: the backend sends them the history |
+| Library | The Databricks SDK for Python (`databricks-sdk`), calling the documented REST API `/api/2.0/agents/session-stores/...`. No extra package |
+| Reset demo | Deletes both products' conversations |
+| If it's unavailable | Runs and follow-ups still work (the browser keeps the run's history); the sidebar says history isn't set up |
+
+```mermaid
+sequenceDiagram
+  actor U as Presenter
+  participant APP as App backend
+  participant S as Session store<br/>(Agent Memory, Lakebase)
+  participant A as Agent<br/>(Model Serving)
+  U->>APP: run the agent
+  APP->>S: start a session (actor = product)
+  APP->>A: the question
+  A-->>APP: tool calls, results, answer
+  APP->>S: append the turn
+  U->>APP: follow-up question (session id)
+  APP->>S: read the session
+  APP->>A: the run so far + the question
+  A-->>APP: answer (reuses earlier tool results)
+  APP->>S: append the turn
+  U->>APP: Approve / Reject
+  APP->>S: append the decision
+  U->>APP: open the ☰ sidebar
+  APP->>S: list sessions, read one
+```
+
+Backend routes: `GET /api/conversations/{agent}` (the list), `GET /api/conversations/{agent}/{id}` (one
+transcript), `POST /api/conversations/{agent}/{id}/decision`, `POST /api/conversations/reset`.
+
 ---
 
 ## Install
@@ -189,6 +239,8 @@ because Model Serving auth passthrough does not cover model services.
   (`supply-chain-agent`, `quality-agent`) that holds `sp-client-id` and `sp-client-secret`. Each agent calls only
   its own model service as its own identity.
 - Access to `system.ai.web_search` (the managed web-search MCP service; needs Enhanced Unity Gateway).
+- The **Agent Memory Sessions** preview, turned on by a workspace admin under **Previews** (for conversation
+  history; without it the app works, just without history).
 - Node 20 or later (for the app), and [uv](https://docs.astral.sh/uv/) (for the tests)
 
 ### 1 · Configure
@@ -203,6 +255,7 @@ Set the variables in [`platform/databricks.yml`](platform/databricks.yml):
 | `quality_llm_destination` | `system.ai.databricks-gemini-3-8-flash` |
 | `supply_chain_secret_scope` / `supply_chain_sp_application_id` | `supply-chain-agent` / supply-chain-agent-sp |
 | `quality_secret_scope` / `quality_sp_application_id` | `quality-agent` / quality-agent-sp |
+| `session_store` | `medtech-thread-sessions`, the Agent Memory session store for conversation history (keep in step with `SESSION_STORE` in `src/app_server/app.yaml`) |
 
 Set the workspace URL under `targets.dev.workspace.host`.
 
