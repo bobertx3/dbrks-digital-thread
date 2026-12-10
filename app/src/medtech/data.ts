@@ -87,22 +87,6 @@ export const STAGES: Stage[] = [
   },
 ]
 
-// ── Platform backbone (what holds the thread together) ───────────────────────
-export const BACKBONE = [
-  {
-    name: 'Unity Catalog',
-    role: 'One governed thread',
-    detail: 'Lineage across all 5 stages · access control · tags · metric views',
-  },
-  {
-    name: 'Unity AI Gateway',
-    role: 'Every agent call, governed',
-    detail: 'Large language model (LLM) and tool calls routed, rate-limited, guardrailed, and logged to inference tables',
-  },
-]
-
-export const ENGINES = ['Lakeflow', 'Lakebase', 'Genie', 'Agent Bricks', 'MLflow', 'Databricks Apps']
-
 // ── Value KPIs (Threadafix) ──────────────────────────────────────────────────
 export const VALUE_KPIS = [
   { label: 'Bad lots stopped before shipping (quarter to date)', value: '6', tone: 'good' as const },
@@ -173,13 +157,6 @@ export interface AgentStep {
   finding: string
   ms: number
 }
-
-/** Two agents, one governed thread — both read the same Unity Catalog data. */
-export const AGENTS: { name: string; product: ProductId; focus: string }[] = [
-  { name: 'Quality Agent', product: 'threadafix', focus: 'Smart manufacturing · line, plant sensors, weather' },
-  { name: 'Supply Chain Agent', product: 'bottova', focus: 'End-to-end supply chain · suppliers, freight news, robots' },
-]
-export const SHARED_TOOLS = ['trace_lineage', 'simulate_options']
 
 /** Each agent is its own set of Unity Catalog assets, with a model chosen for its job. */
 export interface AgentInfo {

@@ -32,7 +32,7 @@ def run(agent_key: str) -> bool:
     for agent, question, must, must_not, max_s, max_tools in CASES:
         if agent != agent_key:
             continue
-        t0, last, calls, answer, first_word = time.time(), time.time(), [], "", None
+        t0, calls, answer, first_word = time.time(), [], "", None
         for ev in mod.AGENT.predict_stream(ResponsesAgentRequest(input=[{"role": "user", "content": question}])):
             now = time.time()
             if ev.type == "response.output_text.delta":
@@ -47,7 +47,6 @@ def run(agent_key: str) -> bool:
                 print(f"  +{now - t0:5.1f}s  result {len(out)} chars{'  ⚠ ' + out[:120] if out.startswith(('Error', 'Unknown', 'Web search unavailable')) else ''}")
             elif item["type"] == "message":
                 answer = "".join(c.get("text", "") for c in item["content"])
-            last = now
         secs = time.time() - t0
         problems = [f"missing {f!r}" for f in must if f.lower() not in answer.lower()]
         problems += [f"unexpected {f!r}" for f in must_not if f.lower() in answer.lower()]
