@@ -53,8 +53,12 @@ const BOTTOVA: TourStep[] = [
   { tab: 'overview', target: 'make-twin', enter: 'stage-make', title: 'Only one robot is affected', line: 'Arms 1–3 all use VX-40 motors. Only arm 3’s is from the recalled lot.' },
   { tab: 'overview', target: 'thread-zone', enter: 'stage-supply', scrollTo: 'thread-zone', dockBottom: true, title: 'Find a replacement', line: 'A new motor is 5 weeks away. Brazil has 6 in stock.' },
   { tab: 'agent', target: 'run', click: true, title: 'The agent builds the plan', line: 'It checks the recall, the surgeries and the spares, then proposes a fix.' },
+  { tab: 'agent', target: 'ask', clickOnNext: 'ask-first', nextLabel: 'Ask ›', title: 'Ask before you approve', line: 'The approver can question the plan first. The agent explains it but can’t change it.' },
+  { tab: 'agent', target: 'followup-answer', title: 'It answers from the same run', line: 'It reuses what it already looked up, so the answer comes back in seconds.' },
   { tab: 'agent', target: 'approve-gate', clickOnNext: 'approve', title: 'A person approves', line: 'Fly the motor from Brazil and alert the hospital, for $9K.' },
   { tab: 'agent', target: 'outcome', title: 'The impact', line: '0 surgeries delayed, no surgery on a recalled part, $950K protected.' },
+  { tab: 'agent', target: 'conversations', clickOnNext: 'conversations', nextLabel: 'Open ›', title: 'Every run is kept', line: 'Each run, its questions and the decision are saved as a conversation.' },
+  { tab: 'agent', target: 'conversations-sidebar', dockBottom: true, title: 'Conversation history', line: 'Agent Memory keeps them on Lakebase, so the team can open any past run.' },
   { tab: 'overview', target: 'move-map', enter: 'stage-move', title: 'Flown in, not shipped', line: 'Ships around Africa: 36 days. By air from Brazil: 2 days.' },
 ]
 

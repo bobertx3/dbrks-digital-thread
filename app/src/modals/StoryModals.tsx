@@ -264,7 +264,7 @@ const DF_AGENTS = [
   { name: 'Quality Agent', model: 'Gemini 3.8 Flash', does: 'Threadafix Sutures · line checks, plant sensors, weather',
     tools: AGENT_INFO.threadafix.tools },
 ]
-type Tone = 'src' | 'stream' | 'ext' | 'uc' | 'agent' | 'gw' | 'app'
+type Tone = 'src' | 'stream' | 'ext' | 'uc' | 'agent' | 'gw' | 'app' | 'mem'
 const TONE: Record<Tone, string> = {
   src: 'border-line bg-surface',
   stream: 'border-[#4fd1a5]/45 bg-[#4fd1a5]/[0.07]',
@@ -273,6 +273,7 @@ const TONE: Record<Tone, string> = {
   agent: 'border-accent-border bg-accent-tint',
   gw: 'border-[#a855f7]/45 bg-[#a855f7]/[0.08]',
   app: 'border-good/45 bg-good-tint',
+  mem: 'border-[#ec4899]/45 bg-[#ec4899]/[0.07]',
 }
 
 function Box({ t, s, tone = 'src' }: { t: string; s?: string; tone?: Tone }) {
@@ -337,7 +338,7 @@ export function DataFlowModal({ onClose }: { onClose: () => void }) {
           <Box tone="uc" t="Medallion tables" s="bronze → silver → gold: suppliers · material_lots · manufacturing_lots · shipments · hospital_inventory · procedures · complaints · line_telemetry" />
           <div className="grid grid-cols-2 gap-2">
             <Box tone="uc" t="Vector Search" s="quality & supplier SOPs" />
-            <Box tone="uc" t="Lakebase" s="work orders · the app reads & writes directly" />
+            <Box tone="uc" t="Lakebase" s="work orders · agent conversations · the app reads & writes directly" />
           </div>
           <div className="rounded-tile border border-info/60 bg-info/[0.12] px-3 py-2 text-center">
             <span className="text-[13px] font-semibold text-ink">Lineage</span>
@@ -368,6 +369,7 @@ export function DataFlowModal({ onClose }: { onClose: () => void }) {
               ))}
             </div>
           </div>
+          <Box tone="mem" t="Agent Memory · sessions" s="every run and its follow-ups, kept as conversation history on Lakebase" />
           <Box tone="gw" t="Unity AI Gateway" s="one governed model service per agent · rate limits · fallbacks · inference tables" />
           <Box tone="gw" t="MLflow" s="traces every run to Unity Catalog · evaluation" />
         </Col>

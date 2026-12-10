@@ -12,7 +12,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../shell/Icon'
 import { cx } from '../ui'
 import { AGENT_INFO, STAGES, type AgentInfo, type AgentStep, type StepOut, type Tone3 } from '../medtech/data'
-import { parseToolOutput, streamAgent, type LiveCall, type LiveEvent } from '../medtech/live'
+import { parseToolOutput, saveDecision, streamAgent, type HistoryItem, type LiveCall, type LiveEvent } from '../medtech/live'
+import { ConversationPane, ConversationRail, ConversationSidebar } from './Conversations'
 import { useStore } from '../medtech/store'
 import { MockBadge, Panel, TOOL_LABEL, ToolPill } from '../medtech/ui'
 
@@ -427,8 +428,127 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: Ton
   )
 }
 
+/** Streamed events → tool calls (with results and timings), the answer, run time and the turn's history items. */
+function fold(events: LiveEvent[]) {
+  const calls: LiveCall[] = []
+  let answer = ''
+  let runMs: number | null = null
+  let items: HistoryItem[] = []
+  let sessionId: string | null = null
+  for (const e of events) {
+    if (e.type === 'call') calls.push({ id: e.id, name: e.name, args: e.args, startedAt: e.t ?? 0 })
+    else if (e.type === 'output') {
+      const c = calls.find((x) => x.id === e.id)
+      if (c) {
+        c.output = e.output
+        if (e.t != null) c.ms = e.t - c.startedAt
+      }
+    } else if (e.type === 'delta') answer += e.text
+    else if (e.type === 'text') answer = e.text
+    else if (e.type === 'items') items = e.items
+    else if (e.type === 'session') sessionId = e.id
+    else if (e.type === 'done') runMs = e.ms
+  }
+  return { calls, answer, runMs, items, sessionId }
+}
+
+/** A question asked while the plan waits for approval; the agent answers in the same conversation. */
+interface FollowUp {
+  q: string
+  events: LiveEvent[]
+  status: 'streaming' | 'done' | 'failed'
+}
+
+function FollowUpTurn({ f, agent, start }: { f: FollowUp; agent: string; start: number }) {
+  const { calls, answer } = fold(f.events)
+  return (
+    <>
+      <div className="fade-up relative pl-10">
+        <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-line bg-surface text-[11px] font-bold text-ink-muted">Q</span>
+        <div className="rounded-card border border-line bg-surface-sunken px-4 py-2.5 text-[13.5px] font-medium text-ink">{f.q}</div>
+      </div>
+      {calls.map((c, i) => (
+        <LiveStepCard key={c.id + i} call={c} agent={agent} n={start + i + 1} />
+      ))}
+      {answer ? (
+        <div data-tour="followup-answer" className="fade-up relative pl-10">
+          <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white">
+            <Icon name="sparkles" size={14} />
+          </span>
+          <div className="rounded-card border border-accent-border bg-surface p-4 shadow-sm">
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-accent">Answer · {agent}</div>
+            <Answer text={answer} />
+          </div>
+        </div>
+      ) : f.status === 'streaming' ? (
+        <div className="relative pl-10">
+          <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-info bg-surface">
+            <span className="pulse-dot h-2 w-2 rounded-full bg-info" />
+          </span>
+          <div className="rounded-card border border-dashed border-info/40 bg-info/[0.04] px-4 py-3 text-[13px] text-ink-muted">
+            <span className="font-semibold text-ink">{agent}</span> is thinking…
+          </div>
+        </div>
+      ) : null}
+      {f.status === 'failed' && !answer && (
+        <div className="relative pl-10 text-[12.5px] text-warn">Couldn’t reach the agent. Ask again.</div>
+      )}
+    </>
+  )
+}
+
+function AskBox({ suggestions, asked, busy, onAsk }: { suggestions: string[]; asked: string[]; busy: boolean; onAsk: (q: string) => void }) {
+  const [text, setText] = useState('')
+  const left = suggestions.filter((s) => !asked.includes(s))
+  return (
+    <div data-tour="ask" className="fade-up rounded-card border border-accent-border bg-surface p-4">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-accent">Ask before you approve</div>
+      <p className="mt-1 text-[12.5px] text-ink-muted">The agent explains its plan. To change the plan, reject it and run the agent again.</p>
+      {left.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {left.map((s, k) => (
+            <button
+              key={s}
+              type="button"
+              data-tour={k === 0 ? 'ask-first' : undefined}
+              disabled={busy}
+              onClick={() => onAsk(s)}
+              className="rounded-full border border-accent-border bg-surface px-3 py-1.5 text-[12.5px] font-medium text-accent hover:bg-surface-sunken disabled:opacity-40"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!text.trim() || busy) return
+          onAsk(text)
+          setText('')
+        }}
+      >
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Ask the agent a question…"
+          className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-2 text-[13.5px] text-ink outline-none placeholder:text-ink-muted focus:border-accent"
+        />
+        <button
+          type="submit"
+          disabled={busy || !text.trim()}
+          className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-[13.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40"
+        >
+          <Icon name="arrow" size={14} /> Ask
+        </button>
+      </form>
+    </div>
+  )
+}
+
 export function AgentRun() {
-  const { approved, approvePlan, resetRun, go, product } = useStore()
+  const { approved, approvePlan, resetRun, go, product, takeRunRequest, markRan } = useStore()
   const run = product.run
   const STEPS = run.steps
   const [phase, setPhase] = useState<Phase>(approved ? 'done' : 'idle')
@@ -441,9 +561,20 @@ export function AgentRun() {
   const [stream, setStream] = useState<'idle' | 'streaming' | 'done' | 'failed'>('idle')
   const abort = useRef<AbortController | null>(null)
   const runEnd = useRef<HTMLDivElement | null>(null)
+  // explain-only follow-ups while the plan waits for approval (the browser holds the conversation)
+  const [followUps, setFollowUps] = useState<FollowUp[]>([])
+  // chat-style sidebar of past conversations; `viewing` = a past conversation shown instead of the run
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [viewing, setViewing] = useState<string | null>(null)
+  const askAbort = useRef<AbortController | null>(null)
+  const clearFollowUps = () => {
+    askAbort.current?.abort()
+    setFollowUps([])
+  }
 
   const begin = () => {
     abort.current?.abort()
+    clearFollowUps()
     const ac = new AbortController()
     abort.current = ac
     setEvents([])
@@ -469,34 +600,74 @@ export function AgentRun() {
   }
 
   // what has been revealed so far
-  const { calls, answer, runMs } = useMemo(() => {
-    const calls: LiveCall[] = []
-    let answer = ''
-    let runMs: number | null = null
-    for (const e of events.slice(0, shown)) {
-      if (e.type === 'call') calls.push({ id: e.id, name: e.name, args: e.args, startedAt: e.t ?? 0 })
-      else if (e.type === 'output') {
-        const c = calls.find((x) => x.id === e.id)
-        if (c) {
-          c.output = e.output
-          if (e.t != null) c.ms = e.t - c.startedAt
-        }
-      } else if (e.type === 'delta') answer += e.text
-      else if (e.type === 'text') answer = e.text
-      else if (e.type === 'done') runMs = e.ms
-    }
-    return { calls, answer, runMs }
-  }, [events, shown])
+  const { calls, answer, runMs } = useMemo(() => fold(events.slice(0, shown)), [events, shown])
+  // the run's conversation (Agent Memory session); arrives before the first tool call
+  const { sessionId } = useMemo(() => fold(events), [events])
+  const decide = (approved: boolean) =>
+    saveDecision(info.live, sessionId, approved, `The ${info.approver} ${approved ? 'approved' : 'rejected'} the plan to ${info.plan}.`)
+
+  // the conversation so far: the run, then each answered follow-up
+  const history = useMemo(
+    () => [...fold(events).items, ...followUps.flatMap((f) => fold(f.events).items)],
+    [events, followUps],
+  )
+  const asking = followUps.some((f) => f.status === 'streaming')
+
+  const ask = (text: string) => {
+    const q = text.trim()
+    if (!q || asking) return
+    const ac = new AbortController()
+    askAbort.current = ac
+    const idx = followUps.length
+    const update = (fn: (f: FollowUp) => FollowUp) => setFollowUps((all) => all.map((f, i) => (i === idx ? fn(f) : f)))
+    setFollowUps((all) => [...all, { q, events: [], status: 'streaming' }])
+    streamAgent(
+      info.live,
+      q,
+      (e) => {
+        if (e.type === 'error') throw new Error(e.message)
+        update((f) => ({ ...f, events: [...f.events, e] }))
+      },
+      ac.signal,
+      { sessionId, history },
+    )
+      .then(() => !ac.signal.aborted && update((f) => ({ ...f, status: 'done' })))
+      .catch((err) => {
+        if (ac.signal.aborted) return
+        console.warn('Follow-up failed:', err)
+        update((f) => ({ ...f, status: 'failed' }))
+      })
+  }
 
   // Switching product resets the view to that product's state.
   useEffect(() => {
+    setViewing(null)
+    // "Watch the agent run" (Overview): start the run as the tab opens, a fresh one if this plan was approved
+    if (takeRunRequest()) {
+      if (approved) resetRun()
+      begin()
+      setRevealed(0)
+      setShown(0)
+      setMode('live')
+      setPhase('running')
+      return
+    }
     setMode(null)
     setPhase(approved ? 'done' : 'idle')
     if (!approved) begin()
-    else abort.current?.abort()
+    else {
+      abort.current?.abort()
+      clearFollowUps()
+    }
     setRevealed(approved ? STEPS.length : 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id])
+
+  // the run reached the approval gate: the Overview can now show what the agent found and recommends
+  useEffect(() => {
+    if (phase === 'review') markRan()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
 
   // Reveal steps one at a time; each "thinks" for its own duration.
   useEffect(() => {
@@ -520,12 +691,12 @@ export function AgentRun() {
 
   useEffect(() => {
     // follow the newest step, not the page bottom (the sidebar makes the page taller than the run)
-    if (phase !== 'running' && phase !== 'executing') return
+    if (phase !== 'running' && phase !== 'executing' && !asking) return
     const el = runEnd.current
     if (!el) return
     const bottom = el.getBoundingClientRect().bottom
     if (bottom > window.innerHeight - 24) window.scrollBy({ top: bottom - window.innerHeight + 24, behavior: 'smooth' })
-  }, [revealed, phase, calls.length, answer])
+  }, [revealed, phase, calls.length, answer, asking, followUps])
 
   // reveal buffered events: tool calls and results at a readable pace, answer words quickly
   useEffect(() => {
@@ -562,8 +733,29 @@ export function AgentRun() {
   const done = phase === 'done'
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="flex items-start gap-5">
+      {historyOpen ? (
+        <ConversationSidebar
+          agent={info.live}
+          name={info.name}
+          current={sessionId}
+          selected={viewing}
+          refreshKey={`${sessionId}|${stream}|${followUps.length}|${asking}|${phase}`}
+          onSelect={setViewing}
+          onClose={() => {
+            setHistoryOpen(false)
+            setViewing(null)
+          }}
+        />
+      ) : (
+        <ConversationRail onOpen={() => setHistoryOpen(true)} />
+      )}
+    <div className="grid min-w-0 flex-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-4">
+        {viewing && viewing !== sessionId ? (
+          <ConversationPane agent={info.live} id={viewing} onBack={() => setViewing(null)} />
+        ) : (
+        <>
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
@@ -625,6 +817,15 @@ export function AgentRun() {
               </div>
             </div>
           )}
+          {mode === 'live' &&
+            followUps.map((f, k) => (
+              <FollowUpTurn
+                key={k}
+                f={f}
+                agent={info.name}
+                start={calls.length + followUps.slice(0, k).reduce((n, p) => n + fold(p.events).calls.length, 0)}
+              />
+            ))}
           {mode !== 'live' && STEPS.slice(0, revealed).map((s, i) => (
             <StepCard key={s.id} step={s} n={i + 1} />
           ))}
@@ -641,6 +842,10 @@ export function AgentRun() {
             </div>
           )}
         </div>
+
+        {phase === 'review' && mode === 'live' && history.length > 0 && (
+          <AskBox suggestions={info.followUps} asked={followUps.map((f) => f.q)} busy={asking} onAsk={ask} />
+        )}
 
         {phase === 'review' && (
           <div data-tour="approve-gate" className="fade-up rounded-card border-2 border-warn/50 bg-warn-tint p-5">
@@ -664,13 +869,23 @@ export function AgentRun() {
                 </ol>
               </div>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setPhase('idle')} className="rounded-full border border-line bg-surface px-4 py-2 text-[13.5px] font-medium text-ink hover:bg-surface-sunken">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (mode === 'live') decide(false)
+                    clearFollowUps()
+                    setPhase('idle')
+                  }}
+                  className="rounded-full border border-line bg-surface px-4 py-2 text-[13.5px] font-medium text-ink hover:bg-surface-sunken">
                   Reject
                 </button>
                 <button
                   type="button"
                   data-tour="approve"
-                  onClick={() => setPhase('executing')}
+                  onClick={() => {
+                    if (mode === 'live') decide(true)
+                    setPhase('executing')
+                  }}
                   className="inline-flex items-center gap-2 rounded-full bg-good px-5 py-2 text-[13.5px] font-semibold text-white hover:opacity-90"
                 >
                   <Icon name="check" size={15} /> Approve &amp; execute
@@ -747,6 +962,8 @@ export function AgentRun() {
           </div>
         )}
         <div ref={runEnd} />
+        </>
+        )}
       </div>
 
       <aside className="space-y-3 xl:sticky xl:top-[120px] xl:self-start">
@@ -768,6 +985,7 @@ export function AgentRun() {
           <span className="font-medium text-ink">MLflow</span>. Data access is governed by <span className="font-medium text-ink">Unity Catalog</span> permissions.
         </div>
       </aside>
+    </div>
     </div>
   )
 }

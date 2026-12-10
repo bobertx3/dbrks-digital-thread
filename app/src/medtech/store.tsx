@@ -6,12 +6,16 @@
  * here lets an approval on the Agent tab show up at once on Work Orders, the
  * map and the Overview.
  */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PRODUCTS, SEED_WORK_ORDERS, type Product, type ProductId, type TabId, type WoStatus, type WorkOrder } from './data'
 
 interface Store {
   tab: TabId
   go: (t: TabId) => void
+  /** open the Agent tab and start the run ("Watch the agent run") */
+  watchRun: () => void
+  /** the Agent tab calls this when it opens: true once after watchRun() */
+  takeRunRequest: () => boolean
   /** unit (lot / robot) to open on the thread tab */
   focusLot: string | null
   openLot: (lot: string) => void
@@ -24,6 +28,10 @@ interface Store {
   /** approval state for every product (the Command Center shows both) */
   approvedFor: Record<ProductId, boolean>
   approvePlan: () => void
+  /** has the current product's agent run (reached the approval gate, or been approved)? */
+  ran: boolean
+  /** the Agent tab calls this when a run reaches the approval gate */
+  markRan: () => void
   resetRun: () => void
   advance: (wo: string) => void
   /** back to a clean demo: no approvals, seed work orders, Command Center */
@@ -58,6 +66,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>(SEED_WORK_ORDERS)
   const [approvedBy, setApprovedBy] = useState<Record<ProductId, boolean>>({ threadafix: false, bottova: false })
   const [focusLot, setFocusLot] = useState<string | null>(null)
+  const runRequest = useRef(false)
+  const [ranBy, setRanBy] = useState<Record<ProductId, boolean>>({ threadafix: false, bottova: false })
   const [productId, setProductId] = useState<ProductId>('bottova')
   const [woStore, setWoStore] = useState<'lakebase' | 'memory'>('memory')
 
@@ -100,6 +110,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setTab(t)
         window.scrollTo({ top: 0 })
       },
+      watchRun: () => {
+        runRequest.current = true
+        window.location.hash = 'agent'
+        setTab('agent')
+        window.scrollTo({ top: 0 })
+      },
+      takeRunRequest: () => {
+        // cleared on the next tick, so React's dev double-run of effects sees the same answer
+        const r = runRequest.current
+        if (r) window.setTimeout(() => (runRequest.current = false), 0)
+        return r
+      },
       focusLot,
       openLot: (lot) => {
         setFocusLot(lot)
@@ -115,6 +137,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       workOrders,
       approved,
       approvedFor: approvedBy,
+      ran: approved || ranBy[productId],
+      markRan: () => {
+        if (!ranBy[productId]) setRanBy((r) => ({ ...r, [productId]: true }))
+      },
       approvePlan: () => {
         if (approved) return
         setApprovedBy((a) => ({ ...a, [productId]: true }))
@@ -147,8 +173,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       resetDemo: () => {
         setApprovedBy({ threadafix: false, bottova: false })
+        setRanBy({ threadafix: false, bottova: false })
         setWorkOrders(SEED_WORK_ORDERS)
         if (woStore === 'lakebase') sync(post('/api/work-orders/reset', { seed: SEED_WORK_ORDERS }))
+        // conversation history (Agent Memory session store): both products' conversations (best effort)
+        fetch('/api/conversations/reset', { method: 'POST' }).catch(() => {})
         setFocusLot(null)
         setProductId('bottova')
         window.location.hash = 'home'
@@ -163,7 +192,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       woStore,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, workOrders, approvedBy, focusLot, productId, woStore])
+  }, [tab, workOrders, approvedBy, ranBy, focusLot, productId, woStore])
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }

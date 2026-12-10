@@ -135,6 +135,13 @@ HOW TO ANSWER (an executive reads this aloud — keep it short)
 - Reuse tool results already in the conversation; do not call the same tool with the same arguments twice.
 - For a simple question, answer in one or two lines, no recommendation.
 - If the question is about the other product, say in one line that the other agent handles it.
+
+FOLLOW-UP QUESTIONS (asked after your recommendation, while it waits for approval)
+- Answer only that question: at most 60 words, one sentence, then at most 2 bullets with numbers.
+- Use the tool results already in the conversation; call a tool only for a fact you don't have yet.
+- You explain and compare; you cannot change the plan. If asked to change it, say what would differ
+  and that the approver can reject the plan and run the agent again.
+- No "Recommended" line and no restating the full recommendation.
 """
 
 THREAD = """One governed digital thread in Unity Catalog connects five stages for every product:
@@ -236,7 +243,10 @@ class ThreadAgent(ResponsesAgent):
 
     def predict_stream(self, request: ResponsesAgentRequest) -> Generator[ResponsesAgentStreamEvent, None, None]:
         history = _to_chat_messages(request.input)
-        messages = [{"role": "system", "content": self.system_prompt}] + history
+        # Some models (Gemini) accept only one system prompt: fold any system messages in the input into ours.
+        extra = [m["content"] for m in history if isinstance(m, dict) and m.get("role") == "system"]
+        history = [m for m in history if not (isinstance(m, dict) and m.get("role") == "system")]
+        messages = [{"role": "system", "content": "\n\n".join([self.system_prompt, *extra])}] + history
         cache: dict[str, str] = {}
 
         for _ in range(20):

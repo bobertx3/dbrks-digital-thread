@@ -3,13 +3,23 @@ Medtech Digital Thread app backend (Databricks App).
 
 Serves the built React app (dist/) and streams the two real agents from Model Serving:
 
-  POST /api/agents/{agent}/stream   {"question": "..."}   → Server-Sent Events
+  POST /api/agents/{agent}/stream   {"question", "session_id"?, "history"?}   → Server-Sent Events
+      A new run starts a session (conversation history); a follow-up passes session_id and continues it.
+      {"type": "session", "id"}                           the run's session (send it with follow-ups)
       {"type": "call",   "id", "name", "args"}            a tool call (UC function, MCP or Python tool)
       {"type": "output", "id", "output"}                  its result
       {"type": "delta",  "text"}                          answer words as the model writes them
       {"type": "text",   "text"}                          the agent's full answer
+      {"type": "items",  "items"}                         this turn's Responses items, to send back as history
       {"type": "done",   "ms"} | {"type": "error", "message"}
   GET  /api/agents                                         which endpoint and model each agent uses
+
+Conversation history (Agent Memory session store, Beta; see agent_sessions.py). Optional: if the store isn't
+reachable, runs work as before, without history.
+  GET  /api/conversations/{agent}          the product's conversations, newest first (503 if not set up)
+  GET  /api/conversations/{agent}/{id}     one conversation's items, oldest first
+  POST /api/conversations/{agent}/{id}/decision   {approved, summary}  Approve / Reject → the conversation's last line
+  POST /api/conversations/reset            Reset demo: delete both products' conversations
 
 Work orders live in Lakebase (Postgres), schema `medtech`, table `work_orders`:
   GET  /api/work-orders                    all rows (503 if Lakebase isn't configured, so the UI falls back to memory)
@@ -33,6 +43,8 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from agent_sessions import ACTOR, DECISION_PREFIXES, SESSION_STORE, Sessions, text_of, user_item
+
 CATALOG = os.environ.get("TARGET_CATALOG", "bldemos")
 SCHEMA = os.environ.get("TARGET_SCHEMA", "medtech_digital_thread")
 AGENTS = {
@@ -44,11 +56,16 @@ AGENTS = {
 DIST = Path(__file__).parent / "dist"
 
 w = WorkspaceClient()
+sessions = Sessions(w)
 app = FastAPI()
 
 
 class Ask(BaseModel):
     question: str
+    # the run's session in the session store; empty for a new run (the backend starts one)
+    session_id: str | None = None
+    # earlier turns of this run as the browser saw them (the "items" event): used if the session can't be read
+    history: list[dict] = []
 
 
 # ── Lakebase ────────────────────────────────────────────────────────────────────────
@@ -191,16 +208,39 @@ def agents():
     return AGENTS
 
 
+def _history_call(what: str, fn, default=None):
+    """Conversation history (Agent Memory, Beta) is optional: log and carry on without it."""
+    try:
+        return fn()
+    except Exception as e:  # noqa: BLE001
+        print(f"conversation history: {what} failed: {str(e)[:200]}")
+        return default
+
+
 @app.post("/api/agents/{agent}/stream")
 def stream(agent: str, body: Ask):
     if agent not in AGENTS:
         raise HTTPException(404, f"unknown agent {agent}")
     url = f"{w.config.host.rstrip('/')}/serving-endpoints/{AGENTS[agent]['endpoint']}/invocations"
-    payload = {"input": [{"role": "user", "content": body.question}], "stream": True}
+    question = user_item(body.question)
 
     def events():
         t0 = time.time()
         stamp = lambda obj: _sse({**obj, "t": int((time.time() - t0) * 1000)})  # noqa: E731  real time since start
+        # Session: a new run starts one; a follow-up reloads it (the browser's copy is the fallback).
+        sid, history = body.session_id, body.history
+        if sid:
+            stored = _history_call("load session", lambda: sessions.items(agent, sid))
+            if stored:
+                history = stored
+            elif stored is None:
+                sid = None
+        else:
+            sid = _history_call("start session", lambda: sessions.start(agent))
+        if sid:
+            yield _sse({"type": "session", "id": sid})
+        payload = {"input": [*history, question], "stream": True}
+        turn: list[dict] = [question]  # this turn's items: saved to the session and sent back as history
         try:
             with httpx.stream("POST", url, json=payload, headers=_headers(), timeout=httpx.Timeout(300, connect=20)) as r:
                 if r.status_code != 200:
@@ -220,6 +260,8 @@ def stream(agent: str, body: Ask):
                     kind = item.get("type")
                     if ev.get("type") != "response.output_item.done":
                         continue
+                    if kind in ("function_call", "function_call_output", "message"):
+                        turn.append(item)
                     if kind == "function_call":
                         try:
                             args = json.loads(item.get("arguments") or "{}")
@@ -232,11 +274,83 @@ def stream(agent: str, body: Ask):
                         text = "".join(c.get("text", "") for c in item.get("content", []))
                         if text:
                             yield stamp({"type": "text", "text": text})
+            if sid:
+                _history_call("save turn", lambda: sessions.append(sid, turn))
+            yield _sse({"type": "items", "items": turn})
             yield _sse({"type": "done", "ms": int((time.time() - t0) * 1000)})
         except Exception as e:  # surface to the UI; it falls back to the replay
             yield _sse({"type": "error", "message": str(e)[:300]})
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+# ── Conversation history: like a chat sidebar ───────────────────────────────────────
+class Decision(BaseModel):
+    approved: bool
+    summary: str  # e.g. "The Service Logistics Lead approved the plan to fly a VX-40 motor from Brazil ($9K)."
+
+
+def _check(agent: str):
+    if agent not in AGENTS:
+        raise HTTPException(404, f"unknown agent {agent}")
+
+
+def _unavailable(e: Exception):
+    return HTTPException(503, f"conversation history unavailable: {str(e)[:200]}")
+
+
+@app.get("/api/conversations/{agent}")
+def list_conversations(agent: str):
+    """Newest first: title (the first question), follow-up count, decision. 503 when the store isn't set up."""
+    _check(agent)
+    try:
+        out = []
+        for s in sessions.list(agent):
+            sid = s["name"].split("/")[-1]
+            asks = [text_of(i) for i in sessions.items(agent, sid) if i.get("role") == "user"]
+            questions = [a for a in asks if not a.startswith(DECISION_PREFIXES)]
+            if not questions:  # a run cancelled before its first turn was saved (product switch, replay)
+                continue
+            decision = next((a for a in reversed(asks) if a.startswith(DECISION_PREFIXES)), None)
+            out.append({"id": sid, "created": s.get("create_time"), "updated": s.get("last_activity_time") or s.get("update_time"),
+                        "title": questions[0], "followUps": len(questions) - 1,
+                        "firstFollowUp": questions[1] if len(questions) > 1 else None,
+                        "decision": decision.split(":")[0] if decision else None})
+    except Exception as e:  # noqa: BLE001
+        raise _unavailable(e)
+    out.sort(key=lambda c: c["created"] or "", reverse=True)
+    return {"actor": ACTOR[agent], "store": SESSION_STORE, "conversations": out}
+
+
+@app.get("/api/conversations/{agent}/{sid}")
+def get_conversation(agent: str, sid: str):
+    _check(agent)
+    try:
+        return {"id": sid, "items": sessions.items(agent, sid)}
+    except PermissionError:
+        raise HTTPException(404, "no such conversation")
+    except Exception as e:  # noqa: BLE001
+        raise _unavailable(e)
+
+
+@app.post("/api/conversations/{agent}/{sid}/decision")
+def save_decision(agent: str, sid: str, body: Decision):
+    """Approve / Reject closes the conversation: it's saved as the conversation's last line."""
+    _check(agent)
+    try:
+        sessions.append(sid, [user_item(("Approved: " if body.approved else "Rejected: ") + body.summary)])
+    except Exception as e:  # noqa: BLE001
+        raise _unavailable(e)
+    return {"ok": True}
+
+
+@app.post("/api/conversations/reset")
+def reset_conversations():
+    """Reset demo: delete both products' conversations."""
+    try:
+        return sessions.reset()
+    except Exception as e:  # noqa: BLE001
+        raise _unavailable(e)
 
 
 if DIST.exists():

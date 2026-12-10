@@ -44,6 +44,9 @@ variables:
   quality_secret_scope:
     description: Secret scope with sp-client-id / sp-client-secret for quality-agent-sp, the Quality Agent's identity
     default: quality-agent
+  session_store:
+    description: Agent Memory session store (Beta) - the agents' conversation history (each run and its follow-ups). Keep in step with app.yaml.
+    default: medtech-thread-sessions
   quality_sp_application_id:
     description: Application ID of quality-agent-sp
     default: 2118c98b-c983-4409-8fe1-bcca4ec90213

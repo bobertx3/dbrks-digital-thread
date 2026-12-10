@@ -188,22 +188,49 @@ version = mlflow.register_model(model_uri=logged.model_uri, name=UC_MODEL).versi
 print(f"Registered {UC_MODEL} v{version}")
 
 if DEPLOY.lower() == "true":
-    from databricks import agents
+    import datetime
 
-    agents.deploy(
-        model_name=UC_MODEL,
-        model_version=version,
-        scale_to_zero=False,  # the app streams these live; no cold starts mid-demo
-        environment_vars={
-            "MLFLOW_EXPERIMENT_ID": experiment.experiment_id,
-            "MLFLOW_TRACING_SQL_WAREHOUSE_ID": WAREHOUSE_ID,
-            "TARGET_CATALOG": CATALOG,
-            "TARGET_SCHEMA": SCHEMA,
-            "WAREHOUSE_ID": WAREHOUSE_ID,
-            "AI_GATEWAY_MODEL": AI_GATEWAY_MODEL,
-            "LLM_HOST": w.config.host,
-            "LLM_CLIENT_ID": "{{secrets/" + SCOPE + "/sp-client-id}}",
-            "LLM_CLIENT_SECRET": "{{secrets/" + SCOPE + "/sp-client-secret}}",
-        },
-        tags={"demo": "medtech-digital-thread"},
-    )
+    from databricks import agents
+    from databricks.sdk.errors import NotFound
+    from databricks.sdk.service.serving import Route, ServedEntityInput, TrafficConfig
+
+    ENV = {
+        "MLFLOW_EXPERIMENT_ID": experiment.experiment_id,
+        "MLFLOW_TRACING_SQL_WAREHOUSE_ID": WAREHOUSE_ID,
+        "TARGET_CATALOG": CATALOG,
+        "TARGET_SCHEMA": SCHEMA,
+        "WAREHOUSE_ID": WAREHOUSE_ID,
+        "AI_GATEWAY_MODEL": AI_GATEWAY_MODEL,
+        "LLM_HOST": w.config.host,
+        "LLM_CLIENT_ID": "{{secrets/" + SCOPE + "/sp-client-id}}",
+        "LLM_CLIENT_SECRET": "{{secrets/" + SCOPE + "/sp-client-secret}}",
+    }
+    endpoint = "agents_" + UC_MODEL.replace(".", "-")
+    try:
+        w.serving_endpoints.get(endpoint)
+        exists = True
+    except NotFound:
+        exists = False
+
+    if not exists:
+        # First deploy: agents.deploy creates the endpoint, review app, inference tables and tracing.
+        agents.deploy(model_name=UC_MODEL, model_version=version,
+                      scale_to_zero=False,  # the app streams these live; no cold starts mid-demo
+                      environment_vars=ENV, tags={"demo": "medtech-digital-thread"})
+    else:
+        # Later deploys: serve only the new version. agents.deploy keeps every earlier version at 0% traffic, and
+        # Model Serving rebuilds them all on each update; if any old one fails to come back (an old scale-to-zero
+        # version, or one pointing at a retired secret scope), the whole update rolls back.
+        entity = UC_MODEL.replace(".", "-") + f"_{version}"
+        w.serving_endpoints.update_config_and_wait(
+            endpoint,
+            served_entities=[ServedEntityInput(
+                name=entity, entity_name=UC_MODEL, entity_version=str(version), workload_size="Small",
+                scale_to_zero_enabled=False,
+                # the same tracing / streaming switches agents.deploy sets
+                environment_vars={**ENV, "ENABLE_MLFLOW_TRACING": "true", "ENABLE_LANGCHAIN_STREAMING": "true",
+                                  "RETURN_REQUEST_ID_IN_RESPONSE": "true"})],
+            traffic_config=TrafficConfig(routes=[Route(served_entity_name=entity, served_model_name=entity, traffic_percentage=100)]),
+            timeout=datetime.timedelta(minutes=40),
+        )
+    print(f"{endpoint} serves v{version} only")

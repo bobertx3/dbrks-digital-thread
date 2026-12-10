@@ -22,6 +22,7 @@ databricks bundle run medtech_thread_app --profile DEFAULT     # the presenter a
 | Unity AI Gateway | `supply_chain_llm` → OpenAI GPT-5.4 · `quality_llm` → Google Gemini 3.8 Flash (each with its own inference table) |
 | Agents | `supply_chain_agent`, `quality_agent` (LangChain tool-calling `ResponsesAgent`s on a shared `agent_core.py`), each registered in UC, served on Model Serving, traced to its own `<agent>_traces` tables |
 | App | Databricks App `medtech-digital-thread` (`src/app_server`): serves the React app and streams both agents |
+| Conversation history | Agent Memory session store `medtech-thread-sessions` (Beta, managed, on Lakebase): each agent run is one conversation (question, tool calls, answer, follow-ups, approve/reject). The Agent tab's **Conversations** view lists them like a chat sidebar; follow-ups reload them. Nothing carries into the next run. Labeled by product (`bottova`, `threadafix`). Created by the setup job's `session_store` task, which grants the app WRITE. A workspace admin must turn on **Agent Memory Sessions** under Previews. Optional: without it, runs work as before. |
 | AI/BI | dashboard **Medtech Digital Thread** · Genie space **Medtech Digital Thread** |
 
 Lineage: bronze → silver (CTAS) → gold metric views, which join across domains
@@ -34,7 +35,7 @@ About 700 rows, generated deterministically by `src/data/generate_data.py` into 
 
 ## Configuration
 
-`databricks.yml` variables: `catalog`, `schema`, `warehouse_id`, `supply_chain_llm_destination`, `quality_llm_destination`, and each agent's own
+`databricks.yml` variables: `catalog`, `schema`, `warehouse_id`, `session_store` (keep in step with `src/app_server/app.yaml`), `supply_chain_llm_destination`, `quality_llm_destination`, and each agent's own
 service principal for gateway calls: `supply_chain_secret_scope` / `supply_chain_sp_application_id` (supply-chain-agent-sp)
 and `quality_secret_scope` / `quality_sp_application_id` (quality-agent-sp). Model Serving auth passthrough does not cover
 model services, so each SP gets EXECUTE on its own model service only.

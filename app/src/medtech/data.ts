@@ -186,6 +186,11 @@ export interface AgentInfo {
   name: string
   live: 'supply_chain' | 'quality'
   question: string
+  /** suggested follow-ups, asked while the plan waits for approval (the agent explains; it can't change the plan) */
+  followUps: string[]
+  /** who approves, and the plan in plain words: Approve / Reject closes the conversation with "The <approver> approved the plan to <plan>." */
+  approver: string
+  plan: string
   model: string
   modelTier: string
   why: string
@@ -197,6 +202,9 @@ export const AGENT_INFO: Record<ProductId, AgentInfo> = {
     name: 'Supply Chain Agent',
     live: 'supply_chain',
     question: 'A supplier just recalled a motor lot. Which robots are affected, what is at risk, and what should we do?',
+    followUps: ['Why not wait for a new motor?', 'Are arms 1 and 2 safe to use?', 'When is the first surgery at risk?'],
+    approver: 'Service Logistics Lead',
+    plan: 'fly a VX-40 motor from Brazil and replace arm 3 on Robot 17 ($9K)',
     model: 'OpenAI GPT-5.4',
     modelTier: 'Fast · reliable tool calling',
     why: 'Its job is orchestration: three lookups at once, including a live web search, then a choice between options that are already costed. Fast, dependable tool calling matters most.',
@@ -216,6 +224,9 @@ export const AGENT_INFO: Record<ProductId, AgentInfo> = {
     name: 'Quality Agent',
     live: 'quality',
     question: 'Line 3 at Plant 03 flagged Lot-891. What is wrong, why, and what should we do?',
+    followUps: ['Could we retest Lot-891 and ship it?', 'Are Lines 1 and 2 at risk too?', 'How sure are we it was the storm?'],
+    approver: 'Plant 03 Quality Lead',
+    plan: 'pause Line 3, hold Lot-891 and repair the resin storage dehumidifier ($31K)',
     model: 'Google Gemini 3.8 Flash',
     modelTier: 'Fast · solid numeric reasoning',
     why: 'Root cause is step-by-step math: readings against spec, hours of humidity against the viscosity drop, scrap against recall cost. Flash does it in about 6 seconds, so the plant gets an answer while the line is still running.',
