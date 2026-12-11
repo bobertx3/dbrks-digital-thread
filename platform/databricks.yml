@@ -15,7 +15,9 @@ include:
 # The app's built front end (git-ignored) still has to upload with the app source.
 sync:
   include:
-    - src/app_server/dist/**
+    - app/backend/dist/**
+  exclude:
+    - app/frontend/**
 
 variables:
   catalog:

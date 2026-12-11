@@ -23,10 +23,24 @@ The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-
 
 | Folder | What it is |
 |---|---|
-| `app/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents, takes follow-up questions before approval and keeps every run as a conversation (Agent Memory); if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
-| `platform/` | The Databricks build, deployed as one Databricks Asset Bundle (DAB): data, gold metric views, agent tools, two Unity AI Gateway model services, two LangChain agents, the Databricks App backend (`src/app_server`), an AI/BI dashboard, a Genie space and the tests. |
+| `platform/` | The Databricks build, deployed as one Databricks Asset Bundle (DAB): data, gold metric views, agent tools, two Unity AI Gateway model services, two LangChain agents, the Databricks App (`app/`), an AI/BI dashboard, a Genie space and the tests. |
+| `platform/app/frontend/` | The presenter app (React + Vite). It has a Command Center, a per-product digital thread, the Agent tab, work orders, Ask Genie, a knowledge graph and a guided walkthrough. The Agent tab streams the **real** agents, takes follow-up questions before approval and keeps every run as a conversation (Agent Memory); if the backend can't be reached it falls back to a scripted replay. Ask Genie is canned, using the same questions, SQL and results as the live Genie space. |
+| `platform/app/backend/` | The app backend (FastAPI). Calls the agents and Genie, streams results to the browser, keeps conversation history and serves the built front end. |
 | `images/` | Screenshots used here and in the solution brief |
 | `inputs/` | Discovery notes the demo was shaped from |
+
+### How the front end and backend fit together
+
+`platform/app/` is one Databricks App in two folders:
+
+- `frontend/` is the React + Vite source. `npm run build` turns it into static files in `frontend/dist`.
+- `backend/` is the FastAPI server (`app.py`). It calls the agents and Genie, streams results to the browser,
+  keeps conversation history (`agent_sessions.py`) and serves the built front end.
+- The bundle deploys `backend/` as the app. Before deploying, copy `frontend/dist` into `backend/dist`
+  (step 4 under Install). Both `dist` folders are git-ignored. The bundle does not upload `frontend/`.
+
+Everything else under `platform/` is the data and AI build: tables, functions, agents, dashboard, Genie space
+and tests.
 
 ---
 
@@ -34,52 +48,71 @@ The leave-behind is [medtech-digital-thread-solution-brief.pdf](medtech-digital-
 
 ### The whole solution
 
+Raw material to patient, all on Databricks. Sources land in Unity Catalog (one governed thread), two
+agents reach it through Unity AI Gateway, and people approve in the app.
+
 ```mermaid
 flowchart LR
-  subgraph SRC["Source systems (synthetic CSVs)"]
-    S1["Supplier and recall data (SAP)"]
-    S2["Build records and line sensors (MES)"]
-    S3["Shipments"]
-    S4["Surgery schedules"]
-    S5["Quality events (QMS)"]
+  subgraph SRC["Sources"]
+    S1["Enterprise systems<br/>ERP · MES · QMS"]
+    S2["Suppliers"]
+    S3["Hospital partners"]
+    S4["Plant and robot sensors"]
+    S5["Outside world<br/>freight news"]
   end
 
-  subgraph UC["Unity Catalog · bldemos.medtech_digital_thread"]
-    B["Bronze<br/>*_bronze"] --> SV["Silver<br/>*_silver<br/>primary keys"]
-    SV --> G["Gold<br/>6 metric views"]
-    SV --> F["UC functions<br/>(agent tools)"]
-    TR["Trace tables<br/>*_traces"]
+  subgraph DBX["Databricks"]
+    subgraph ING["Ingest"]
+      I1["Lakeflow Connect"]
+      I2["Delta Sharing"]
+      I3["Zerobus Ingest"]
+    end
+    subgraph UC["Unity Catalog"]
+      T["Medallion tables<br/>bronze → gold"]
+      O["Genie Ontology<br/>metric views"]
+      VS["Vector Search<br/>quality SOPs"]
+    end
+    subgraph TOOLS["Agent tools"]
+      F["UC functions<br/>recall_briefing · lot_briefing"]
+      W["web_search (MCP)"]
+      C["Custom Python tools"]
+    end
+    GW["Unity AI Gateway<br/>models + MCP · cost controls · policies · observability"]
+    AG["Agents on Model Serving<br/>Supply Chain · Quality"]
+    LB["Lakebase<br/>work orders · Agent Memory"]
+    ML["MLflow<br/>traces and evaluation"]
   end
 
-  subgraph AI["AI · each agent is its own set of governed assets"]
-    SA["Supply Chain Agent<br/>Model Serving"] --> GS["supply_chain_llm<br/>→ OpenAI GPT-5.4"]
-    QA["Quality Agent<br/>Model Serving"] --> GQ["quality_llm<br/>→ Gemini 3.8 Flash"]
-    WS["system.ai.web_search<br/>(MCP)"]
-    MK["Python tools<br/>check_weather · simulate_options"]
-  end
+  APP["Databricks App<br/>front end → backend API"]
+  GO["Genie One"]
 
-  APP["Databricks App<br/>streams both agents"]
-
-  subgraph BI["AI/BI"]
-    D["Dashboard"]
-    GN["Genie space"]
-  end
-
-  SRC --> B
-  G --> D
-  G --> GN
-  SV --> GN
-  SA --> F
-  QA --> F
-  SA --> WS
-  SA --> MK
-  QA --> MK
-  SA -. MLflow .-> TR
-  QA -. MLflow .-> TR
-  APP --> SA
-  APP --> QA
-  APP --> P(["Recommendation<br/>+ named approver"])
+  S1 & S2 --> I1
+  S3 --> I2
+  S4 --> I3
+  S5 --> W
+  I1 & I2 & I3 --> T
+  T --> O
+  T --> F
+  F & W & C --> AG
+  GW <--> AG
+  AG <--> LB
+  AG <--> APP
+  AG -.-> ML
+  O --> APP
+  O --> GO
 ```
+
+| Layer | What it does |
+|---|---|
+| Sources | Enterprise, supplier, hospital and sensor data, plus live freight news |
+| Ingest | Lakeflow Connect (managed connectors), Delta Sharing (partner tables), Zerobus Ingest (streaming) |
+| Unity Catalog | Medallion tables, the Genie Ontology (metric views) and Vector Search, with lineage end to end |
+| Agent tools | Unity Catalog functions, `web_search` (Model Context Protocol, MCP) and custom Python tools |
+| Unity AI Gateway | Governs every model and MCP call: cost controls, policies, observability |
+| Agents | Supply Chain and Quality agents (LangChain) on Model Serving, each with its own model |
+| Lakebase | Work orders, and Agent Memory for conversation history |
+| MLflow | Traces every run and evaluates the agents |
+| Databricks App | Where people chat with the agents and approve. Genie answers data questions here and in Genie One |
 
 ### Bronze → silver → gold, by data domain
 
@@ -196,7 +229,7 @@ agent conversation history.
 | Store | `medtech-thread-sessions` (bundle variable `session_store`) |
 | Where it lives | Databricks provisions it in a managed Lakebase project, `databricks-internal-custom-agents`, database `session-medtech-thread-sessions`. You can browse it in the Lakebase UI, but read it through the API: the table layout isn't documented |
 | Created by | The setup job's `session_store` task ([`setup_stores.py`](platform/src/agent_sessions/setup_stores.py)): creates the store if it's missing and grants the app's service principal `WRITE` |
-| Used by | The app backend ([`agent_sessions.py`](platform/src/app_server/agent_sessions.py)). The agents themselves are stateless: the backend sends them the history |
+| Used by | The app backend ([`agent_sessions.py`](platform/app/backend/agent_sessions.py)). The agents themselves are stateless: the backend sends them the history |
 | Library | The Databricks SDK for Python (`databricks-sdk`), calling the documented REST API `/api/2.0/agents/session-stores/...`. No extra package |
 | Reset demo | Keeps them: past runs stay in the sidebar across demos. To clear them, call `POST /api/conversations/reset` |
 | If it's unavailable | Runs and follow-ups still work (the browser keeps the run's history); the sidebar says history isn't set up |
@@ -255,7 +288,7 @@ Set the variables in [`platform/databricks.yml`](platform/databricks.yml):
 | `quality_llm_destination` | `system.ai.databricks-gemini-3-8-flash` |
 | `supply_chain_secret_scope` / `supply_chain_sp_application_id` | `supply-chain-agent` / supply-chain-agent-sp |
 | `quality_secret_scope` / `quality_sp_application_id` | `quality-agent` / quality-agent-sp |
-| `session_store` | `medtech-thread-sessions`, the Agent Memory session store for conversation history (keep in step with `SESSION_STORE` in `src/app_server/app.yaml`) |
+| `session_store` | `medtech-thread-sessions`, the Agent Memory session store for conversation history (keep in step with `SESSION_STORE` in `app/backend/app.yaml`) |
 
 Set the workspace URL under `targets.dev.workspace.host`.
 
@@ -288,15 +321,15 @@ It also creates the agent's trace experiment and its `<agent>_traces` view.
 Deployed: build the front end into the app source, then deploy and start the app.
 
 ```bash
-(cd ../app && npm install && npm run build) && rm -rf src/app_server/dist && cp -r ../app/dist src/app_server/dist
+(cd app/frontend && npm install && npm run build) && rm -rf app/backend/dist && cp -r app/frontend/dist app/backend/dist
 databricks bundle deploy --profile DEFAULT && databricks bundle run medtech_thread_app --profile DEFAULT
 ```
 
 Locally: run the backend, then the front end (Vite proxies `/api` to it).
 
 ```bash
-(cd src/app_server && DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements requirements.txt uvicorn app:app --port 8000)
-cd ../app && npm run dev        # http://localhost:5273
+(cd app/backend && DATABRICKS_CONFIG_PROFILE=DEFAULT uv run --no-project --with-requirements requirements.txt uvicorn app:app --port 8000)
+cd app/frontend && npm run dev        # http://localhost:5273
 ```
 
 Press **T** for the walkthrough and **Reset demo** to start over.

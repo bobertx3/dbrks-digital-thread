@@ -1,5 +1,5 @@
 """Workspace: conversation history (Agent Memory session store, Beta) works with the app's own client
-(app_server/agent_sessions.py). Uses a throwaway actor, so it never touches the demo's `bottova` / `threadafix`
+(app/backend/agent_sessions.py). Uses a throwaway actor, so it never touches the demo's `bottova` / `threadafix`
 conversations, and cleans up after itself. Needs the Agent Memory Sessions preview and the setup job's
 session_store task.
 """
@@ -9,7 +9,7 @@ import pytest
 
 from conftest import ROOT
 
-sys.path.insert(0, str(ROOT / "src" / "app_server"))
+sys.path.insert(0, str(ROOT / "app" / "backend"))
 import agent_sessions  # noqa: E402
 
 
