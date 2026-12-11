@@ -1,14 +1,13 @@
 /**
- * The three "why" modals from the demo bar, after the WeatherWise pattern:
- * Problem & Solution, Outcome Map (Supply Chain + Smart Manufacturing), and
- * Data Flow (sources → Unity Catalog → agents → people).
+ * The "why" modals from the demo bar, after the WeatherWise pattern:
+ * Problem & Solution and Outcome Map (Supply Chain + Smart Manufacturing).
+ * The architecture lives in ArchitectureModal.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../shell/Icon'
 import { Modal } from './Modal'
 import { cx } from '../ui'
-import { AGENT_INFO, FQ, STAGES } from '../medtech/data'
-import { ToolPill } from '../medtech/ui'
+import { STAGES } from '../medtech/data'
 
 // ── Problem & Solution ───────────────────────────────────────────────────────
 // Two acts for a meeting room: the same five signals start scattered (problem),
@@ -252,133 +251,6 @@ export function OutcomeMapModal({ onClose }: { onClose: () => void }) {
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">{d.s}</p>
           </div>
         ))}
-      </div>
-    </Modal>
-  )
-}
-
-// ── Data Flow ────────────────────────────────────────────────────────────────
-const DF_AGENTS = [
-  { name: 'Supply Chain Agent', model: 'GPT-5.4', does: 'Bottava Robot · recalls, spares, freight, surgeries at risk',
-    tools: AGENT_INFO.bottova.tools },
-  { name: 'Quality Agent', model: 'Gemini 3.8 Flash', does: 'Threadafix Sutures · line checks, plant sensors, weather',
-    tools: AGENT_INFO.threadafix.tools },
-]
-type Tone = 'src' | 'stream' | 'ext' | 'uc' | 'agent' | 'gw' | 'app' | 'mem'
-const TONE: Record<Tone, string> = {
-  src: 'border-line bg-surface',
-  stream: 'border-[#4fd1a5]/45 bg-[#4fd1a5]/[0.07]',
-  ext: 'border-warn/45 bg-warn-tint',
-  uc: 'border-info/45 bg-info/[0.08]',
-  agent: 'border-accent-border bg-accent-tint',
-  gw: 'border-[#a855f7]/45 bg-[#a855f7]/[0.08]',
-  app: 'border-good/45 bg-good-tint',
-  mem: 'border-[#ec4899]/45 bg-[#ec4899]/[0.07]',
-}
-
-function Box({ t, s, tone = 'src' }: { t: string; s?: string; tone?: Tone }) {
-  return (
-    <div className={cx('rounded-tile border px-3 py-2.5', TONE[tone])}>
-      <div className="text-[13px] font-semibold text-ink">{t}</div>
-      {s && <div className="mt-0.5 text-[11.5px] leading-snug text-ink-muted">{s}</div>}
-    </div>
-  )
-}
-
-function Col({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={cx('flex min-w-0 flex-col gap-2', className)}>
-      <div className="lbl">{title}</div>
-      {children}
-    </div>
-  )
-}
-
-function Arrow({ label }: { label: string }) {
-  return (
-    <div className="relative hidden w-14 shrink-0 flex-col items-center justify-center lg:flex" aria-hidden>
-      <div className="relative h-[2px] w-full overflow-hidden bg-line">
-        <span className="flow-x top-[-3px] h-2 w-2 rounded-full bg-accent" />
-      </div>
-      <span className="mt-1.5 text-center font-mono text-[10px] leading-tight text-ink-muted">{label}</span>
-    </div>
-  )
-}
-
-export function DataFlowModal({ onClose }: { onClose: () => void }) {
-  return (
-    <Modal
-      title="Data Flow"
-      tagline={`Raw material to patient, all on Databricks · ${FQ}`}
-      path="Sources → Unity Catalog (one governed thread) → agents via Unity AI Gateway → people approve in the app"
-      onClose={onClose}
-    >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
-        <Col title="Sources" className="lg:w-[210px]">
-          <Box t="Enterprise systems" s="SAP ERP (enterprise resource planning) · MES (manufacturing execution) · QMS (quality management) → Lakeflow Connect" />
-          <Box t="Suppliers" s="material lots · Certificates of Analysis (CoA)" />
-          <Box tone="stream" t="Plant & device sensors" s="line telemetry · resin storage humidity · robot telemetry → Zerobus Ingest" />
-          <Box tone="ext" t="Hospital partners" s="inventory · operating room (OR) schedules via Delta Sharing" />
-          <Box tone="ext" t="Outside world" s="freight news (system.ai.web_search) · weather (check_weather)" />
-        </Col>
-        <Arrow label="Lakeflow" />
-        <Col title="Unity Catalog · one governed thread" className="flex-1">
-          <div className="rounded-tile border border-warn/45 bg-warn-tint px-3 py-2.5">
-            <div className="text-[13px] font-semibold text-ink">Genie Ontology</div>
-            <div className="mt-0.5 text-[11.5px] leading-snug text-ink-muted">business concepts and how they relate — lot → robot → shipment → procedure — what Genie and both agents reason over</div>
-          </div>
-          <div className="rounded-tile border border-info/45 bg-info/[0.05] p-2">
-            <div className="mb-1.5 px-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-info">Unity Catalog Semantic Stack</div>
-            <div className="grid grid-cols-3 gap-2">
-              <Box tone="uc" t="Domains" s="the five stages of the thread" />
-              <Box tone="uc" t="Pages" s="curated per team" />
-              <Box tone="uc" t="Metric views" s="scrap rate · days of supply" />
-            </div>
-          </div>
-          <Box tone="uc" t="Medallion tables" s="bronze → silver → gold: suppliers · material_lots · manufacturing_lots · shipments · hospital_inventory · procedures · complaints · line_telemetry" />
-          <div className="grid grid-cols-2 gap-2">
-            <Box tone="uc" t="Vector Search" s="quality & supplier SOPs" />
-            <Box tone="uc" t="Lakebase" s="work orders · agent conversations · the app reads & writes directly" />
-          </div>
-          <div className="rounded-tile border border-info/60 bg-info/[0.12] px-3 py-2 text-center">
-            <span className="text-[13px] font-semibold text-ink">Lineage</span>
-            <span className="ml-2 text-[11.5px] text-ink-muted">everything above, linked end to end</span>
-          </div>
-        </Col>
-        <Arrow label="governed tools" />
-        <Col title="Agents" className="lg:w-[260px]">
-          <div className="rounded-card border border-[#a855f7]/45 bg-[#a855f7]/[0.05] p-2.5">
-            <div className="flex items-baseline justify-between gap-2 px-1">
-              <span className="text-[12.5px] font-semibold text-ink">Model Serving</span>
-              <span className="text-[10.5px] text-ink-muted">built with LangChain</span>
-            </div>
-            <div className="mt-2 space-y-2">
-              {DF_AGENTS.map((a) => (
-                <div key={a.name} className="rounded-tile border border-accent-border bg-accent-tint px-3 py-2.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[13px] font-semibold text-ink">{a.name}</span>
-                    <span className="text-[10.5px] text-ink-muted">{a.model}</span>
-                  </div>
-                  <div className="mt-0.5 text-[11.5px] leading-snug text-ink-muted">{a.does}</div>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {a.tools.map((t) => (
-                      <ToolPill key={t.name} type={t.type} name={t.name} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <Box tone="mem" t="Agent Memory · sessions" s="every run and its follow-ups, kept as conversation history on Lakebase" />
-          <Box tone="gw" t="Unity AI Gateway" s="one governed model service per agent · rate limits · fallbacks · inference tables" />
-          <Box tone="gw" t="MLflow" s="traces every run to Unity Catalog · evaluation" />
-        </Col>
-        <Arrow label="approve" />
-        <Col title="People & actions" className="lg:w-[200px]">
-          <Box tone="app" t="Databricks App" s="this app: thread · network · streams both agents live" />
-          <Box tone="app" t="Ask Genie" s="people ask the Genie space in plain English, over the same tables" />
-          <Box t="Supply chain & quality leads" s="review · approve · own the fix" />
-        </Col>
       </div>
     </Modal>
   )

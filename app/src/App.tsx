@@ -17,18 +17,19 @@ import { Overview } from './pages/Overview'
 import { AgentRun } from './pages/AgentRun'
 import { WorkOrders } from './pages/WorkOrders'
 import { AskGenie } from './pages/AskGenie'
-import { DataFlowModal, OutcomeMapModal, ProblemSolutionModal } from './modals/StoryModals'
+import { OutcomeMapModal, ProblemSolutionModal } from './modals/StoryModals'
 import { TalkTrack } from './modals/TalkTrack'
 import { TOUR_CHOICES } from './medtech/talkTrack'
+import { ArchitectureModal } from './modals/ArchitectureModal'
 import { KnowledgeGraphModal } from './modals/KnowledgeGraphModal'
 import { BigPicture } from './pages/BigPicture'
 
-type ModalId = 'graph' | 'problem' | 'outcome' | 'data-flow' | null
+type ModalId = 'graph' | 'problem' | 'outcome' | 'architecture' | null
 
 const DEMO_BUTTONS: { id: Exclude<ModalId, null>; label: string; icon: string }[] = [
   { id: 'problem', label: 'Problem & Solution', icon: 'book' },
   { id: 'outcome', label: 'Outcome Map', icon: 'target' },
-  { id: 'data-flow', label: 'Data Flow', icon: 'layers' },
+  { id: 'architecture', label: 'Architecture', icon: 'architecture' },
   { id: 'graph', label: 'Knowledge Graph', icon: 'git-branch' },
 ]
 
@@ -176,7 +177,7 @@ function Shell() {
                 talk || picking ? 'border-accent bg-accent text-white' : 'border-accent-border text-accent hover:bg-accent-tint',
               )}
             >
-              <Icon name="book" size={13} /> Walkthrough
+              <Icon name="book" size={13} /> Walkthrough <span className="opacity-60">(T)</span>
             </button>
             {picking && (
               <>
@@ -240,7 +241,7 @@ function Shell() {
 
       {modal === 'problem' && <ProblemSolutionModal onClose={() => setModal(null)} />}
       {modal === 'outcome' && <OutcomeMapModal onClose={() => setModal(null)} />}
-      {modal === 'data-flow' && <DataFlowModal onClose={() => setModal(null)} />}
+      {modal === 'architecture' && <ArchitectureModal onClose={() => setModal(null)} />}
       {modal === 'graph' && <KnowledgeGraphModal initial={product.id} onClose={() => setModal(null)} />}
       <TalkTrack open={talk} scenario={scenario} onClose={() => toggleTalk(false)} modal={modal} setModal={setModal} />
     </div>

@@ -37,6 +37,8 @@ export function TalkTrack({
   const steps = useMemo(() => buildTour(scenario), [scenario])
   const [i, setI] = useState(0)
   const [box, setBox] = useState<Box | null>(null)
+  // true while the spotlight is on step.waitTarget because the real target hasn't appeared yet
+  const [waiting, setWaiting] = useState(false)
   const clicked = useRef<number | null>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const [popH, setPopH] = useState(200)
@@ -106,9 +108,11 @@ export function TalkTrack({
           btn.click()
         }
       }
-      const el = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`)
+      const real = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`)
+      const el = real ?? (step.waitTarget ? document.querySelector<HTMLElement>(`[data-tour="${step.waitTarget}"]`) : null)
+      setWaiting(!real && !!el)
       if (el) {
-        if (!scrolled && !step.modal) {
+        if (real && !scrolled && !step.modal) {
           const zone = step.scrollTo ? document.querySelector<HTMLElement>(`[data-tour="${step.scrollTo}"]`) : null
           if (zone) {
             // leave room under the sticky header for the ALERT badge above the thread
@@ -117,7 +121,7 @@ export function TalkTrack({
           } else el.scrollIntoView({ block: 'center', behavior: 'smooth' })
           scrolled = true
         }
-        if (step.click && clicked.current !== i) {
+        if (step.click && real && clicked.current !== i) {
           clicked.current = i
           el.click()
         }
@@ -169,7 +173,7 @@ export function TalkTrack({
   let pop: CSSProperties
   if (step.dock) {
     pop = { top: 12, left: vw - POP_W - 12 }
-  } else if (step.dockBottom) {
+  } else if (step.dockBottom || waiting) {
     pop = { top: vh - popH - 12, left: vw - POP_W - 12 }
   } else if (box) {
     const below = box.top + box.height + PAD + 14
@@ -215,7 +219,7 @@ export function TalkTrack({
         </div>
         <div className="mt-1 truncate font-mono text-[11px] tracking-wide text-accent">{CHAPTER[step.chapter ?? step.product ?? 'intro']}</div>
         <div className="mt-1.5 text-[18px] font-semibold leading-snug text-ink">{step.title}</div>
-        <p className="mt-1 text-[14px] leading-snug text-ink-muted">{box ? step.line : step.tab === 'genie' ? 'Genie is thinking…' : 'Waiting for the agent…'}</p>
+        <p className="mt-1 text-[14px] leading-snug text-ink-muted">{box && !waiting ? step.line : step.tab === 'genie' ? 'Genie is thinking…' : 'Waiting for the agent…'}</p>
         <div className="mt-3 flex items-center justify-between">
           <button
             type="button"
@@ -228,7 +232,7 @@ export function TalkTrack({
           <button
             type="button"
             onClick={next}
-            disabled={!box}
+            disabled={!box || waiting}
             className="rounded-full bg-accent px-4 py-1.5 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-40"
           >
             {i === steps.length - 1 ? 'Finish' : step.nextLabel ?? (step.clickOnNext ? 'Approve & next ›' : 'Next ›')}

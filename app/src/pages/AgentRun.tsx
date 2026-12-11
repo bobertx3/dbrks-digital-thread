@@ -4,302 +4,22 @@
  *
  *   Detect → Trace → Assess → Decide → a person approves → Act → Outcome
  *
- * LIVE: "Watch the agent work" streams the real agent (Model Serving) through the app backend; each tool
- * call and the answer render as they arrive. If the backend can't be reached (e.g. `npm run dev` with no
- * backend), it falls back to the scripted replay from the product's Scenario (medtech/data.ts).
+ * Always live: "Run the agent" streams the real agent (Model Serving) through the app backend; each tool call and the
+ * answer render as they arrive. If the backend or the endpoint can't be reached, an error card says so and the
+ * button tries again (there is no scripted fallback).
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../shell/Icon'
 import { cx } from '../ui'
-import { AGENT_INFO, STAGES, type AgentInfo, type AgentStep, type StepOut, type Tone3 } from '../medtech/data'
+import { AGENT_INFO, type AgentInfo, type AgentStep, type Tone3 } from '../medtech/data'
 import { parseToolOutput, saveDecision, streamAgent, type HistoryItem, type LiveCall, type LiveEvent } from '../medtech/live'
 import { ConversationPane, ConversationRail, ConversationSidebar } from './Conversations'
 import { useStore } from '../medtech/store'
-import { MockBadge, Panel, TOOL_LABEL, ToolPill } from '../medtech/ui'
+import { Panel, TOOL_LABEL, ToolPill } from '../medtech/ui'
 
 type Phase = 'idle' | 'running' | 'review' | 'executing' | 'done'
 
 const TONE_TXT: Record<Tone3, string> = { bad: 'text-accent', warn: 'text-warn', good: 'text-good' }
-const TONE_ROW: Record<Tone3, string> = { bad: 'bg-accent-tint/50', warn: 'bg-warn-tint/50', good: 'bg-good-tint/40' }
-
-// ── Tool-output renderers ────────────────────────────────────────────────────
-function Out({ out }: { out: StepOut }): ReactNode {
-  switch (out.kind) {
-    case 'news':
-      return (
-        <div className="space-y-2">
-          {out.items.map((n, i) => (
-            <div key={n.headline} className={cx('rounded-lg border px-3 py-2.5', i === 0 ? 'border-accent-border bg-accent-tint/60' : 'border-line', n.relevance < 0.5 && 'opacity-55')}>
-              <div className="flex items-center justify-between gap-3 text-[11px] text-ink-muted">
-                <span>
-                  {n.source} · {n.time}
-                </span>
-                <span className="flex items-center gap-1.5 font-mono">
-                  relevance
-                  <span className="inline-block h-1.5 w-14 overflow-hidden rounded-full bg-line">
-                    <span className={cx('block h-full', n.relevance > 0.8 ? 'bg-accent' : 'bg-ink-muted')} style={{ width: `${n.relevance * 100}%` }} />
-                  </span>
-                  {n.relevance.toFixed(2)}
-                </span>
-              </div>
-              <div className="mt-1 text-[13.5px] font-semibold text-ink">{n.headline}</div>
-              <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-muted">{n.snippet}</div>
-            </div>
-          ))}
-        </div>
-      )
-    case 'lineage':
-      return (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {out.nodes.map((n, i) => {
-            const s = STAGES.find((x) => x.id === n.stage)!
-            return (
-              <div key={n.node} className="flex items-center gap-1.5">
-                <div className="rounded-lg border bg-surface px-3 py-2" style={{ borderColor: `${s.color}66`, borderTop: `3px solid ${s.color}` }}>
-                  <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: s.color }}>
-                    {s.verb}
-                  </div>
-                  <div className="text-[12.5px] font-semibold text-ink">{n.node}</div>
-                  <div className="text-[11px] text-ink-muted">{n.meta}</div>
-                </div>
-                {i < out.nodes.length - 1 && <Icon name="arrow" size={15} className="text-ink-muted" />}
-              </div>
-            )
-          })}
-        </div>
-      )
-    case 'table':
-      return (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[12.5px]">
-            <thead>
-              <tr className="border-b border-line text-left text-[11px] uppercase tracking-wide text-ink-muted">
-                {out.columns.map((c) => (
-                  <th key={c} className="py-1.5 pr-3 font-medium">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {out.rows.map((r) => (
-                <tr key={r.cells.join('|')} className={cx('border-b border-line last:border-0', r.tone && TONE_ROW[r.tone])}>
-                  {r.cells.map((c, i) => (
-                    <td key={i} className={cx('py-2 pr-3', i === 0 ? 'font-medium text-ink' : 'text-ink', i === r.cells.length - 1 && r.tone && `font-semibold ${TONE_TXT[r.tone]}`)}>
-                      {c}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {out.note && <div className="mt-2 font-mono text-[11px] text-ink-muted">{out.note}</div>}
-        </div>
-      )
-    case 'stations':
-      return (
-        <div className="grid gap-2 sm:grid-cols-3">
-          {out.stations.map((s) => {
-            const c = { alarm: '#eb4a33', watch: '#f0b652', running: '#4cc38a' }[s.status]
-            return (
-              <div key={s.name} className="rounded-lg border bg-surface-sunken px-3 py-2" style={{ borderColor: `${c}88` }}>
-                <div className="text-[11.5px] text-ink-muted">{s.name}</div>
-                <div className="mt-0.5 font-mono text-[18px] font-semibold" style={{ color: c }}>
-                  {s.value}
-                </div>
-                <div className="text-[11px] text-ink-muted">spec {s.spec}</div>
-              </div>
-            )
-          })}
-        </div>
-      )
-    case 'demand':
-      return (
-        <div className="space-y-3">
-          {out.rows.map((h) => (
-            <div key={h.name} className="grid items-center gap-3 sm:grid-cols-[220px_minmax(0,1fr)_120px]">
-              <div>
-                <div className="text-[13px] font-medium text-ink">{h.name}</div>
-                <div className="text-[11px] text-ink-muted">{h.sub}</div>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-[11px] text-ink-muted">
-                  <span className="w-[92px] shrink-0">Hospital sees</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-                    <span className="block h-full bg-ink-muted/60" style={{ width: `${(h.system / 10) * 100}%` }} />
-                  </span>
-                  <span className="w-10 text-right font-mono">{h.system.toFixed(1)}d</span>
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-accent">
-                  <span className="w-[92px] shrink-0">Thread-sensed</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-                    <span className="block h-full bg-accent" style={{ width: `${(h.sensed / 10) * 100}%` }} />
-                  </span>
-                  <span className="w-10 text-right font-mono font-semibold">{h.sensed.toFixed(1)}d</span>
-                </div>
-              </div>
-              <div className="text-right font-mono text-[12px] text-accent">−{(h.system - h.sensed).toFixed(1)} days hidden</div>
-            </div>
-          ))}
-          {out.chart && (
-            <div className="rounded-md border border-line bg-surface-sunken px-3 py-2">
-              <div className="mb-1.5 flex items-center justify-between text-[11px] text-ink-muted">
-                <span>{out.chart.label}</span>
-                <span className="font-mono">{out.chart.source}</span>
-              </div>
-              <div className="flex items-end gap-2">
-                {out.chart.bars.map((c, i) => (
-                  <div key={i} className="flex flex-1 flex-col items-center gap-1">
-                    <div className="w-full rounded-t bg-accent/80" style={{ height: `${c * 10}px` }} />
-                    <span className="text-[10.5px] text-ink-muted">{i === 0 ? 'Tomorrow' : `+${i + 1} days`}</span>
-                  </div>
-                ))}
-                <div className="flex flex-1 flex-col items-center gap-1 opacity-70">
-                  <div className="w-full rounded-t border border-dashed border-ink-muted" style={{ height: '12px' }} />
-                  <span className="text-[10.5px] text-ink-muted">typical</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )
-    case 'weather':
-      return (
-        <div>
-          <div className="mb-2.5 flex items-center gap-2 rounded-md border border-accent-border bg-accent-tint px-3 py-2 text-[12.5px] font-medium text-accent">
-            <Icon name="alert" size={15} /> {out.city} — {out.alert}
-          </div>
-          <div className="grid grid-cols-7 gap-1.5">
-            {out.days.map((d) => (
-              <div key={d.day} className={cx('rounded-lg border px-1 py-2 text-center', d.alert ? 'border-accent-border bg-accent-tint/70' : 'border-line')}>
-                <div className="text-[11px] text-ink-muted">{d.day}</div>
-                <div className="my-0.5 text-[20px]">{d.icon}</div>
-                <div className="text-[12px] font-semibold tabular-nums text-ink">
-                  {d.hi}° <span className="font-normal text-ink-muted">{d.lo}°</span>
-                </div>
-                <div className={cx('mt-0.5 truncate text-[10.5px]', d.alert ? 'font-medium text-accent' : 'text-ink-muted')}>{d.cond}</div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-1.5 text-right font-mono text-[10px] text-ink-muted">source: Open-Meteo forecast API</div>
-        </div>
-      )
-    case 'lanes': {
-      const max = Math.max(...out.lanes.map((l) => l.days))
-      const C = { avoided: '#eb4a33', delayed: '#f0b652', clear: '#4cc38a' }
-      const L = { avoided: 'Avoided', delayed: 'Delayed', clear: 'Clear' }
-      return (
-        <div className="space-y-2.5">
-          {out.lanes.map((l) => (
-            <div key={l.name} className="grid items-center gap-3 sm:grid-cols-[260px_minmax(0,1fr)_90px]">
-              <div>
-                <div className="text-[13px] font-medium text-ink">{l.name}</div>
-                <div className="text-[11px] text-ink-muted">{l.note}</div>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-line">
-                <span
-                  className={cx('block h-full', l.status === 'avoided' && 'opacity-40')}
-                  style={{ width: `${(l.days / max) * 100}%`, background: C[l.status], backgroundImage: l.status === 'avoided' ? 'repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,.35) 4px 8px)' : undefined }}
-                />
-              </div>
-              <div className="text-right">
-                <div className="font-mono text-[13px] font-semibold" style={{ color: C[l.status] }}>
-                  {l.days} days
-                </div>
-                <div className="text-[10.5px] uppercase tracking-wide" style={{ color: C[l.status] }}>
-                  {L[l.status]}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )
-    }
-    case 'options':
-      return (
-        <div className="grid gap-2.5 md:grid-cols-3">
-          {out.options.map((o) => (
-            <div key={o.id} className={cx('relative rounded-lg border p-3', o.recommended ? 'border-good/50 bg-good-tint ring-1 ring-good/30' : 'border-line')}>
-              {o.recommended && (
-                <span className="absolute -top-2 right-2 rounded-full bg-good px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Recommended</span>
-              )}
-              <div className="text-[13px] font-semibold text-ink">
-                {o.id}. {o.name}
-              </div>
-              <div className="mt-1 min-h-[40px] text-[11.5px] leading-relaxed text-ink-muted">{o.detail}</div>
-              <div className="mt-2 grid grid-cols-3 gap-1 border-t border-line pt-2 text-center">
-                {o.stats.map((st) => (
-                  <div key={st.label}>
-                    <div className="text-[10px] uppercase text-ink-muted">{st.label}</div>
-                    <div className={cx('text-[13px] font-semibold tabular-nums', st.tone ? TONE_TXT[st.tone] : 'text-ink')}>{st.value}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )
-    case 'plan':
-      return (
-        <div className="space-y-1.5">
-          {out.actions.map((p) => (
-            <div key={p.wo} className="flex items-start gap-3 rounded-lg border border-line px-3 py-2">
-              <span className="mt-0.5 font-mono text-[11px] text-ink-muted">{p.wo}</span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[12.5px] font-medium text-ink">{p.title}</div>
-                <div className="text-[11px] text-ink-muted">
-                  {p.type} · {p.owner} · due {p.target} · {p.system}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )
-  }
-}
-
-const PHASE_COLOR: Record<AgentStep['phase'], string> = {
-  Detect: '#eb4a33',
-  Trace: '#7aaae6',
-  Assess: '#f0b652',
-  Decide: '#4fd1a5',
-}
-
-function StepCard({ step, n }: { step: AgentStep; n: number }) {
-  const [showArgs, setShowArgs] = useState(false)
-  return (
-    <div className="fade-up relative pl-10">
-      <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold text-white" style={{ background: PHASE_COLOR[step.phase] }}>
-        {n}
-      </span>
-      <div className="rounded-card border border-line bg-surface p-4 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: PHASE_COLOR[step.phase] }}>
-            {step.phase}
-          </span>
-          <span className="text-[13px] font-semibold text-ink">{step.agent}</span>
-          <span className="text-ink-muted">→</span>
-          <ToolPill type={step.toolType} name={step.tool} />
-          <span className="text-[11px] text-ink-muted">{TOOL_LABEL[step.toolType]}</span>
-          <button type="button" onClick={() => setShowArgs((s) => !s)} className="ml-auto font-mono text-[10.5px] text-ink-muted hover:text-ink">
-            {showArgs ? '▾ args' : '▸ args'} · {(step.ms / 1000).toFixed(1)}s
-          </button>
-        </div>
-        {showArgs && (
-          <pre className="mt-2 overflow-x-auto rounded-md bg-surface-sunken px-3 py-2 font-mono text-[11px] text-ink-muted">{JSON.stringify(step.args, null, 2)}</pre>
-        )}
-        <p className="mt-2 text-[12.5px] italic text-ink-muted">“{step.thought}”</p>
-        <div className="mt-3">
-          <Out out={step.out} />
-        </div>
-        <div className="mt-3 flex items-start gap-2 rounded-md bg-surface-sunken px-3 py-2 text-[12.5px] font-medium text-ink">
-          <Icon name="sparkles" size={14} className="mt-0.5 shrink-0 text-info" />
-          {step.finding}
-        </div>
-      </div>
-    </div>
-  )
-}
 
 // ── Live run ─────────────────────────────────────────────────────────────────
 const UC_FNS = new Set(['recall_briefing', 'lot_briefing', 'get_surgeries', 'get_spare_inventory', 'check_line_spec', 'plant_sensors', 'trace_lineage', 'get_open_quality_events'])
@@ -364,16 +84,12 @@ function LiveStepCard({ call, agent, n }: { call: LiveCall; agent: string; n: nu
   )
 }
 
-function AgentInfoCard({ info, live }: { info: AgentInfo; live: boolean | null }) {
+function AgentInfoCard({ info }: { info: AgentInfo }) {
   return (
     <Panel>
       <div className="flex items-center justify-between gap-2">
         <span className="lbl">About this agent</span>
-        {live === true ? (
-          <span className="rounded-full border border-good/50 bg-good-tint px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-good">live</span>
-        ) : live === false ? (
-          <MockBadge />
-        ) : null}
+        <span className="rounded-full border border-good/50 bg-good-tint px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-good">live</span>
       </div>
       <div className="mt-2 text-[16px] font-semibold text-ink">{info.name}</div>
       <div className="mt-2 rounded-tile border border-line bg-surface-sunken px-3 py-2">
@@ -554,7 +270,6 @@ export function AgentRun() {
   const [phase, setPhase] = useState<Phase>(approved ? 'done' : 'idle')
   const [revealed, setRevealed] = useState(approved ? STEPS.length : 0)
   const info = AGENT_INFO[product.id]
-  const [mode, setMode] = useState<'live' | 'replay' | null>(null)
   // live run: events are buffered as they stream (the run starts when the tab opens) and revealed at a natural pace
   const [events, setEvents] = useState<LiveEvent[]>([])
   const [shown, setShown] = useState(0)
@@ -594,7 +309,7 @@ export function AgentRun() {
       .then(() => !ac.signal.aborted && setStream('done'))
       .catch((err) => {
         if (ac.signal.aborted) return
-        console.warn('Live agent unavailable, using the scripted replay:', err)
+        console.warn('Agent endpoint unavailable:', err)
         setStream(got ? 'done' : 'failed')
       })
   }
@@ -648,11 +363,9 @@ export function AgentRun() {
       begin()
       setRevealed(0)
       setShown(0)
-      setMode('live')
       setPhase('running')
       return
     }
-    setMode(null)
     setPhase(approved ? 'done' : 'idle')
     if (!approved) begin()
     else {
@@ -668,17 +381,6 @@ export function AgentRun() {
     if (phase === 'review') markRan()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
-
-  // Reveal steps one at a time; each "thinks" for its own duration.
-  useEffect(() => {
-    if (phase !== 'running' || mode !== 'replay') return
-    if (revealed >= STEPS.length) {
-      setPhase('review')
-      return
-    }
-    const id = window.setTimeout(() => setRevealed((r) => r + 1), STEPS[revealed].ms)
-    return () => window.clearTimeout(id)
-  }, [phase, revealed, STEPS, mode])
 
   useEffect(() => {
     if (phase !== 'executing') return
@@ -700,7 +402,7 @@ export function AgentRun() {
 
   // reveal buffered events: tool calls and results at a readable pace, answer words quickly
   useEffect(() => {
-    if (mode !== 'live' || phase !== 'running') return
+    if (phase !== 'running') return
     if (shown < events.length) {
       const e = events[shown]
       const ms = e.type === 'delta' ? 18 : e.type === 'call' ? 350 : e.type === 'output' ? 450 : 50
@@ -711,23 +413,17 @@ export function AgentRun() {
       setRevealed(STEPS.length)
       setPhase('review')
     } else if (stream === 'failed' && events.length === 0) {
-      setMode('replay')
-      setRevealed(0)
+      setPhase('idle') // nothing came back: show the error card; the button runs it again
     }
-  }, [mode, phase, shown, events, stream, STEPS.length])
+  }, [phase, shown, events, stream, STEPS.length])
 
   const start = () => {
     resetRun()
     setRevealed(0)
     setPhase('running')
-    if (stream === 'failed') {
-      setMode('replay')
-      return
-    }
-    // first click uses the run already under way; "Replay run" starts a fresh one
-    if (phase !== 'idle' || stream === 'idle') begin()
+    // first click uses the run already under way; "Run again" (or a failed attempt) starts a fresh one
+    if (phase !== 'idle' || stream === 'idle' || stream === 'failed') begin()
     setShown(0)
-    setMode('live')
   }
 
   const done = phase === 'done'
@@ -751,7 +447,7 @@ export function AgentRun() {
         <ConversationRail onOpen={() => setHistoryOpen(true)} />
       )}
     <div className="grid min-w-0 flex-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="min-w-0 space-y-4">
+      <div data-tour="agent-main" className="min-w-0 space-y-4">
         {viewing && viewing !== sessionId ? (
           <ConversationPane agent={info.live} id={viewing} onBack={() => setViewing(null)} />
         ) : (
@@ -762,7 +458,6 @@ export function AgentRun() {
               <div className="flex items-center gap-2">
                 <h1 className="text-[20px] font-semibold tracking-tight text-ink">{run.agent}</h1>
                 <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-muted">{product.name}</span>
-                {mode === 'replay' && <MockBadge />}
               </div>
               <p className="mt-1 text-[13.5px] text-ink-muted">
                 Proactive · {run.subtitle} · run for <span className="font-mono text-ink">{run.insight}</span>
@@ -771,7 +466,7 @@ export function AgentRun() {
             <div className="flex items-center gap-2">
               {phase === 'running' && (
                 <span className="flex items-center gap-2 text-[13px] text-info">
-                  <span className="pulse-dot h-2 w-2 rounded-full bg-info" /> {mode === 'live' ? `${info.name} is working (live)…` : `${STEPS[revealed]?.agent ?? 'Agent'} is working…`}
+                  <span className="pulse-dot h-2 w-2 rounded-full bg-info" /> {`${info.name} is working…`}
                 </span>
               )}
               <button
@@ -782,7 +477,7 @@ export function AgentRun() {
                 className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
               >
                 <Icon name="play" size={14} />
-                {phase === 'idle' ? 'Watch the agent work' : 'Replay run'}
+                {phase === 'idle' ? (stream === 'failed' ? 'Try again' : 'Run the agent') : 'Run again'}
               </button>
             </div>
           </div>
@@ -791,9 +486,8 @@ export function AgentRun() {
 
 
         <div className="relative space-y-4 before:absolute before:bottom-4 before:left-[13px] before:top-2 before:w-[2px] before:bg-line">
-          {mode === 'live' &&
-            calls.map((c, i) => <LiveStepCard key={c.id + i} call={c} agent={info.name} n={i + 1} />)}
-          {mode === 'live' && phase === 'running' && calls.length === 0 && (
+          {calls.map((c, i) => <LiveStepCard key={c.id + i} call={c} agent={info.name} n={i + 1} />)}
+          {phase === 'running' && calls.length === 0 && (
             <div className="relative pl-10">
               <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-info bg-surface">
                 <span className="pulse-dot h-2 w-2 rounded-full bg-info" />
@@ -803,7 +497,7 @@ export function AgentRun() {
               </div>
             </div>
           )}
-          {mode === 'live' && answer && (
+          {answer && (
             <div className="fade-up relative pl-10">
               <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white">
                 <Icon name="sparkles" size={14} />
@@ -817,8 +511,7 @@ export function AgentRun() {
               </div>
             </div>
           )}
-          {mode === 'live' &&
-            followUps.map((f, k) => (
+          {followUps.map((f, k) => (
               <FollowUpTurn
                 key={k}
                 f={f}
@@ -826,24 +519,15 @@ export function AgentRun() {
                 start={calls.length + followUps.slice(0, k).reduce((n, p) => n + fold(p.events).calls.length, 0)}
               />
             ))}
-          {mode !== 'live' && STEPS.slice(0, revealed).map((s, i) => (
-            <StepCard key={s.id} step={s} n={i + 1} />
-          ))}
-          {mode === 'replay' && phase === 'running' && STEPS[revealed] && (
-            <div className="relative pl-10">
-              <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-info bg-surface">
-                <span className="pulse-dot h-2 w-2 rounded-full bg-info" />
-              </span>
-              <div className="flex items-center gap-2 rounded-card border border-dashed border-info/40 bg-info/[0.04] px-4 py-3 text-[13px] text-ink-muted">
-                <span className="font-semibold text-ink">{STEPS[revealed].agent}</span> calling
-                <ToolPill type={STEPS[revealed].toolType} name={STEPS[revealed].tool} />
-                <span className="text-[11px]">via Unity AI Gateway…</span>
-              </div>
+          {stream === 'failed' && phase !== 'done' && (
+            <div className="rounded-card border border-warn/50 bg-warn-tint px-4 py-3 text-[13px] text-ink-muted">
+              <div className="font-semibold text-ink">Couldn’t reach {info.name}</div>
+              The app backend or the agent serving endpoint didn’t respond. Check that both are deployed and running, then try again.
             </div>
           )}
         </div>
 
-        {phase === 'review' && mode === 'live' && history.length > 0 && (
+        {phase === 'review' && history.length > 0 && (
           <AskBox suggestions={info.followUps} asked={followUps.map((f) => f.q)} busy={asking} onAsk={ask} />
         )}
 
@@ -872,7 +556,7 @@ export function AgentRun() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (mode === 'live') decide(false)
+                    decide(false)
                     clearFollowUps()
                     setPhase('idle')
                   }}
@@ -883,7 +567,7 @@ export function AgentRun() {
                   type="button"
                   data-tour="approve"
                   onClick={() => {
-                    if (mode === 'live') decide(true)
+                    decide(true)
                     setPhase('executing')
                   }}
                   className="inline-flex items-center gap-2 rounded-full bg-good px-5 py-2 text-[13.5px] font-semibold text-white hover:opacity-90"
@@ -967,7 +651,7 @@ export function AgentRun() {
       </div>
 
       <aside className="space-y-3 xl:sticky xl:top-[120px] xl:self-start">
-        <AgentInfoCard info={info} live={mode === 'live' ? true : mode === 'replay' ? false : null} />
+        <AgentInfoCard info={info} />
         <Panel title="Situation">
           {run.situation.map((r) => {
             const shown = revealed > r.at
