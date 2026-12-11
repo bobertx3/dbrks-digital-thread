@@ -51,56 +51,7 @@ and tests.
 Raw material to patient, all on Databricks. Sources land in Unity Catalog (one governed thread), two
 agents reach it through Unity AI Gateway, and people approve in the app.
 
-```mermaid
-flowchart LR
-  subgraph SRC["Sources"]
-    S1["Enterprise systems<br/>ERP · MES · QMS"]
-    S2["Suppliers"]
-    S3["Hospital partners"]
-    S4["Plant and robot sensors"]
-    S5["Outside world<br/>freight news"]
-  end
-
-  subgraph DBX["Databricks"]
-    subgraph ING["Ingest"]
-      I1["Lakeflow Connect"]
-      I2["Delta Sharing"]
-      I3["Zerobus Ingest"]
-    end
-    subgraph UC["Unity Catalog"]
-      T["Medallion tables<br/>bronze → gold"]
-      O["Genie Ontology<br/>metric views"]
-      VS["Vector Search<br/>quality SOPs"]
-    end
-    subgraph TOOLS["Agent tools"]
-      F["UC functions<br/>recall_briefing · lot_briefing"]
-      W["web_search (MCP)"]
-      C["Custom Python tools"]
-    end
-    GW["Unity AI Gateway<br/>models + MCP · cost controls · policies · observability"]
-    AG["Agents on Model Serving<br/>Supply Chain · Quality"]
-    LB["Lakebase<br/>work orders · Agent Memory"]
-    ML["MLflow<br/>traces and evaluation"]
-  end
-
-  APP["Databricks App<br/>front end → backend API"]
-  GO["Genie One"]
-
-  S1 & S2 --> I1
-  S3 --> I2
-  S4 --> I3
-  S5 --> W
-  I1 & I2 & I3 --> T
-  T --> O
-  T --> F
-  F & W & C --> AG
-  GW <--> AG
-  AG <--> LB
-  AG <--> APP
-  AG -.-> ML
-  O --> APP
-  O --> GO
-```
+![Architecture](images/05-architecture.png)
 
 | Layer | What it does |
 |---|---|
