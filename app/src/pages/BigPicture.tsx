@@ -186,7 +186,7 @@ export function BigPicture() {
               </div>
             </>
           ) : (
-            <div className="mt-1.5 text-[17px] font-medium text-ink">Each agent has a fix ready. A person reviews and approves it.</div>
+            <div className="mt-1.5 text-[17px] font-medium text-ink">Monitoring agents flagged these. Run the agent to find the cause and a fix. A person approves it.</div>
           )}
 
           {showFindings && (
@@ -208,7 +208,7 @@ export function BigPicture() {
                           <div className="text-[12.5px] text-ink-muted">
                             <span className={cx('font-semibold', ok ? 'text-good' : 'text-accent')}>{ok ? '✓ Resolved' : flagged.name}</span>
                             {' · '}
-                            {ok ? p.resolvedKnotLabel : p.knotLabel} · {p.run.agent} {ok ? 'resolved it' : 'found it'}
+                            {ok ? `${p.resolvedKnotLabel} · ${p.run.agent} resolved it` : `${p.knotLabel} · flagged by a monitoring agent`}
                           </div>
                         </div>
                       </div>

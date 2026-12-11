@@ -1,8 +1,7 @@
 /** Small shared pieces for the MedTech tabs (light theme, design tokens). */
 import type { ReactNode } from 'react'
 import { cx } from '../ui'
-import type { AgentStep, Severity, StageId } from './data'
-import { STAGES } from './data'
+import type { AgentStep, Severity } from './data'
 
 export const SEV: Record<Severity, { label: string; cls: string; dot: string }> = {
   critical: { label: 'Critical', cls: 'border-accent-border bg-accent-tint text-accent', dot: 'bg-accent' },
@@ -16,18 +15,6 @@ export function SevBadge({ s }: { s: Severity }) {
     <span className={cx('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold', SEV[s].cls)}>
       <span className={cx('h-1.5 w-1.5 rounded-full', SEV[s].dot)} />
       {SEV[s].label}
-    </span>
-  )
-}
-
-export function StageChip({ id }: { id: StageId }) {
-  const s = STAGES.find((x) => x.id === id)!
-  return (
-    <span
-      className="rounded-full border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide"
-      style={{ color: s.color, borderColor: `${s.color}55`, background: `${s.color}12` }}
-    >
-      {s.verb}
     </span>
   )
 }
